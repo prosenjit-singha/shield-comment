@@ -10,6 +10,7 @@ import {
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { useLanguage } from '@/hooks/use-language'
+import { buildFacebookSdkScript, type FacebookSdkConfig } from '@/lib/facebook-sdk'
 import { fixedLanguageForPath } from '@/lib/language'
 import { getLanguagePreference } from '@/lib/request-context'
 import { SITE_NAME } from '@/lib/seo'
@@ -24,6 +25,7 @@ import appCss from '../globals.css?url'
 export interface RouterContext {
   queryClient: QueryClient
   languageStore: LanguageStore
+  facebookSdk?: FacebookSdkConfig | null
 }
 
 // Runs before first paint so a dark-theme user never sees a light flash (ui-store persists to localStorage).
@@ -55,7 +57,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 })
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const { languageStore } = Route.useRouteContext()
+  const { languageStore, facebookSdk } = Route.useRouteContext()
   const language = useLanguageStoreState(languageStore, (s) => s.language)
   const nonce = useRouter().options.ssr?.nonce
 
@@ -64,6 +66,12 @@ function RootDocument({ children }: { children: ReactNode }) {
     <html lang={language} suppressHydrationWarning>
       <head>
         <HeadContent />
+        {facebookSdk ? (
+          <>
+            <meta property="fb:app_id" content={facebookSdk.appId} />
+            <meta name="fb-api-version" content={facebookSdk.version} />
+          </>
+        ) : null}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-svh bg-background font-sans text-foreground antialiased">
@@ -71,6 +79,12 @@ function RootDocument({ children }: { children: ReactNode }) {
           <AppProviders>{children}</AppProviders>
         </LanguageStoreContext>
         <Scripts />
+        {facebookSdk ? (
+          <script
+            nonce={nonce}
+            dangerouslySetInnerHTML={{ __html: buildFacebookSdkScript(facebookSdk) }}
+          />
+        ) : null}
       </body>
     </html>
   )

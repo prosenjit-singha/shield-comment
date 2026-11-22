@@ -1,5 +1,6 @@
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
+import { getFacebookSdkConfig } from '@/lib/facebook-sdk'
 import { parseLanguage } from '@/lib/language'
 import { createQueryClient } from '@/lib/query-client'
 import { getCspNonce } from '@/lib/request-context'
@@ -16,10 +17,11 @@ export function getRouter() {
   const languageStore = createLanguageStore(
     typeof document === 'undefined' ? 'en' : parseLanguage(document.documentElement.lang),
   )
+  const facebookSdk = getFacebookSdkConfig()
 
   const router = createRouter({
     routeTree,
-    context: { queryClient, languageStore },
+    context: { queryClient, languageStore, facebookSdk },
     defaultPreload: 'intent',
     // Loaders read from TanStack Query, which already caches; let it decide freshness.
     defaultPreloadStaleTime: 0,

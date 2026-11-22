@@ -280,4 +280,12 @@ describe('pickEncoding / contentSecurityPolicy', () => {
     expect(csp).not.toContain('unsafe-eval')
     expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/)
   })
+
+  it('allows Facebook JS SDK hosts when facebookSdk is enabled', () => {
+    const csp = contentSecurityPolicy('abc', { facebookSdk: true })
+    expect(csp).toContain("script-src 'self' 'nonce-abc' https://connect.facebook.net")
+    expect(csp).toContain("connect-src 'self' https://www.facebook.com https://graph.facebook.com https://connect.facebook.net")
+    expect(csp).toContain("img-src 'self' data: blob: https://*.aws.neon.tech https://www.facebook.com")
+    expect(csp).toContain("frame-src 'self' https://www.facebook.com https://staticxx.facebook.com https://web.facebook.com")
+  })
 })

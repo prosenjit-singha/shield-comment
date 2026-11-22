@@ -42,17 +42,19 @@ export function appFetch(start: { fetch: StartFetch }): (request: ServerRequest)
 export const COMPRESS_MIN_BYTES = 1024
 const COMPRESSIBLE = /^(text\/|application\/(javascript|json|xml|ld\+json|manifest\+json)|image\/svg\+xml)/i
 
-export function contentSecurityPolicy(nonce: string): string {
+export function contentSecurityPolicy(nonce: string, opts?: { facebookSdk?: boolean }): string {
+  const fb = opts?.facebookSdk ?? false
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'`,
+    `script-src 'self' 'nonce-${nonce}'${fb ? ' https://connect.facebook.net' : ''}`,
     // SSR'd `style` attributes (Recharts, motion) need it; no inline <style> blocks are emitted.
     "style-src 'self' 'unsafe-inline'",
     // blob: = picked-image previews; Neon object storage = presigned support-ticket attachments.
-    "img-src 'self' data: blob: https://*.aws.neon.tech",
+    `img-src 'self' data: blob: https://*.aws.neon.tech${fb ? ' https://www.facebook.com' : ''}`,
     // Vite inlines small font subsets (< 4 KiB) as data: URLs.
     "font-src 'self' data:",
-    "connect-src 'self'",
+    `connect-src 'self'${fb ? ' https://www.facebook.com https://graph.facebook.com https://connect.facebook.net' : ''}`,
+    ...(fb ? ["frame-src 'self' https://www.facebook.com https://staticxx.facebook.com https://web.facebook.com"] : []),
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
@@ -73,7 +75,10 @@ export function pickEncoding(acceptEncoding: string | null): 'br' | 'gzip' | und
 }
 
 /** Sets `request.context.cspNonce`, which `appFetch` hands to Start. */
-export function appResponseHeaders(siteUrl = process.env.PUBLIC_SITE_URL): ServerMiddleware {
+export function appResponseHeaders(
+  siteUrl = process.env.PUBLIC_SITE_URL,
+  facebookSdk = /^\d+$/.test((process.env.META_APP_ID ?? '').trim()),
+): ServerMiddleware {
   const httpsSite = siteUrl?.startsWith('https://') ?? false
   return async (request, next) => {
     if (new URL(request.url).pathname.startsWith('/api/')) return next()
@@ -101,7 +106,7 @@ export function appResponseHeaders(siteUrl = process.env.PUBLIC_SITE_URL): Serve
     // Never `no-referrer`: same-origin POSTs would send `Origin: null` and Better Auth answers 403.
     headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
     headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()')
-    headers.set('Content-Security-Policy-Report-Only', contentSecurityPolicy(nonce))
+    headers.set('Content-Security-Policy-Report-Only', contentSecurityPolicy(nonce, { facebookSdk }))
     const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim()
     if (httpsSite || forwardedProto === 'https') {
       headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')

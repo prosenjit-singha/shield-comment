@@ -131,6 +131,8 @@ services:
     environment:
       API_UPSTREAM: http://backend:3000
       PUBLIC_SITE_URL: ${CLIENT_PUBLIC_URL:-http://app.localhost:5174}
+      META_APP_ID:
+      META_GRAPH_API_VERSION:
     ports:
       - "${CLIENT_HOST_PORT:-5174}:5174"
     depends_on:
