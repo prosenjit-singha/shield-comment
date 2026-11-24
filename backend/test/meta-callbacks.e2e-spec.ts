@@ -453,6 +453,15 @@ describe('Meta Deauthorize + Data Deletion callbacks (e2e)', () => {
       expect(queue.jobs).toHaveLength(1);
     });
 
+    it("GET without a code (Meta's URL checker) → 200 { ok: true }, no row, no job", async () => {
+      const before = (await requestRows(W)).length;
+      const res = await http().get('/api/meta/data-deletion').expect(200);
+      expect(res.body).toEqual({ ok: true });
+      expect(res.headers['cache-control']).toBe('no-store');
+      expect(await requestRows(W)).toHaveLength(before);
+      expect(queue.jobs).toHaveLength(0);
+    });
+
     it('unknown or malformed code → 404', async () => {
       await http()
         .get(`/api/meta/data-deletion/${'Z'.repeat(22)}`)

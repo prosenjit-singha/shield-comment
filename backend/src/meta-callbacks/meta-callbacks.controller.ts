@@ -41,6 +41,8 @@ import {
  * logged or echoed.
  * - `POST /api/meta/deauthorize` → 200 `{ success: true }` (also for unknown users and repeats).
  * - `POST /api/meta/data-deletion` → 200 `{ url, confirmation_code }` (Meta's contract).
+ * - `GET /api/meta/data-deletion` → 200 `{ ok: true }`: Meta's URL checker probes the callback URL
+ *   with GET (M9-T15a); no data, no side effects.
  * - `GET /api/meta/data-deletion/:code` → `{ status, requestedAt, completedAt }`, 404 unknown.
  * Missing/malformed/unusable signed_request → 400, bad signature → 401, `META_APP_SECRET` unset → 503.
  */
@@ -74,6 +76,12 @@ export class MetaCallbacksController {
   ): Promise<DataDeletionCallbackResponse> {
     const { userId } = this.verify(signedRequest, 'data-deletion');
     return this.dataDeletion.request(userId);
+  }
+
+  @Get('data-deletion')
+  @Header('Cache-Control', 'no-store')
+  dataDeletionUrlCheck(): { ok: true } {
+    return { ok: true };
   }
 
   @Get('data-deletion/:code')

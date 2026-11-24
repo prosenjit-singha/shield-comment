@@ -170,7 +170,7 @@ Production values (staging: replace `<domain>` with `staging.<domain>`). Every r
 | Privacy Policy URL (App settings → Basic) | `https://app.<domain>/privacy` (Bangla `/bn/privacy`) | `client/src/routes/privacy.tsx`, `bn_.privacy.tsx` |
 | Terms of Service URL (App settings → Basic) | `https://app.<domain>/terms` (Bangla `/bn/terms`) | `client/src/routes/terms.tsx`, `bn_.terms.tsx` |
 | Refund policy (SSLCommerz, not Meta; same site) | `https://app.<domain>/refund-policy` | `client/src/routes/refund-policy.tsx`, `bn_.refund-policy.tsx` |
-| User data deletion → Data deletion callback URL | `https://api.<domain>/api/meta/data-deletion` | `POST` in `backend/src/meta-callbacks/meta-callbacks.controller.ts` |
+| User data deletion → Data deletion callback URL | `https://api.<domain>/api/meta/data-deletion` | `POST` in `backend/src/meta-callbacks/meta-callbacks.controller.ts`; `GET` (no code) answers 200 `{ ok: true }` for Meta's URL checker (M9-T15a) |
 | Data deletion status page (link Meta shows the user) | `https://app.<domain>/data-deletion?code=<code>` (reads `GET /api/meta/data-deletion/:code`) | `client/src/routes/data-deletion.tsx`; `GET data-deletion/:code` in the same controller |
 | Facebook Login for Business → Deauthorize callback URL | `https://api.<domain>/api/meta/deauthorize` | `POST` in `meta-callbacks.controller.ts` |
 | Facebook Login for Business → Valid OAuth Redirect URIs (= `META_OAUTH_REDIRECT_URI`) | `https://app.<domain>/api/meta/oauth/callback` (client origin, Module 3 D6; the client proxies `/api/*`) | `GET callback` in `backend/src/meta/meta-oauth.controller.ts`; proxy `client/src/routes/api/$.ts` |
