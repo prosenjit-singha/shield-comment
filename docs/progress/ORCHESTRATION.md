@@ -7,14 +7,14 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Sub-agent reads: AGENTS.md, MEMORY.md, the TASKS.md Module 9 section + the row's decisions, `docs/project-documentation/modules/module-9-launch-security.md`, the code the row names.
 - Standing approvals: **client/ approved for the rest of the run** (user, 2026-11-21, M9-T6 pre-check: "Rest of the run"); **admin/ approved for the rest of the run** (user, 2026-11-21, M9-T8 pre-check: "Rest of the run"). Live AI, Meta, email, Telegram, WhatsApp or **SSLCommerz** calls (sandbox included), deploys, DNS, hosting/Neon/Redis Cloud accounts or any production credential: none without asking (no live calls in tests). Admin keeps its redesigned components: never re-run `shadcn add`/`animate all` over existing admin components (user, 2026-11-21). Keep Docker current: a row that changes backend/admin/client code or applies a migration ends with `docker compose up -d --build <changed services>` + a health check (compose containers only; never the user's own processes).
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #21 (2026-11-24…25, `--continue`) · rows this session: 3 · estimate: 140k
+- Session: #21 (2026-11-24…25, `--continue`) · rows this session: 3 · estimate: 170k
 - Previous runs (Modules 3–8, PW, PR): see `## Log` and git history.
 
 ## State
-dispatched M9-T15c (2026-11-25) · commit: "docs(deploy): record live meta app removal callbacks on staging (M9-T15c)"
+paused: needs decision after M9-T15c 🟡 (deauthorize from Meta ✅; no Meta data-deletion request from the Business-integrations removal; agent-simulated signed POST was refused by the permission system, not run): see the PRE-CHECK of `## Next prompt (M9-T15e)` — T15c finish (a/b/c), row order, staging client redeploy after T15e. Orchestrator removed a leftover fragment of the old M9-T15c prompt from the journal.
 
 ## Resume
-`/orchestration --continue`
+Answer the PRE-CHECK questions of `## Next prompt (M9-T15e)`, then `/orchestration --continue`.
 
 ## Next prompt (M9-T15e)
 
@@ -45,14 +45,6 @@ You are implementing exactly ONE task row, **M9-T15e**, in the ShieldComment BD 
 2. Journal `docs/progress/ORCHESTRATION.md`: append one `## Log` line; append choices under `## Choices to confirm` as `- M9-T15e: …`; **replace** this `## Next prompt` section with the next open row's prompt in this same format (`.claude/skills/orchestration/subagent-prompt.md`; candidates per the pre-check order: M9-T15c retry, M9-T15b, M9-T17). Leave `## Parked prompt (M9-T16)` untouched.
 3. Commit with `fix(client): hide the connected notice once facebook access is gone (M9-T15e)` and a 2–4 bullet body. The last line is the Co-Authored-By trailer given in your dispatch message.
 4. Return the report in the format of `.claude/skills/orchestration/subagent-prompt.md`.
-
-## Parked prompt (M9-T16)` untouched.
-3. Commit with `docs(deploy): record live meta app removal callbacks on staging (M9-T15c)` (or `fix(backend): … (M9-T15c)` if code changed) and a 2–4 bullet body. The last line is the Co-Authored-By trailer given in your dispatch message.
-4. Return the report in the format of `.claude/skills/orchestration/subagent-prompt.md`.
-
-### Decisions added by orchestrator
-- 2026-11-25 M9-T15c pre-check (user, verbatim): redeploy → "Yes, redeploy first (Recommended)": deploy the client (with M9-T15d) to Fly `shield-comment-app-staging` only, each fly command through the permission prompt (`fly auth docker` before `--local-only`); check `/` 200, `fb:app_id` still present, then staging smoke 12/12 — **before** the user removes the app. Ready → "Ready now": the user does the Facebook steps (Reconnect Facebook on `/pages`, check the Deauthorize + Data deletion callback URLs, optional screencast, remove the app with the delete-data option) while you watch (~60 min window, poll every 1–2 min). You cannot talk to the user while running: watch `fly logs` for `POST /api/meta/deauthorize` / `POST /api/meta/data-deletion`, the connection status, and the status page. If nothing arrives in the window, report `STATUS: blocked` with what you saw (don't guess).
-
 
 ## Parked prompt (M9-T16)
 
@@ -585,4 +577,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T15a ✅ abafa54 · backend unit 2650 · e2e 1378 (+1) · staging smoke 12/12 · `GET /api/meta/data-deletion` answers 200 `{ ok: true }` for Meta's URL checker (was 404); staging backend redeployed, POST/`:code` unchanged
 - 2026-11-25 M9-T15 ✅ 9a60379 · staging smoke 12/12 · no code tests (docs only) · 4th try on "ছোট ধামাই মণিপুরী": FB hide 11.2 s, auto-reply 4.5 s, un-hide on safe edit 7.4 s; IG paused by the user → M9-T15b; app removal sent no deauthorize/data-deletion callback → M9-T15c; raw `jev:` reasoning → M9-T15d
 - 2026-11-25 M9-T15d ✅ b86bf04 · client test 1137 (+2) · build/lint ✅ · owners see a plain en/bn category sentence instead of the raw `jev:` summary (comments "Why this result?" + playground); staging client not redeployed.
-- 2026-11-25 M9-T15c 🟡 · staging smoke 12/12 before + after · no code · client redeployed (M9-T15d) · Meta Deauthorize handled 22:03:38Z (1 revoked, 2 Pages off); no Meta data-deletion request (Business-integrations removal has no delete-data option); simulated POST blocked by permissions → open; new row M9-T15e (stale connected notice)
+- 2026-11-25 M9-T15c 🟡 e56ee02 · staging smoke 12/12 before + after · no code · client redeployed (M9-T15d) · Meta Deauthorize handled 22:03:38Z (1 revoked, 2 Pages off); no Meta data-deletion request (Business-integrations removal has no delete-data option); simulated POST blocked by permissions → open; new row M9-T15e (stale connected notice)
