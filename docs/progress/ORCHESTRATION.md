@@ -7,14 +7,14 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Sub-agent reads: AGENTS.md, MEMORY.md, the TASKS.md Module 9 section + the row's decisions, `docs/project-documentation/modules/module-9-launch-security.md`, the code the row names.
 - Standing approvals: **client/ approved for the rest of the run** (user, 2026-11-21, M9-T6 pre-check: "Rest of the run"); **admin/ approved for the rest of the run** (user, 2026-11-21, M9-T8 pre-check: "Rest of the run"). Live AI, Meta, email, Telegram, WhatsApp or **SSLCommerz** calls (sandbox included), deploys, DNS, hosting/Neon/Redis Cloud accounts or any production credential: none without asking (no live calls in tests). Admin keeps its redesigned components: never re-run `shadcn add`/`animate all` over existing admin components (user, 2026-11-21). Keep Docker current: a row that changes backend/admin/client code or applies a migration ends with `docker compose up -d --build <changed services>` + a health check (compose containers only; never the user's own processes).
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #21 (2026-11-24, fresh conversation, `--continue`) · rows this session: 0 · estimate: 55k
+- Session: #21 (2026-11-24…25, `--continue`) · rows this session: 0 · estimate: 70k
 - Previous runs (Modules 3–8, PW, PR): see `## Log` and git history.
 
 ## State
-paused: blocked M9-T15 (2nd try: 60-min watch 15:16–16:17Z saw no live comment; no Meta-originated webhook POST, owner feed empty, Page "Autograph" has no IG username) · uncommitted: `docs/project-documentation/meta-webhooks-local.md` (§6 checklist + "Watch 1" results; the M9-T15 sub-agent commits it with the row)
+paused: needs decision M9-T15 (3rd try blocked: 60-min watch 17:07–18:08Z, 0 Meta webhook POSTs, owner feed empty, no IG username; how to run the 4th try: (a) user confirms tester role accepted + comment on an "Autograph" post, posts within 5 min of resume · (b) FB only, IG recorded missing · (c) close partial, live test moves after App Review) · uncommitted: `docs/project-documentation/meta-webhooks-local.md` (§6 + Watch 1 + Watch 2; the M9-T15 sub-agent commits it with the row) · candidate follow-up M9-T15a: Meta URL checker GETs `<api>/api/meta/data-deletion` → 404 (POST only)
 
 ## Resume
-`/orchestration --continue` — once you are ready to post the §6 live-check comments **from the tester account on a post of the Page "Autograph"** (check first: the commenter accepted its app-role invite; Webhooks → Page `feed` is saved and subscribed; IG professional account linked + **Connect Facebook** again on `/pages` so the Page shows its IG username). Post right after you resume, while the re-dispatched sub-agent watches.
+Answer first: did you post during 17:07–18:08Z (23:07–00:08 Dhaka), from which account, on which post? Then choose (a)/(b)/(c) (see `## State`) and send `/orchestration --continue`; for (a)/(b) post the scam comment within the first 5 minutes.
 
 ## Next prompt (M9-T15)
 
@@ -68,6 +68,7 @@ You are implementing exactly ONE task row, **M9-T15**, in the ShieldComment BD r
 ### Decisions added by orchestrator
 - 2026-11-24 (user, `--continue` pre-check): Meta dashboard steps 1–4 of `meta-webhooks-local.md` §6 → "Yes, all done". Treat steps 1–4 as done (step 5, IG link + reconnect on `/pages`, is part of the user's checks; verify it via the Pages API: the Page shows an IG username).
 - How the live checks run (orchestrator): you cannot talk to the user while you run. The user posts the §6 live-check comments (FB scam → FB question → edit scam to safe → same on IG → data-deletion **last**) and records the screencast while you work. Re-check the webhook handshake first, then poll `fly logs` + the owner's comments feed (every ~1–2 min, up to ~60 min total) until each expected comment shows up; measure latency from the comment's Meta `created_time` to the hide/reply action `completed_at`. If a check never shows up within that window, record what you saw and report `STATUS: blocked` with the exact missing item(s) (don't guess). Do the data-deletion check only after all FB + IG checks are recorded; if the user hasn't removed the app by then, record it as pending in §6 and still finish the row only if everything else passed (note the data-deletion item as a follow-up in the report).
+- 2026-11-24 (user, after the 2nd-try block, verbatim): "Every things are setup now. App is live now. Can you start the test again?" Cause found with the user's screenshots: the webhook had been saved on the **User** object only (Page empty), and the dashboard said an unpublished (Development) app gets only dashboard test webhooks, no real data even from testers. The user then set Webhooks **Page** (`feed`) + **Instagram** (`comments`) with the staging callback + verify token, App settings → Basic privacy `<app>/privacy`, terms `<app>/terms`, data deletion callback `<api>/api/meta/data-deletion`, and switched the test app to **Live** (Standard access, before App Review). Record these in §6 (Live mode is a lasting fact for MEMORY.md). If the Page still shows no IG username, say so and run the FB checks anyway; IG checks then go to the report as missing.
 
 ## Choices to confirm
 - M3-T8: whole query cache cleared on sign-in/up · /register field order name → business → email → password · own en/bn validation (noValidate) · EN/BN switch on auth cards · Bangla digits in wait times · `safeRedirect` refuses /register
@@ -377,6 +378,8 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 
 - 2026-11-24 M9-T15 `--continue` (user, verbatim): Meta steps 1–4 done? → "Yes, all done".
 
+- 2026-11-24 M9-T15 resume (user, verbatim): "Every things are setup now. App is live now. Can you start the test again?"
+
 ## Log
 - 2026-11-18 M3-T8 ✅ 1e341c6 · client 131 · login + register, workspaceName via fetchOptions.body
 - 2026-11-18 M3-T9 ✅ dcab638 · client 151 · app shell + impersonation banner
@@ -526,3 +529,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-22 M9-T14a ✅ 9442226 · backend unit 2650 (was 2641), e2e 1377 (was 1373), client 1130 · client IP from `Fly-Client-IP` behind `TRUST_FLY_CLIENT_IP` on Fly; staging redeployed, §2 green on app/admin/direct paths, fakes ignored
 - 2026-11-24 M9-T15 🟡 blocked: waiting on the user (Meta dashboard webhook verify + IG link + second-account comments + screencast) · smoke staging 12/12 · agent prep done: META_* secrets match on api (hash), fb:app_id on app host, handshake 200 / wrong token 403 / signed POST 200, AI gateway 200 (credits live), playground scam→hide + question→bn reply, staging owner on Growth + auto-reply policy, data-deletion page 200, checklist in `meta-webhooks-local.md` §6 (uncommitted)
 - 2026-11-24 M9-T15 🟡 blocked (2nd try): 60-min watch 15:16–16:17Z, no live comment arrived · smoke staging 12/12 · handshake 200; Page "Autograph" re-subscribed 1/1 (Graph 200); 0 Meta-originated webhook POSTs, owner feed empty, no IG username on the Page · uncommitted: meta-webhooks-local.md §6 (+ Watch 1)
+- 2026-11-25 M9-T15 🟡 blocked (3rd try): 60-min watch 17:07–18:08Z, still 0 Meta webhook POSTs · smoke staging 12/12 · handshake 200; Meta verify GETs 200 (16:56–16:57Z, Page+IG saved); owner feed empty; Page "Autograph" no IG username; Meta GET `/api/meta/data-deletion` → 404 (POST-only route, follow-up candidate) · uncommitted: meta-webhooks-local.md §6 (+ Watch 2)
