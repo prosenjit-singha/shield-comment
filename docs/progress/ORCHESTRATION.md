@@ -7,11 +7,11 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Sub-agent reads: AGENTS.md, MEMORY.md, the TASKS.md Module 9 section + the row's decisions, `docs/project-documentation/modules/module-9-launch-security.md`, the code the row names.
 - Standing approvals: **client/ approved for the rest of the run** (user, 2026-11-21, M9-T6 pre-check: "Rest of the run"); **admin/ approved for the rest of the run** (user, 2026-11-21, M9-T8 pre-check: "Rest of the run"). Live AI, Meta, email, Telegram, WhatsApp or **SSLCommerz** calls (sandbox included), deploys, DNS, hosting/Neon/Redis Cloud accounts or any production credential: none without asking (no live calls in tests). Admin keeps its redesigned components: never re-run `shadcn add`/`animate all` over existing admin components (user, 2026-11-21). Keep Docker current: a row that changes backend/admin/client code or applies a migration ends with `docker compose up -d --build <changed services>` + a health check (compose containers only; never the user's own processes).
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #21 (2026-11-24…25, `--continue`) · rows this session: 0 · estimate: 70k
+- Session: #21 (2026-11-24…25, `--continue`) · rows this session: 1 · estimate: 85k
 - Previous runs (Modules 3–8, PW, PR): see `## Log` and git history.
 
 ## State
-dispatched M9-T15a (2026-11-25) · commit: "fix(backend): answer meta url check get on data deletion (M9-T15a)" · M9-T15 parked (`## Parked prompt`), uncommitted `meta-webhooks-local.md` §6 stays for M9-T15
+verified M9-T15a · next M9-T15 (re-dispatch once the user is ready to post on "ছোট ধামাই মণিপুরী"); uncommitted `meta-webhooks-local.md` §6 stays for M9-T15
 
 ## Resume
 Answer first: did you post during 17:07–18:08Z (23:07–00:08 Dhaka), from which account, on which post? Then choose (a)/(b)/(c) (see `## State`) and send `/orchestration --continue`; for (a)/(b) post the scam comment within the first 5 minutes.
@@ -536,4 +536,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-24 M9-T15 🟡 blocked: waiting on the user (Meta dashboard webhook verify + IG link + second-account comments + screencast) · smoke staging 12/12 · agent prep done: META_* secrets match on api (hash), fb:app_id on app host, handshake 200 / wrong token 403 / signed POST 200, AI gateway 200 (credits live), playground scam→hide + question→bn reply, staging owner on Growth + auto-reply policy, data-deletion page 200, checklist in `meta-webhooks-local.md` §6 (uncommitted)
 - 2026-11-24 M9-T15 🟡 blocked (2nd try): 60-min watch 15:16–16:17Z, no live comment arrived · smoke staging 12/12 · handshake 200; Page "Autograph" re-subscribed 1/1 (Graph 200); 0 Meta-originated webhook POSTs, owner feed empty, no IG username on the Page · uncommitted: meta-webhooks-local.md §6 (+ Watch 1)
 - 2026-11-25 M9-T15 🟡 blocked (3rd try): 60-min watch 17:07–18:08Z, still 0 Meta webhook POSTs · smoke staging 12/12 · handshake 200; Meta verify GETs 200 (16:56–16:57Z, Page+IG saved); owner feed empty; Page "Autograph" no IG username; Meta GET `/api/meta/data-deletion` → 404 (POST-only route, follow-up candidate) · uncommitted: meta-webhooks-local.md §6 (+ Watch 2)
-- 2026-11-25 M9-T15a ✅ · backend unit 2650 · e2e 1378 (+1) · staging smoke 12/12 · `GET /api/meta/data-deletion` answers 200 `{ ok: true }` for Meta's URL checker (was 404); staging backend redeployed, POST/`:code` unchanged
+- 2026-11-25 M9-T15a ✅ abafa54 · backend unit 2650 · e2e 1378 (+1) · staging smoke 12/12 · `GET /api/meta/data-deletion` answers 200 `{ ok: true }` for Meta's URL checker (was 404); staging backend redeployed, POST/`:code` unchanged
