@@ -11,10 +11,10 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Previous runs (Modules 3–8, PW, PR): see `## Log` and git history.
 
 ## State
-verified M9-T15 · next: M9-T16 pre-check (URLs, M9-T15c order, screencast)
+paused: needs decision (pre-check after M9-T15): next row (M9-T15c first recommended / M9-T15d / M9-T16), M9-T15d display (en/bn labels recommended / admin only / keep), M9-T16 URLs (wait for production recommended / staging now), D7 screencast recorded? Asked 2026-11-25; the user replied with an observation instead (see `## Decisions asked`).
 
 ## Resume
-Answer first: did you post during 17:07–18:08Z (23:07–00:08 Dhaka), from which account, on which post? Then choose (a)/(b)/(c) (see `## State`) and send `/orchestration --continue`; for (a)/(b) post the scam comment within the first 5 minutes.
+Answer the four pre-check questions in `## State`, then `/orchestration --continue`.
 
 ## Next prompt (M9-T16)
 
@@ -382,6 +382,8 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 after the M9-T15 3rd-try block (user, verbatim): "I have disable the autograph page and made "ছোট ধামাই মণিপুরী" active. so we will run the test on this page. But first fix the following issue only - [Meta URL checker GET data-deletion 404] Then later I will post and comment using that Athokpham profile on "ছোট ধামাই মণিপুরী"" → new row M9-T15a first. M9-T15a pre-check: GET reply → "200 small JSON (Recommended)"; staging deploy → "Approve (Recommended)".
 
 - 2026-11-25 M9-T15 4th try (user, verbatim): "I have post it."
+
+- 2026-11-25 after M9-T15 (user, verbatim, with a screenshot of client `/pages`): "I got this in my dashboard after i remove the app from facebook account." Screenshot: banner "Your Facebook connection needs to be renewed. Pages that are on stay on, but no Page can be switched on until you reconnect Facebook." + Reconnect Facebook; "ছোট ধামাই মণিপুরী" still Protected (on), "Autograph" off, both "No Instagram". Orchestrator reading (for M9-T15c): Meta did revoke the token (our app later saw it fail and set the connection to needs-reconnect), but neither the deauthorize nor the data-deletion callback reached staging, so the Page and comments were not removed. M9-T15c should confirm from `fly logs` what flipped the status (Graph error vs callback) and when.
 
 ## Log
 - 2026-11-18 M3-T8 ✅ 1e341c6 · client 131 · login + register, workspaceName via fetchOptions.body
