@@ -19,6 +19,7 @@ import {
   type OverrideAction,
   overrideErrorMessage,
   overrideSuccessMessage,
+  reasonText,
   REPLY_MAX,
   replaceComment,
   replyTextError,
@@ -123,6 +124,7 @@ export function CommentRow({
   }
 
   const confidence = item.confidence === null ? null : Math.round(item.confidence * 100)
+  const reason = reasonText(item.reasoning, item.category, content)
   const meta = [
     item.page?.name ?? content('Disconnected Page', 'ডিসকানেক্ট করা পেজ'),
     item.platform === 'FACEBOOK' ? content('Facebook', 'ফেসবুক') : content('Instagram', 'ইনস্টাগ্রাম'),
@@ -164,14 +166,14 @@ export function CommentRow({
         ) : null}
       </div>
 
-      {item.reasoning || item.ruleMatch ? (
+      {reason || item.ruleMatch ? (
         <details className="group rounded-2xl bg-muted px-4 py-2 text-sm">
           <summary className="cursor-pointer text-xs font-medium text-muted-foreground select-none">
             {content('Why this result?', 'কেন এই ফলাফল?')}
           </summary>
           <div className="mt-2 flex flex-col gap-1 text-pretty">
             {item.ruleMatch ? <p>{content(`Matched rule: ${item.ruleMatch}`, `মিলে যাওয়া নিয়ম: ${item.ruleMatch}`)}</p> : null}
-            {item.reasoning ? <p>{item.reasoning}</p> : null}
+            {reason ? <p data-testid="reason">{reason}</p> : null}
           </div>
         </details>
       ) : null}

@@ -205,6 +205,32 @@ export function replyTextError(text: string, content: ContentFn): string | null 
   return null
 }
 
+/**
+ * "Why this result?" text for owners (M9-T15d; user 2026-11-25). An AI-written reason is shown as is.
+ * The classifier's machine summary (`jev: <signal> 0.02, …`), an empty or a missing reason becomes one
+ * plain sentence for the category; `null` when there is nothing to explain (no reason, no category).
+ * The stored `reasoning` is unchanged (the raw line stays useful in logs).
+ */
+export function reasonText(reasoning: string | null, category: string | null, content: ContentFn): string | null {
+  const text = reasoning?.trim()
+  if (text && !text.startsWith('jev:')) return text
+  if (!text && !category) return null
+  switch (category) {
+    case 'SAFE_INQUIRY':
+      return content('This comment looks like a normal question or message from a customer.', 'এটি গ্রাহকের সাধারণ প্রশ্ন বা মেসেজ বলে মনে হচ্ছে।')
+    case 'COMPETITOR_POACH':
+      return content('This comment looks like another seller promoting their own shop.', 'এটি অন্য কোনো বিক্রেতার নিজের দোকানের প্রচার বলে মনে হচ্ছে।')
+    case 'SCAM_PHISHING':
+      return content('This comment looks like a payment or prize scam.', 'এটি পেমেন্ট বা পুরস্কারের নামে প্রতারণা বলে মনে হচ্ছে।')
+    case 'SPAM_IRRELEVANT':
+      return content('This comment looks like spam or has nothing to do with your post.', 'এটি স্প্যাম বা আপনার পোস্টের সাথে সম্পর্কহীন বলে মনে হচ্ছে।')
+    case 'ABUSIVE_TOXIC':
+      return content('This comment looks abusive or insulting.', 'এটি গালিগালাজ বা অপমানজনক বলে মনে হচ্ছে।')
+    default:
+      return content('Our AI checked this comment and chose this result.', 'আমাদের AI কমেন্টটি যাচাই করে এই ফলাফল দিয়েছে।')
+  }
+}
+
 export function statusLabel(status: CommentStatus, content: ContentFn): string {
   switch (status) {
     case 'PENDING':

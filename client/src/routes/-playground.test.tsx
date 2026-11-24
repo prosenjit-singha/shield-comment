@@ -42,6 +42,7 @@ const copy = {
     keyword: 'Blocked keyword',
     phone: 'Phone number',
     scam: 'Scam / phishing',
+    scamReason: 'This comment looks like a payment or prize scam.',
     safe: 'Safe inquiry',
     confidence: '93% confident',
     latency: 'Checked in 324 ms',
@@ -80,6 +81,7 @@ const copy = {
     keyword: 'ব্লক করা কিওয়ার্ড',
     phone: 'ফোন নম্বর',
     scam: 'স্ক্যাম / ফিশিং',
+    scamReason: 'এটি পেমেন্ট বা পুরস্কারের নামে প্রতারণা বলে মনে হচ্ছে।',
     safe: 'সাধারণ জিজ্ঞাসা',
     confidence: '৯৩% নিশ্চিত',
     latency: '৩২৪ মিলিসেকেন্ডে যাচাই হয়েছে',
@@ -224,7 +226,11 @@ describe.each(['en', 'bn'] as const)('/playground (%s)', (language: Language) =>
         decision: { action: 'NONE', status: 'VISIBLE', reason: 'policy' },
       }),
       playgroundResult({ decision: { action: 'NONE', status: 'NEEDS_REVIEW', reason: 'review_mode' } }),
-      playgroundResult({ decision: { action: 'NONE', status: 'NEEDS_REVIEW', reason: 'below_threshold' } }),
+      // The classifier's machine summary (M9-T15d) → a plain sentence for the category.
+      playgroundResult({
+        classification: { category: 'SCAM_PHISHING', confidence: 0.6, reasoning: 'jev: scam_payment 0.60, abusive 0.02', language: 'banglish' },
+        decision: { action: 'NONE', status: 'NEEDS_REVIEW', reason: 'below_threshold' },
+      }),
     ]
     let call = 0
     setup(() => json(200, answers[call++]))
@@ -245,6 +251,8 @@ describe.each(['en', 'bn'] as const)('/playground (%s)', (language: Language) =>
       await waitFor(() => expect(result().getByTestId('result-decision').textContent).toBe(line))
     }
     expect(result().getByText(t.scam)).toBeTruthy()
+    expect(result().getByText(t.scamReason)).toBeTruthy()
+    expect(result().queryByText(/jev:/)).toBeNull()
     expect(posts()).toHaveLength(5)
   })
 

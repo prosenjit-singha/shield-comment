@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useLanguage } from '@/hooks/use-language'
 import type { ApiError } from '@/lib/api'
-import type { CommentPlatform } from '@/lib/comments-feed'
+import { type CommentPlatform, reasonText } from '@/lib/comments-feed'
 import { categoryLabel, formatCount } from '@/lib/dashboard-summary'
 import {
   decisionLine,
@@ -153,7 +153,7 @@ function PlaygroundResultCard({ result }: { result: PlaygroundResult }) {
               )}
             </span>
           </p>
-          <p className="text-sm text-pretty text-muted-foreground">{classification.reasoning}</p>
+          <p className="text-sm text-pretty text-muted-foreground">{reasonText(classification.reasoning, classification.category, content)}</p>
         </div>
       ) : null}
 

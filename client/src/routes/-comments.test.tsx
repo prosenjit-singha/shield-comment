@@ -32,6 +32,10 @@ const copy = {
     deleted: 'Deleted',
     scam: 'Scam / phishing',
     spam: 'Spam',
+    scamReason: 'This comment looks like a payment or prize scam.',
+    spamReason: 'This comment looks like spam or has nothing to do with your post.',
+    abuseReason: 'This comment looks abusive or insulting.',
+    fallbackReason: 'Our AI checked this comment and chose this result.',
     confidence: '72% confident',
     why: 'Why this result?',
     reasoning: 'Asks for a bKash payment to a personal number.',
@@ -82,6 +86,10 @@ const copy = {
     deleted: 'মুছে ফেলা',
     scam: 'স্ক্যাম / ফিশিং',
     spam: 'স্প্যাম',
+    scamReason: 'এটি পেমেন্ট বা পুরস্কারের নামে প্রতারণা বলে মনে হচ্ছে।',
+    spamReason: 'এটি স্প্যাম বা আপনার পোস্টের সাথে সম্পর্কহীন বলে মনে হচ্ছে।',
+    abuseReason: 'এটি গালিগালাজ বা অপমানজনক বলে মনে হচ্ছে।',
+    fallbackReason: 'আমাদের AI কমেন্টটি যাচাই করে এই ফলাফল দিয়েছে।',
     confidence: '৭২% নিশ্চিত',
     why: 'কেন এই ফলাফল?',
     reasoning: 'Asks for a bKash payment to a personal number.',
@@ -176,10 +184,34 @@ describe.each(['en', 'bn'] as const)('/comments (%s)', (language: Language) => {
     expect(statusText('c2')).toBe(t.hidden)
     expect(row('c2').getByTestId('category-pill').textContent).toBe(t.spam)
     expect(row('c2').queryByTestId('confidence')).toBeNull()
-    expect(row('c2').queryByText(t.why)).toBeNull()
+    // No AI-written reason → a plain sentence for the category (M9-T15d).
+    expect(row('c2').getByTestId('reason').textContent).toBe(t.spamReason)
     // Actions per status: review → Keep/Hide/Reply/Delete, hidden → Unhide/Reply/Delete.
     expect(row('c1').getAllByRole('button').map((b) => b.textContent)).toEqual([t.keep, t.hide, t.reply, t.del])
     expect(row('c2').getAllByRole('button').map((b) => b.textContent)).toEqual([t.unhide, t.reply, t.del])
+  })
+
+  it('shows a plain sentence instead of the classifier summary, an empty or a missing reason (M9-T15d)', async () => {
+    setup([
+      comment({ id: 'ai' }),
+      comment({ id: 'jev', reasoning: 'jev: scam_payment 0.97, other_seller 0.02' }),
+      comment({ id: 'empty', category: 'SPAM_IRRELEVANT', reasoning: '  ' }),
+      comment({ id: 'missing', category: 'ABUSIVE_TOXIC', reasoning: null }),
+      comment({ id: 'unknown', category: 'NEW_CATEGORY' as CommentFeedItem['category'], reasoning: 'jev: abusive 0.02, other_seller 0.02' }),
+      comment({ id: 'none', status: 'PENDING', category: null, confidence: null, reasoning: null }),
+    ])
+    renderAppRoute('/comments', language)
+
+    await screen.findByTestId('comment-ai')
+    const reason = (id: string) => row(id).getByTestId('reason').textContent
+    expect(reason('ai')).toBe(t.reasoning)
+    expect(reason('jev')).toBe(t.scamReason)
+    expect(reason('empty')).toBe(t.spamReason)
+    expect(reason('missing')).toBe(t.abuseReason)
+    expect(reason('unknown')).toBe(t.fallbackReason)
+    expect(screen.queryByText(/jev:/)).toBeNull()
+    // Nothing classified yet → nothing to explain.
+    expect(row('none').queryByText(t.why)).toBeNull()
   })
 
   it('shows the empty state and the load error with a retry', async () => {
