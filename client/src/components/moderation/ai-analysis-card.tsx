@@ -199,16 +199,17 @@ function AiContextOption({
   const id = useId()
   const { label, detail } = optionCopy(level, content)
   return (
-    // Inner card; the chosen one (data-selected) gets a top highlight, a primary tint that grows towards the bottom, and the same-size drop shadow in a primary colour. No ring.
+    // Inner card; the chosen one (data-selected) gets the U-shaped glow-wave and a primary outer glow. No ring.
+    // The chosen card's 1px edge highlight (the top-highlight colour, on all four edges) lives on the label, because the glow layers paint over the card's own inset shadows.
     <Card
       variant="inner"
       data-selected={checked}
-      className="rounded-xl py-0 data-[selected=true]:bg-linear-170 data-[selected=true]:from-primary/4 data-[selected=true]:to-primary/22 data-[selected=true]:shadow-primary/60 data-[selected=true]:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] dark:data-[selected=true]:bg-none dark:data-[selected=true]:glow-wave dark:data-[selected=true]:shadow-[0_14px_32px_-12px_color-mix(in_oklch,var(--primary)_60%,transparent)] has-[input:disabled]:opacity-70 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50"
+      className="group rounded-xl py-0 data-[selected=true]:glow-wave data-[selected=true]:shadow-[0_14px_32px_-12px_color-mix(in_oklch,var(--primary)_60%,transparent)] has-[input:disabled]:opacity-70 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50"
     >
       <label
         htmlFor={`${id}-input`}
         data-level={level}
-        className="flex h-full cursor-pointer items-start gap-3 p-4 has-[input:disabled]:cursor-not-allowed"
+        className="flex h-full cursor-pointer items-start gap-3 rounded-[inherit] p-4 group-data-[selected=true]:inset-ring group-data-[selected=true]:inset-ring-(--glass-edge-top) has-[input:disabled]:cursor-not-allowed"
       >
         <input
           id={`${id}-input`}

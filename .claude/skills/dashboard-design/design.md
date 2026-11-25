@@ -136,4 +136,9 @@ Plus Jakarta Sans (Latin) + Noto Sans Bengali. Section titles 20px medium; hero 
 
 ## 12. Selected option cards
 
-A selectable `inner` card (radio option) sets `data-selected={checked}` and styles the chosen state with `data-[selected=true]:` only: the top highlight (`inset-shadow-[0_1px_0_0_var(--glass-edge-top)]`), a primary tint that grows towards the bottom (`bg-linear-170 from-primary/4 to-primary/22`, dark drops the gradient (`bg-none`) and uses the `glow-wave` utility instead: a U-shaped primary glow on the plain inner-card colour (near-white along the bottom edge, climbing the left and right edges) plus a primary outer glow under the card`, so white text stays readable (don't `color-mix` the blue with a neutral in oklch: the hue drifts to purple)), and the card's normal drop shadow recoloured, never resized (`shadow-primary/60`; dark uses a dark primary, 35% primary in black, so it is only just visible). No ring or outline for selection; the ring is reserved for keyboard focus. Example: `client/src/components/moderation/ai-analysis-card.tsx`.
+A selectable `inner` card (radio option) sets `data-selected={checked}` and styles the chosen state with `data-[selected=true]:` only, the same in both themes:
+- the `glow-wave` utility: a U-shaped glow on the plain inner-card colour (near-white along the bottom edge, climbing the left and right edges, with uneven swells in the middle). Colours are the `--glow-*` tokens (light: soft brand blue on white; dark: primary into deep blue).
+- a primary outer glow under the card.
+- a 1px highlight on all four edges in `--glass-edge-top`. Put it on a child that fills the card (`rounded-[inherit] group-data-[selected=true]:inset-ring group-data-[selected=true]:inset-ring-(--glass-edge-top)`), because the glow layers paint over the card's own inset shadows.
+
+No ring, outline or real border for selection (a border shifts layout); the ring is reserved for keyboard focus. Example: `client/src/components/moderation/ai-analysis-card.tsx`.

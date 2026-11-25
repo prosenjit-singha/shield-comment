@@ -129,11 +129,23 @@
     --cta-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 4px 10px -4px color-mix(in oklch, var(--primary) 55%, transparent);
     /* Page-title text gradient (135deg): primary tint in the top-left corner, then foreground. */
     --title-fill: linear-gradient(135deg, color-mix(in oklch, var(--primary) 75%, var(--foreground)) 0%, var(--foreground) 65%);
+    /* glow-wave colours, bottom edge upwards. Light: white-hot edge into soft brand blue on the white card. */
+    --glow-core: color-mix(in srgb, var(--primary) 12%, white);
+    --glow-core-soft: color-mix(in srgb, var(--primary) 38%, white);
+    --glow-near: color-mix(in srgb, var(--primary) 60%, white);
+    --glow-mid: color-mix(in srgb, var(--primary) 35%, white);
+    --glow-far: color-mix(in srgb, var(--primary) 14%, transparent);
 }
 
 .dark {
     /* Page-title text gradient: primary tint top-left, foreground, darker bottom-right corner. */
     --title-fill: linear-gradient(135deg, color-mix(in oklch, var(--primary) 55%, var(--foreground)) 0%, var(--foreground) 45%, color-mix(in oklch, var(--foreground) 45%, var(--background)) 100%);
+    /* glow-wave colours (dark): near-white edge, primary, then deep blue fading into the card. */
+    --glow-core: color-mix(in srgb, var(--primary) 18%, white);
+    --glow-core-soft: color-mix(in srgb, var(--primary) 70%, white);
+    --glow-near: var(--primary);
+    --glow-mid: oklch(from var(--primary) 0.5 0.22 h);
+    --glow-far: oklch(from var(--primary) 0.38 0.2 h / 0.6);
     /* Glass theme (dark): neutral near-black surfaces from the dark reference design, brand hues kept. */
     --background: oklch(0 0 0);               /* black page */
     --foreground: oklch(0.97 0 0);
@@ -237,7 +249,7 @@
 /* Glow card: a U-shaped primary glow that hugs the bottom edge and climbs the left and right edges,
    with a near-white core along the very bottom. Two layers, each a bottom-up gradient cut by an elliptical
    mask centred on the top edge (the mask is what makes the U). Sits above the card's own background and
-   below its content. Used for selected option cards in dark. */
+   below its content. Colours come from the --glow-* tokens. Used for selected option cards. */
 @utility glow-wave {
   position: relative;
   isolation: isolate;
@@ -253,15 +265,20 @@
   &::before {
     inset: auto -14px -14px -14px;
     height: 100%;
-    background: linear-gradient(to top, var(--primary) 0%, oklch(from var(--primary) 0.5 0.22 h) 28%, oklch(from var(--primary) 0.38 0.2 h / 0.6) 60%, transparent 100%);
-    mask-image: radial-gradient(ellipse 60% 92% at 50% 0%, transparent 70%, #000 100%);
+    background: linear-gradient(to top, var(--glow-near) 0%, var(--glow-mid) 28%, var(--glow-far) 60%, transparent 100%);
+    /* The U, plus three uneven soft swells rising from the bottom edge so the middle reads as a wave. */
+    mask-image:
+      radial-gradient(ellipse 13% 52% at 26% 100%, #000 0%, transparent 100%),
+      radial-gradient(ellipse 7% 26% at 46% 100%, #000 0%, transparent 100%),
+      radial-gradient(ellipse 16% 66% at 67% 100%, #000 0%, transparent 100%),
+      radial-gradient(ellipse 60% 92% at 50% 0%, transparent 70%, #000 100%);
     filter: blur(10px);
   }
   /* Core: near-white along the bottom edge, a little taller in the corners. */
   &::after {
     inset: auto -8px -8px -8px;
     height: 42%;
-    background: linear-gradient(to top, color-mix(in srgb, var(--primary) 18%, white) 0%, color-mix(in srgb, var(--primary) 70%, white) 30%, transparent 100%);
+    background: linear-gradient(to top, var(--glow-core) 0%, var(--glow-core-soft) 30%, transparent 100%);
     mask-image: radial-gradient(ellipse 62% 100% at 50% 0%, transparent 76%, #000 100%);
     filter: blur(6px);
   }
