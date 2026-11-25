@@ -3,20 +3,79 @@
 Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committed. Resume with `/orchestration --continue`. No secrets here.
 
 ## Run
-- Scope: **Module 9 from M9-PLAN until M9-GATE** (user, 2026-11-21: "Start Module 9"). M9-PLAN is docs only (adds the Module 9 section to TASKS.md: rows + open decisions); its decisions are asked at the pre-check of the first M9 row; then M9-T1… in order until M9-GATE.
-- Sub-agent reads: AGENTS.md, MEMORY.md, the TASKS.md Module 9 section + the row's decisions, `docs/project-documentation/modules/module-9-launch-security.md`, the code the row names.
-- Standing approvals: **client/ approved for the rest of the run** (user, 2026-11-21, M9-T6 pre-check: "Rest of the run"); **admin/ approved for the rest of the run** (user, 2026-11-21, M9-T8 pre-check: "Rest of the run"). Live AI, Meta, email, Telegram, WhatsApp or **SSLCommerz** calls (sandbox included), deploys, DNS, hosting/Neon/Redis Cloud accounts or any production credential: none without asking (no live calls in tests). Admin keeps its redesigned components: never re-run `shadcn add`/`animate all` over existing admin components (user, 2026-11-21). Keep Docker current: a row that changes backend/admin/client code or applies a migration ends with `docker compose up -d --build <changed services>` + a health check (compose containers only; never the user's own processes).
+- Scope: **IL-T0 only** (user, 2026-11-25: "Start IL-T0 (Instagram Login spike) from docs/plans/2026-11-25-instagram-login.md. […] Verify plan §2 questions 1–3 with that account, record the answers in the plan, update TASKS.md, and commit."). After IL-T0 the run is done; the sub-agent still writes the IL-T1 prompt into `## Next prompt` for the next run.
+- Sub-agent reads: AGENTS.md, MEMORY.md, the TASKS.md "Instagram Login (IL)" section, `docs/plans/2026-11-25-instagram-login.md`, the code the row names.
+- Standing approvals: **live Meta calls for IL-T0 with the Creator test account** (user's start instruction above): OAuth code exchange, long-lived token, `/me`, `subscribed_apps`, and hide → unhide → reply → delete reply on ONE test comment (pre-check: "Yes, one test comment"). Read-only `fly` commands on staging (secrets list = names only, logs, `machine exec` for the calls that need the IG secret). **No** staging deploy, no code change, no admin/ or client/ change without asking. Never print or commit secrets, tokens or auth codes.
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #21 (2026-11-24…25, `--continue`) · rows this session: 5 · estimate: 220k
-- Previous runs (Modules 3–8, PW, PR): see `## Log` and git history.
+- Session: #22 (2026-11-25, start) · rows this session: 0 · estimate: 40k
+- Previous runs (Modules 3–9, PW, PR): see `## Log` and git history. Module 9 run paused before M9-T17 (production host + domain); its prompts are parked below.
 
 ## State
-paused: waiting on the user — production host + domain not chosen (M9-T17 pre-check). Open rows: M9-T15b (IG, paused by user; `## Next prompt` kept for it), M9-T16 (parked, waits for production), M9-T17 (needs host + domain; the orchestrator writes its prompt at resume), M9-T14b (SSLCommerz sandbox, before M9-T18). Nothing runnable unattended.
+paused: user steps for IL-T0 (2026-11-25), phase A done (smoke 12/12), nothing committed by the sub-agent. Waiting on: (1) `INSTAGRAM_APP_ID/SECRET/REDIRECT_URI` set as real secrets on `shield-comment-api-staging` (none there now); (2) IG-product webhooks → `https://shield-comment-api-staging.fly.dev/api/webhooks/meta` + `comments`; (3) the IG app id + exact redirect URI pasted back. The same sub-agent continues phase B via SendMessage (fresh sub-agent with the same prompt if it's gone). Commit when done: "docs(plans): record instagram login spike answers (IL-T0)".
 
 ## Resume
-Once you have chosen the production host and bought the domain: `/orchestration --continue` and give both (host, domain); the orchestrator then writes the M9-T17 prompt (M9-T15b stays paused unless you say IG is ready).
+`/orchestration --continue` with: the Instagram app id, the exact redirect URI, and whether "Verify and save" for the IG-product webhook succeeded (after setting the three `INSTAGRAM_*` secrets on the staging api app).
 
-## Next prompt (M9-T15b)
+## Next prompt (IL-T0)
+
+You are implementing exactly ONE task row, **IL-T0**, in the ShieldComment BD repo at /home/veronica/projects/shield-comment (WSL2, Node 24, npm 11, Docker in WSL). Work directly; do not spawn sub-agents. Be token-lean: don't read the whole docs/ folder.
+
+**Read first (only these)**
+1. `AGENTS.md`.
+2. `docs/progress/MEMORY.md` (all; esp. "Account types (2026-11-25, M9-T15f)", "Staging host (D16 revised" incl. "Meta test app on staging", "Meta callbacks (M4-T6, D6)").
+3. From `docs/progress/TASKS.md` (`grep -n "IL-"`/`sed -n`; the file is large): the "Instagram Login (IL)" section header (IL-D1…D5 answered, all recorded) and row **IL-T0**. Row M9-T15 only for the FB live-test context.
+4. Plan: `docs/plans/2026-11-25-instagram-login.md` (all, short). §2 is what you verify; §4 is the design your answers may change.
+5. Code (read only): the Meta webhook receiver + its `X-Hub-Signature-256` guard and the `object: instagram` handling (`grep -rln "hub-signature\|instagram" backend/src --include=*.ts | grep -v spec`), `META_GRAPH_API_VERSION` in the backend config. `docs/project-documentation/meta-webhooks-local.md` §6 Watch 3 only for the log-watch method (`fly logs`, pino lines `MetaWebhookReceiver`).
+
+**Recorded decisions**
+- IL-D1 (b), IL-D2…D5 (a), 2026-11-25: see the TASKS.md IL header.
+- 2026-11-25 (user, start instruction, verbatim): "I've added "API setup with Instagram login" to the Meta app, set the IG app id/secret on staging, added the redirect URI, and the Creator test account is an Instagram tester. Verify plan §2 questions 1–3 with that account, record the answers in the plan, update TASKS.md, and commit." → live Meta calls with the Creator test account are approved for this row.
+- Pre-check answers: see "### Decisions added by orchestrator (IL-T0)" at the end of this prompt.
+
+**Task (IL-T0): Instagram Login spike on staging (answers to plan §2 questions 1–3)**
+
+This row needs the user mid-row. You can't talk to the user: when you need them, hand back `STATUS: blocked` with numbered `USER STEP:` lines (exact click paths/URLs, what to paste back), commit nothing, and wait. The orchestrator relays the user's answer to you by message and you continue. Codes from the login dialog expire in 1 h and work once.
+
+Phase A (no user needed):
+1. `~/.fly/bin/fly secrets list -a shield-comment-api-staging`: note the Instagram env names (names only, never values). If the IG app id or secret is missing, ask in a USER STEP.
+2. The redirect URI must match the one the user registered exactly. Use the staging env value if one exists. Otherwise ask for it in the USER STEP (the plan's design is `GET /api/meta/instagram/callback`; OAuth redirects live on the app host per the M9-T10b carry-over). A 404 at that URL is fine for the spike: the `code` is in the address bar (strip a trailing `#_`).
+3. Build the login URL (the app id is not secret): `https://www.instagram.com/oauth/authorize?client_id=…&redirect_uri=…&response_type=code&scope=instagram_business_basic,instagram_business_manage_comments&state=<random>`.
+4. Staging smoke before: `cd e2e && node --env-file=.env.staging ./node_modules/@playwright/test/cli.js test --project=smoke` (12/12).
+5. Hand back blocked with these USER STEPs:
+   - (a) Webhooks for Instagram Login are set **inside the Instagram product**, not under Products → Webhooks → Instagram (the user saw Meta's warning there, see the pre-check answer): App dashboard → Instagram → **API setup with Instagram login** → "Configure webhooks" → Callback URL `https://shield-comment-api-staging.fly.dev/api/webhooks/meta` (`@Controller('webhooks/meta')`) + the same verify token as the Facebook webhook → Verify and save → subscribe the `comments` field. Ignore "API setup with unified login" (that variant needs a business portfolio and isn't used).
+   - (b) Open the login URL in a browser, log in as the Creator test account, allow, and paste back the full URL of the page it lands on.
+   - (c) About 3 minutes after pasting it, post ONE test comment from a different IG account on a post of the Creator account, e.g. "bKash e taka pathan, offer limited" (it gets hidden, unhidden and replied to, then the reply is deleted).
+
+Phase B (after the relayed answer):
+1. Code → short-lived token (`POST https://api.instagram.com/oauth/access_token`, form) → long-lived (`GET graph.instagram.com/access_token?grant_type=ig_exchange_token`) → `GET graph.instagram.com/<v>/me?fields=id,user_id,username,account_type`. Calls that need the IG secret run **inside the staging api machine** (`fly machine exec`, Node `fetch`, the secret read from `process.env`), so the secret never leaves Fly. Keep the token only in a mode-600 file under the machine's `/tmp` (or a local scratch file outside the repo); delete it at the end. Never print secrets, tokens or the code in output, docs or the report.
+2. `POST graph.instagram.com/<v>/me/subscribed_apps?subscribed_fields=comments`, then `GET` it to confirm.
+3. Watch `fly logs -a shield-comment-api-staging` for ≤ 20 min for the `instagram` webhook: arrival time, HTTP status, signature guard result (the guard checks the Facebook app secret today). No social_pages row exists for this account, so ingest must ignore it (check that no comment row or action is created).
+4. On the test comment (find it via `GET /<media-id>/comments` with the IG token if no webhook arrives): hide → unhide → reply → delete the reply, all on `graph.instagram.com`. Record each status and error body (no tokens).
+5. If no webhook arrives in the window: hand back blocked once with a USER STEP (re-check (a), post one more comment). If it arrives but the guard rejects it, so `entry[].id` can't be seen: report `STATUS: needs-decision` with options (a) leave Q1/Q2 as "inferred" (rejected by the FB secret ⇒ signed with the IG secret, per Meta docs); IL-T4 accepts either secret and IL-T8 confirms live (recommended) (b) a small staging-only change that logs `entry[].id` + which secret matched, deployed to staging with the user's approval.
+
+Answers to record in the plan, as a new "IL-T0 answers (2026-11-25)" block under §2. **No real ids or usernames** in committed docs; use placeholders and say "equal" or "different".
+- Q1: webhook `entry[].id` vs `/me` `user_id` (and vs `/me` `id`). A Page's `instagram_business_account.id` can't be compared (the IG ↔ Page link failed, M9-T15b): say so and quote what Meta's docs state.
+- Q2: which secret signs `X-Hub-Signature-256` (observed or inferred, and say which).
+- Q3: Page path unchanged: staging smoke 12/12 before + after; the Facebook Login URL endpoint still works; note that a full live FB re-run is IL-GATE's job (no FB connection exists on staging since the M9-T15c retry).
+- Also: any §2 table cell that differs from reality (lifetimes, `/me` fields, `account_type` value, hide/reply endpoints, webhook payload field names), and any §4 design change it implies (e.g. the guard narrows to one secret, the column holds `user_id` not `id`).
+
+**Rules:** No code change and no staging deploy in this row (except the needs-decision option above, only after approval). No live Meta calls beyond the ones listed above. Never print or commit secrets (`META_APP_SECRET`, Instagram secret, tokens, codes, `e2e/.env.staging` values); never commit `.env*` (except `.env.example`) or build/test output. Every `fly` command through the permission prompt; never work around a refusal (report `STATUS: blocked`). Never stop or kill the user's own processes.
+
+**Verify** (report real numbers): staging smoke 12/12 before + after; each live call's HTTP status. No code, so no suites run. Current counts: backend unit 2650, e2e 1378; admin 465; client 1143.
+
+**If a decision is missing:** if THIS row needs a product decision that is not recorded, STOP without doing that part and report `STATUS: needs-decision` with 2–4 options (recommended first).
+
+**Finish (in this order)**
+1. Plan: the IL-T0 answers block; update the status line and §2/§4 where the answers change them. TASKS.md: IL-T0 → `✅ <date>` (or 🟡 with what's open) + concise notes; the IL header's "Next row" → IL-T1; a Verification log entry at the TOP of `## Verification log`. MEMORY.md: short lasting facts (e.g. which secret signs IG webhooks, the id that identifies an IG-login account) and point "next" at IL-T1.
+2. Journal `docs/progress/ORCHESTRATION.md`: append one `## Log` line (`- <date> IL-T0 ✅ · smoke 12/12 · <1-line summary>`); append your choices under `## Choices to confirm` as `- IL-T0: …`; **replace** this `## Next prompt` section with the **IL-T1** prompt in this same format (`.claude/skills/orchestration/subagent-prompt.md`; include the answers IL-T1 depends on). Leave `## Parked prompt (M9-T15b)` and `## Parked prompt (M9-T16)` untouched.
+3. Commit everything, journal included, with `docs(plans): record instagram login spike answers (IL-T0)` and a 2–4 bullet body. The last line is the Co-Authored-By trailer given in your dispatch message.
+4. Return the report in the format of `.claude/skills/orchestration/subagent-prompt.md`.
+
+### Decisions added by orchestrator (IL-T0)
+- 2026-11-25 pre-check, webhooks (user, verbatim): "I have configured it under Products -> webhooks -> instagram -> Callback URL. But there I show this warning "Webhook configurations for Instagram API with Instagram business login are supported only within the product itself.". I see a another instagram option under Products -> Instagram -> API setup with unified login -> "Business portfolio selection is mandatory to use the Instagram API setup with Unified login." (got this warning)" → the IG-product webhook config is not done yet: USER STEP (a) in Phase A.
+- 2026-11-25 pre-check, live calls (user): "Yes, one test comment" → hide → unhide → reply → delete reply on ONE test comment.
+
+## Parked prompt (M9-T15b)
 
 PRE-CHECK: needs user decisions M9-T15b-ready before dispatch: is the Instagram professional account now linked to the test Page "ছোট ধামাই মণিপুরী" (Meta Business Suite) and has the owner reconnected Facebook on `<app>/pages` (the M9-T15c retry deleted the connection, Pages and comments)? Options: (a) yes, linked + reconnected, run the IG test now (recommended once ready); (b) still paused, skip to M9-T17 and come back later; (c) drop IG from the App Review scope (then M9-T15b closes, M9-T16 covers Facebook only).
 
@@ -434,6 +493,9 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T15c pre-check (user, verbatim): redeploy staging client first → "Yes, redeploy first (Recommended)"; ready → "Ready now".
 - 2026-11-25 pre-check after M9-T15c (user, verbatim): data deletion → "Agent-simulated request"; order → "T15e → T15c → T15b → T17 (Recommended)"; redeploy staging client after T15e → "Yes, redeploy (Recommended)".
 - 2026-11-25 after M9-T15c (user, verbatim): M9-T15b → "Still paused, go to M9-T17"; M9-T17 production host → "Not decided yet"; production domain → "Not bought yet".
+- 2026-11-25 /orchestration start (user, verbatim): "Start IL-T0 (Instagram Login spike) from docs/plans/2026-11-25-instagram-login.md. I've added "API setup with Instagram login" to the Meta app, set the IG app id/secret on staging, added the redirect URI, and the Creator test account is an Instagram tester. Verify plan §2 questions 1–3 with that account, record the answers in the plan, update TASKS.md, and commit."
+- 2026-11-25 IL-T0 pre-check, webhooks (user, verbatim): "I have configured it under Products -> webhooks -> instagram -> Callback URL. But there I show this warning "Webhook configurations for Instagram API with Instagram business login are supported only within the product itself.". I see a another instagram option under Products -> Instagram -> API setup with unified login -> "Business portfolio selection is mandatory to use the Instagram API setup with Unified login." (got this warning)"
+- 2026-11-25 IL-T0 pre-check, live hide/unhide/reply (user): "Yes, one test comment".
 
 ## Log
 - 2026-11-18 M3-T8 ✅ 1e341c6 · client 131 · login + register, workspaceName via fetchOptions.body
@@ -593,3 +655,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T15c retry ✅ 28a73c2 · staging smoke 12/12 before + after · no code · ONE agent-simulated (not Meta-originated) signed `POST data-deletion` from inside the api machine (`fly machine exec`; `fly ssh console` WireGuard blocked) → 200, job COMPLETED in 8 ms (1 connection, 2 Pages, 3 comments, 4 webhook events deleted), status API + client page en/bn completed, 0 log errors.
 - 2026-11-25 (user, verbatim): "Before App Review" → IL-D1 (b): Instagram Login rows IL-T0…IL-GATE (`docs/plans/2026-11-25-instagram-login.md`) run before M9-T16; M9-T16 waits for IL-GATE. IL-D2…D5 still open.
 - 2026-11-25 (user, question tool): IL-D2 reuse social_pages · IL-D3 first one wins · IL-D4 one slot like a Page · IL-D5 daily job. Next: IL-T0 (needs the user to add the Instagram Login product + give the IG app id/secret).
+- 2026-11-25 IL-T0 🟡 blocked: staging smoke 12/12 before · no `INSTAGRAM_*` secret on `shield-comment-api-staging` (only META_*) · real webhook route is `/api/webhooks/meta` (not `/api/meta/webhooks`) · asked the user to set the IG secrets, configure IG-product webhooks, paste back the IG app id + redirect URI.
