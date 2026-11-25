@@ -129,7 +129,8 @@ const outcomeLabels: Record<string, string> = {
   NOT_CONFIGURED: 'SSLCommerz not configured',
   FAILED: 'Payment failed',
   CANCELLED: 'Cancelled by customer',
-  NOT_PENDING: 'Return after the payment closed',
+  NOT_PENDING: 'Return after the payment was paid',
+  ALREADY_CLOSED: 'Already failed or cancelled',
 }
 
 /** Unknown codes (a newer backend) show as-is. */

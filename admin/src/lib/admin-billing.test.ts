@@ -48,6 +48,11 @@ describe('admin-billing', () => {
     expect(promotionMonths({ from: 1, to: 3, of: 6 })).toBe('Months 1–3 of 6')
   })
 
+  it('labels the M9-T14c outcome codes', () => {
+    expect(outcomeLabel('ALREADY_CLOSED')).toBe('Already failed or cancelled')
+    expect(outcomeLabel('NOT_PENDING')).toBe('Return after the payment was paid')
+  })
+
   it('formats the time in Dhaka (UTC+6, 24 h)', () => {
     expect(formatDhakaTime('2026-11-17T20:30:00.000Z')).toBe('02:30')
     expect(formatDhakaTime('2026-11-18T17:59:00.000Z')).toBe('23:59')

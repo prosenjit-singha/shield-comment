@@ -1,6 +1,9 @@
 import {
   callbackTranId,
+  ipnCloseStatus,
+  isClosedStatus,
   isRetryOutcome,
+  NOT_FAILED_OUTCOMES,
   PAYMENT_OUTCOMES,
   paymentReturnUrl,
   successReturn,
@@ -64,6 +67,28 @@ describe('payment callbacks (pure)', () => {
     expect(successReturn(PAYMENT_OUTCOMES.validationError)).toBe('pending');
     expect(isRetryOutcome(PAYMENT_OUTCOMES.activationFailed)).toBe(true);
     expect(isRetryOutcome(PAYMENT_OUTCOMES.unknownTranId)).toBe(false);
+  });
+
+  it('ipnCloseStatus (M9-T14c): CANCELLED → CANCELLED; FAILED / EXPIRED / UNATTEMPTED → FAILED; else null', () => {
+    expect(ipnCloseStatus({ status: 'CANCELLED' })).toBe('CANCELLED');
+    expect(ipnCloseStatus({ status: 'FAILED' })).toBe('FAILED');
+    expect(ipnCloseStatus({ status: 'EXPIRED' })).toBe('FAILED');
+    expect(ipnCloseStatus({ status: 'UNATTEMPTED' })).toBe('FAILED');
+    expect(ipnCloseStatus({ status: 'VALID' })).toBeNull();
+    expect(ipnCloseStatus({ status: 'failed' })).toBeNull();
+    expect(ipnCloseStatus({ status: ['FAILED'] })).toBeNull();
+    expect(ipnCloseStatus({})).toBeNull();
+  });
+
+  it('isClosedStatus + NOT_FAILED_OUTCOMES: ALREADY_CLOSED is not a failure, NO_VAL_ID / NOT_PENDING are', () => {
+    expect(isClosedStatus('FAILED')).toBe(true);
+    expect(isClosedStatus('CANCELLED')).toBe(true);
+    expect(isClosedStatus('PAID')).toBe(false);
+    expect(isClosedStatus('PENDING')).toBe(false);
+    expect(NOT_FAILED_OUTCOMES).toContain(PAYMENT_OUTCOMES.alreadyClosed);
+    expect(NOT_FAILED_OUTCOMES).not.toContain(PAYMENT_OUTCOMES.noValId);
+    expect(NOT_FAILED_OUTCOMES).not.toContain(PAYMENT_OUTCOMES.notPending);
+    expect(isRetryOutcome(PAYMENT_OUTCOMES.alreadyClosed)).toBe(false);
   });
 
   it('paymentReturnUrl: /billing with payment + tranId, trailing slash trimmed', () => {

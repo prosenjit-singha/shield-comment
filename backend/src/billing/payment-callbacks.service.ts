@@ -26,6 +26,8 @@ import { AutoRenewState } from './auto-renew.js';
 import { invoiceNumberSql } from './checkout.service.js';
 import {
   callbackTranId,
+  ipnCloseStatus,
+  isClosedStatus,
   PAYMENT_OUTCOMES,
   type PaymentOutcome,
   paymentReturnUrl,
@@ -53,8 +55,9 @@ const isSettled = (status: PaymentStatus) =>
  * API (`val_id`) → status / tran_id / BDT / amount → row `FOR UPDATE` → PAID **once** in one
  * transaction with `activatePaidTerm` (source PAYMENT). A late valid payment on a CANCELLED / FAILED
  * row still turns PAID (reading 9; a NEW payment while a paid term is live becomes a RENEWAL);
- * `risk_level` 1 activates and is kept (D10). `close` (fail / cancel returns): PENDING → FAILED /
- * CANCELLED. Every callback writes one `payment_events` row (outcome code; no card data, no body).
+ * `risk_level` 1 activates and is kept (D10). `close` (fail / cancel returns) and a signed IPN
+ * without `val_id` whose status is FAILED / CANCELLED / EXPIRED / UNATTEMPTED (M9-T14c): PENDING →
+ * FAILED / CANCELLED. Every callback writes one `payment_events` row (outcome code; no card data, no body).
  * Logs ids and outcomes only.
  */
 @Injectable()
@@ -87,7 +90,7 @@ export class PaymentCallbacksService {
     now: Date = new Date(),
   ): Promise<CallbackResult> {
     const tranId = callbackTranId(body);
-    const outcome = await this.settleOutcome(tranId, body, now);
+    const outcome = await this.settleOutcome(source, tranId, body, now);
     return this.record(source, tranId, outcome);
   }
 
@@ -97,27 +100,40 @@ export class PaymentCallbacksService {
     body: CallbackBody,
   ): Promise<CallbackResult> {
     const tranId = callbackTranId(body);
-    const status = source === 'FAIL' ? 'FAILED' : 'CANCELLED';
-    let outcome: PaymentOutcome = PAYMENT_OUTCOMES.unknownTranId;
-    if (tranId) {
-      const [moved] = await this.db
-        .update(paymentTransactions)
-        .set({ status })
-        .where(
-          and(
-            eq(paymentTransactions.tranId, tranId),
-            eq(paymentTransactions.status, 'PENDING'),
-          ),
-        )
-        .returning({ id: paymentTransactions.id });
-      if (moved) outcome = status;
-      else if (await this.findRow(tranId))
-        outcome = PAYMENT_OUTCOMES.notPending;
-    }
+    const outcome = tranId
+      ? await this.closeRow(tranId, source === 'FAIL' ? 'FAILED' : 'CANCELLED')
+      : PAYMENT_OUTCOMES.unknownTranId;
     return this.record(source, tranId, outcome);
   }
 
+  /**
+   * PENDING → `status`; a row already FAILED / CANCELLED → `ALREADY_CLOSED` (M9-T14c: the IPN and
+   * the browser return close the same payment, in either order); PAID / REFUNDED → `NOT_PENDING`.
+   */
+  private async closeRow(
+    tranId: string,
+    status: 'FAILED' | 'CANCELLED',
+  ): Promise<PaymentOutcome> {
+    const [moved] = await this.db
+      .update(paymentTransactions)
+      .set({ status })
+      .where(
+        and(
+          eq(paymentTransactions.tranId, tranId),
+          eq(paymentTransactions.status, 'PENDING'),
+        ),
+      )
+      .returning({ id: paymentTransactions.id });
+    if (moved) return status;
+    const row = await this.findRow(tranId);
+    if (!row) return PAYMENT_OUTCOMES.unknownTranId;
+    return isClosedStatus(row.status)
+      ? PAYMENT_OUTCOMES.alreadyClosed
+      : PAYMENT_OUTCOMES.notPending;
+  }
+
   private async settleOutcome(
+    source: Extract<PaymentEventSource, 'IPN' | 'SUCCESS'>,
     tranId: string | null,
     body: CallbackBody,
     now: Date,
@@ -129,7 +145,13 @@ export class PaymentCallbacksService {
     if (!row) return PAYMENT_OUTCOMES.unknownTranId;
     if (isSettled(row.status)) return PAYMENT_OUTCOMES.alreadyPaid;
     const valId = typeof body.val_id === 'string' ? body.val_id : '';
-    if (!valId) return PAYMENT_OUTCOMES.noValId;
+    if (!valId) {
+      // M9-T14c: a failed / cancelled payment's IPN has no val_id; it closes the row like the return.
+      const closeAs = source === 'IPN' ? ipnCloseStatus(body) : null;
+      return closeAs
+        ? this.closeRow(row.tranId, closeAs)
+        : PAYMENT_OUTCOMES.noValId;
+    }
     return this.validateAndPay(row, valId, now);
   }
 

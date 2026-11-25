@@ -304,6 +304,8 @@ describe('Admin billing transactions (e2e)', () => {
           ['M8T2B', 'SUCCESS', 'ALREADY_PAID'],
           ['M8T2C', 'FAIL', 'FAILED'],
           ['M8T2D', 'CANCEL', 'CANCELLED'],
+          ['M8T2D', 'IPN', 'ALREADY_CLOSED'],
+          ['M8T2A', 'IPN', 'NO_VAL_ID'],
           ['U', 'IPN', 'UNKNOWN_TRAN_ID'],
           ['M8T2A', 'IPN', 'AMOUNT_MISMATCH'],
           ['M8T2G', 'IPN', 'PAID_DUPLICATE_CLAIM'],
@@ -346,13 +348,19 @@ describe('Admin billing transactions (e2e)', () => {
           return res.body as PaymentEventList;
         }
 
-        it('outcome=failed: everything except PAID / ALREADY_PAID / FAILED / CANCELLED, newest first, linked to its transaction', async () => {
+        it('outcome=failed: everything except PAID / ALREADY_PAID / FAILED / CANCELLED / ALREADY_CLOSED (M9-T14c), newest first, linked to its transaction', async () => {
           const page = await listEvents('outcome=failed');
           const failed = events
             .map((e, i) => [e, i] as const)
             .filter(
               ([[, , o]]) =>
-                !['PAID', 'ALREADY_PAID', 'FAILED', 'CANCELLED'].includes(o),
+                ![
+                  'PAID',
+                  'ALREADY_PAID',
+                  'FAILED',
+                  'CANCELLED',
+                  'ALREADY_CLOSED',
+                ].includes(o),
             )
             .reverse();
           expect(page).toMatchObject({
@@ -380,7 +388,11 @@ describe('Admin billing transactions (e2e)', () => {
               'ACTIVATION_FAILED',
               'UNKNOWN_TRAN_ID',
               'BAD_SIGNATURE',
+              'NO_VAL_ID',
             ]),
+          );
+          expect(page.items.map((e) => e.outcome)).not.toContain(
+            'ALREADY_CLOSED',
           );
         });
 
@@ -391,7 +403,7 @@ describe('Admin billing transactions (e2e)', () => {
             'BAD_SIGNATURE',
             'ACTIVATION_FAILED',
           ]);
-          expect(page.total).toBe(6);
+          expect(page.total).toBe(7);
         });
 
         it.each([

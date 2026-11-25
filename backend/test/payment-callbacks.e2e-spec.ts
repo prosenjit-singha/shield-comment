@@ -442,9 +442,96 @@ describe('SSLCommerz callbacks (e2e)', () => {
     expect(await eventsOf(failed)).toEqual(['FAIL:FAILED']);
     expect(await eventsOf(cancelled)).toEqual([
       'CANCEL:CANCELLED',
-      'FAIL:NOT_PENDING',
+      'FAIL:ALREADY_CLOSED',
     ]);
     expect(await eventsOf(unknownTranId)).toContain('CANCEL:UNKNOWN_TRAN_ID');
+  });
+
+  /** A signed IPN without `val_id` (staging M9-T14b: what the sandbox sends for a fail / cancel). */
+  const closedIpn = (tranId: string, status?: string) =>
+    signed({
+      ...(status ? { status } : {}),
+      tran_id: tranId,
+      amount: '1000.00',
+      currency: 'BDT',
+    });
+
+  it('M9-T14c: a FAILED / CANCELLED IPN without val_id closes the row (200, final); the browser return after it is ALREADY_CLOSED and still 303s', async () => {
+    const owner = await actors.signUp('m9t14c-ipn');
+    const failed = await checkout(owner, basic, 'month');
+    const ipn = await callback('ipn', closedIpn(failed, 'FAILED'));
+    expect(ipn.status).toBe(200);
+    expect(ipn.body).toEqual({ received: true });
+    expect((await txOf(failed)).status).toBe('FAILED');
+    const back = await callback('fail', { tran_id: failed, status: 'FAILED' });
+    expect(back.status).toBe(303);
+    expect(back.headers.location).toBe(
+      `${CLIENT}/billing?payment=failed&tranId=${failed}`,
+    );
+    expect((await txOf(failed)).status).toBe('FAILED');
+    expect(await eventsOf(failed)).toEqual([
+      'IPN:FAILED',
+      'FAIL:ALREADY_CLOSED',
+    ]);
+
+    const cancelled = await checkout(owner, basic, 'month');
+    await callback('ipn', closedIpn(cancelled, 'CANCELLED')).expect(200);
+    expect((await txOf(cancelled)).status).toBe('CANCELLED');
+    const cancelBack = await callback('cancel', { tran_id: cancelled });
+    expect(cancelBack.status).toBe(303);
+    expect(cancelBack.headers.location).toBe(
+      `${CLIENT}/billing?payment=cancelled&tranId=${cancelled}`,
+    );
+    expect(await eventsOf(cancelled)).toEqual([
+      'IPN:CANCELLED',
+      'CANCEL:ALREADY_CLOSED',
+    ]);
+    expect((await subsOf(owner)).every((s) => s.status !== 'ACTIVE')).toBe(
+      true,
+    );
+  });
+
+  it('M9-T14c: return first, IPN second → ALREADY_CLOSED; EXPIRED / UNATTEMPTED → FAILED; no status → NO_VAL_ID; bad signature unchanged; a PAID row is untouched', async () => {
+    const owner = await actors.signUp('m9t14c-order');
+    const first = await checkout(owner, basic, 'month');
+    await callback('cancel', { tran_id: first }).expect(303);
+    await callback('ipn', closedIpn(first, 'CANCELLED')).expect(200);
+    expect((await txOf(first)).status).toBe('CANCELLED');
+    expect(await eventsOf(first)).toEqual([
+      'CANCEL:CANCELLED',
+      'IPN:ALREADY_CLOSED',
+    ]);
+
+    for (const status of ['EXPIRED', 'UNATTEMPTED']) {
+      const tranId = await checkout(owner, basic, 'month');
+      await callback('ipn', closedIpn(tranId, status)).expect(200);
+      expect((await txOf(tranId)).status).toBe('FAILED');
+      expect(await eventsOf(tranId)).toEqual(['IPN:FAILED']);
+    }
+
+    const bare = await checkout(owner, basic, 'month');
+    await callback('ipn', closedIpn(bare)).expect(200);
+    await callback('ipn', closedIpn(bare, 'VALID')).expect(200);
+    const forged = { ...closedIpn(bare, 'FAILED'), status: 'CANCELLED' };
+    await callback('ipn', forged).expect(200);
+    expect((await txOf(bare)).status).toBe('PENDING');
+    expect(await eventsOf(bare)).toEqual([
+      'IPN:NO_VAL_ID',
+      'IPN:NO_VAL_ID',
+      'IPN:BAD_SIGNATURE',
+    ]);
+
+    const paid = await checkout(owner, basic, 'month');
+    expectValidation(paid, 1000);
+    await callback('ipn', paidForm(paid, 1000)).expect(200);
+    await callback('ipn', closedIpn(paid, 'FAILED')).expect(200);
+    await callback('fail', { tran_id: paid }).expect(303);
+    expect((await txOf(paid)).status).toBe('PAID');
+    expect(await eventsOf(paid)).toEqual([
+      'IPN:PAID',
+      'IPN:ALREADY_PAID',
+      'FAIL:NOT_PENDING',
+    ]);
   });
 
   it('reading 9: a late valid IPN on a CANCELLED row still pays and activates', async () => {

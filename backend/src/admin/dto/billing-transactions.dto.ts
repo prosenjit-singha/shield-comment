@@ -96,7 +96,7 @@ export class ListTransactionsQueryDto extends AdminBillingPageDto {
   to?: string;
 }
 
-/** `failed` = every outcome except PAID / ALREADY_PAID / FAILED / CANCELLED (`NOT_FAILED_OUTCOMES`). */
+/** `failed` = every outcome except PAID / ALREADY_PAID / FAILED / CANCELLED / ALREADY_CLOSED (`NOT_FAILED_OUTCOMES`). */
 export const EVENT_OUTCOME_FILTERS = ['failed'] as const;
 
 /** `GET /api/admin/billing/events` query (M8-T8): paging + `outcome=failed` (absent = every event). */

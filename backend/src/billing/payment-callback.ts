@@ -29,23 +29,53 @@ export const PAYMENT_OUTCOMES = {
   /** fail / cancel return: the PENDING row moved to FAILED / CANCELLED. */
   failed: 'FAILED',
   cancelled: 'CANCELLED',
-  /** fail / cancel return on a row that is no longer PENDING: unchanged. */
+  /** fail / cancel return on a PAID / REFUNDED row: unchanged (a real anomaly, listed in A4). */
   notPending: 'NOT_PENDING',
+  /**
+   * M9-T14c: a fail / cancel return or a failed / cancelled IPN on a row already FAILED / CANCELLED
+   * (the IPN and the browser return both close the same payment): unchanged, not a failure.
+   */
+  alreadyClosed: 'ALREADY_CLOSED',
 } as const;
 export type PaymentOutcome =
   (typeof PAYMENT_OUTCOMES)[keyof typeof PAYMENT_OUTCOMES];
 
 /**
  * Outcomes that are **not** failures (M8-T8, A4 "Failed IPNs"): paid, acked, or a customer's own
- * fail / cancel. Everything else is listed as failed (incl. `PAID_DUPLICATE_CLAIM`,
- * `ACTIVATION_FAILED`, `NOT_PENDING` and unknown tran ids).
+ * fail / cancel (return or IPN). Everything else is listed as failed (incl. `PAID_DUPLICATE_CLAIM`,
+ * `ACTIVATION_FAILED`, `NOT_PENDING`, `NO_VAL_ID` and unknown tran ids).
  */
 export const NOT_FAILED_OUTCOMES: readonly PaymentOutcome[] = [
   PAYMENT_OUTCOMES.paid,
   PAYMENT_OUTCOMES.alreadyPaid,
   PAYMENT_OUTCOMES.failed,
   PAYMENT_OUTCOMES.cancelled,
+  PAYMENT_OUTCOMES.alreadyClosed,
 ];
+
+/** Payment rows a fail / cancel already closed (`ALREADY_CLOSED` instead of `NOT_PENDING`). */
+export const isClosedStatus = (status: string) =>
+  status === 'FAILED' || status === 'CANCELLED';
+
+/**
+ * M9-T14c: the row status a signed IPN **without** `val_id` closes a PENDING payment to, from its
+ * `status`: CANCELLED → CANCELLED; FAILED / EXPIRED / UNATTEMPTED → FAILED. Any other or missing
+ * status → null (stays `NO_VAL_ID`).
+ */
+export function ipnCloseStatus(
+  body: Record<string, unknown>,
+): 'FAILED' | 'CANCELLED' | null {
+  switch (body.status) {
+    case 'CANCELLED':
+      return 'CANCELLED';
+    case 'FAILED':
+    case 'EXPIRED':
+    case 'UNATTEMPTED':
+      return 'FAILED';
+    default:
+      return null;
+  }
+}
 
 /** Outcomes that mean "the payment is settled" (success return → `payment=success`). */
 const SETTLED_OUTCOMES: readonly PaymentOutcome[] = [
