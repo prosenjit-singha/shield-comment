@@ -7,14 +7,14 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Sub-agent reads: AGENTS.md, MEMORY.md, the TASKS.md Module 9 section + the row's decisions, `docs/project-documentation/modules/module-9-launch-security.md`, the code the row names.
 - Standing approvals: **client/ approved for the rest of the run** (user, 2026-11-21, M9-T6 pre-check: "Rest of the run"); **admin/ approved for the rest of the run** (user, 2026-11-21, M9-T8 pre-check: "Rest of the run"). Live AI, Meta, email, Telegram, WhatsApp or **SSLCommerz** calls (sandbox included), deploys, DNS, hosting/Neon/Redis Cloud accounts or any production credential: none without asking (no live calls in tests). Admin keeps its redesigned components: never re-run `shadcn add`/`animate all` over existing admin components (user, 2026-11-21). Keep Docker current: a row that changes backend/admin/client code or applies a migration ends with `docker compose up -d --build <changed services>` + a health check (compose containers only; never the user's own processes).
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #21 (2026-11-24…25, `--continue`) · rows this session: 5 · estimate: 210k
+- Session: #21 (2026-11-24…25, `--continue`) · rows this session: 5 · estimate: 220k
 - Previous runs (Modules 3–8, PW, PR): see `## Log` and git history.
 
 ## State
-verified M9-T15c retry (note: sent via `fly machine exec` because `fly ssh console` failed with "tunnel unavailable" — a deviation from the approved `fly ssh` route, shown to the user) · next: M9-T15b pre-check (IG ready?)
+paused: waiting on the user — production host + domain not chosen (M9-T17 pre-check). Open rows: M9-T15b (IG, paused by user; `## Next prompt` kept for it), M9-T16 (parked, waits for production), M9-T17 (needs host + domain; the orchestrator writes its prompt at resume), M9-T14b (SSLCommerz sandbox, before M9-T18). Nothing runnable unattended.
 
 ## Resume
-`/orchestration --continue`
+Once you have chosen the production host and bought the domain: `/orchestration --continue` and give both (host, domain); the orchestrator then writes the M9-T17 prompt (M9-T15b stays paused unless you say IG is ready).
 
 ## Next prompt (M9-T15b)
 
@@ -433,6 +433,7 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 next row (user, verbatim): "M9-T15d now (Recommended)".
 - 2026-11-25 M9-T15c pre-check (user, verbatim): redeploy staging client first → "Yes, redeploy first (Recommended)"; ready → "Ready now".
 - 2026-11-25 pre-check after M9-T15c (user, verbatim): data deletion → "Agent-simulated request"; order → "T15e → T15c → T15b → T17 (Recommended)"; redeploy staging client after T15e → "Yes, redeploy (Recommended)".
+- 2026-11-25 after M9-T15c (user, verbatim): M9-T15b → "Still paused, go to M9-T17"; M9-T17 production host → "Not decided yet"; production domain → "Not bought yet".
 
 ## Log
 - 2026-11-18 M3-T8 ✅ 1e341c6 · client 131 · login + register, workspaceName via fetchOptions.body
