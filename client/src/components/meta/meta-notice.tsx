@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useLanguage } from '@/hooks/use-language'
 import { toApiError } from '@/lib/api'
 import { metaReturnNotices, pagesLoadErrorMessage, type NoticeTone } from '@/lib/meta-messages'
-import type { MetaReturnSearch } from '@/lib/meta-pages'
+import type { MetaReturnSearch, WorkspaceMetaConnection } from '@/lib/meta-pages'
 import { cn } from '@/lib/utils'
 
 const TONE_CLASS: Record<NoticeTone, string> = {
@@ -58,9 +58,16 @@ export function MetaNotice({
 }
 
 /** The notices for `?meta=connected[&skipped=N]` / `?meta=error&reason=` (D6 callback return). */
-export function MetaReturnNotices({ search }: { search: MetaReturnSearch }) {
+export function MetaReturnNotices({
+  search,
+  connection,
+}: {
+  search: MetaReturnSearch
+  /** The Pages list's connection (`undefined` while loading); see `metaReturnNotices`. */
+  connection?: WorkspaceMetaConnection | null
+}) {
   const { content } = useLanguage()
-  return metaReturnNotices(search, content).map((notice) => (
+  return metaReturnNotices(search, content, connection).map((notice) => (
     <MetaNotice key={notice.kind} tone={notice.tone} kind={notice.kind}>
       {notice.text}
     </MetaNotice>

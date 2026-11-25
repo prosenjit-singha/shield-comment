@@ -11,39 +11,42 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Previous runs (Modules 3–8, PW, PR): see `## Log` and git history.
 
 ## State
-paused: needs decision after M9-T15c 🟡 (deauthorize from Meta ✅; no Meta data-deletion request from the Business-integrations removal; agent-simulated signed POST was refused by the permission system, not run): see the PRE-CHECK of `## Next prompt (M9-T15e)` — T15c finish (a/b/c), row order, staging client redeploy after T15e. Orchestrator removed a leftover fragment of the old M9-T15c prompt from the journal.
+dispatched M9-T15e (2026-11-25) · commit: "fix(client): hide the connected notice once facebook access is gone (M9-T15e)"
 
 ## Resume
-Answer the PRE-CHECK questions of `## Next prompt (M9-T15e)`, then `/orchestration --continue`.
+`/orchestration --continue`
 
-## Next prompt (M9-T15e)
+## Next prompt (M9-T15c retry)
 
-PRE-CHECK: needs user decisions before dispatch: (1) **M9-T15c data deletion** (🟡: Meta's Deauthorize arrived and was handled, but removing the app via Business integrations sends no data-deletion request): (a) the user re-adds the app, then removes it from Facebook → Settings & privacy → *Apps and websites* (if listed) with the delete-data request while an agent watches (recommended: the only Meta-originated proof); (b) approve ONE agent-simulated signed `POST <api>/api/meta/data-deletion` from inside the api machine (`fly ssh console -C "sh -s"`, secret never printed; label "agent-simulated, not Meta-originated"); (c) accept deauthorize-only and close M9-T15c. (2) Order of the open rows: M9-T15e (this prompt, client fix, no live calls) → M9-T15c retry → M9-T15b (IG, waits for the user's IG link) → M9-T17 (production; host + domain "Not decided yet"). Also ask whether to redeploy the staging client after M9-T15e (deploy only if approved).
-
-You are implementing exactly ONE task row, **M9-T15e**, in the ShieldComment BD repo at /home/veronica/projects/shield-comment (WSL2, Node 24, npm 11, Docker in WSL). Work directly; do not spawn sub-agents. Be token-lean: don't read the whole docs/ folder.
+You are implementing exactly ONE task row, **M9-T15c (retry)**, in the ShieldComment BD repo at /home/veronica/projects/shield-comment (WSL2, Node 24, npm 11, Docker in WSL). Work directly; do not spawn sub-agents. Be token-lean: don't read the whole docs/ folder.
 
 **Read first (only these)**
 1. `AGENTS.md`.
-2. `docs/progress/MEMORY.md` (the "Staging host" line incl. M9-T15c/M9-T15e, and the client lines you touch).
-3. From `docs/progress/TASKS.md` (`grep -n`/`sed -n`, the file is large): the Module 9 header, rows **M9-T15c** (context) and **M9-T15e** (this row).
-4. `docs/design/base.md` + `docs/design/client.md` (notices/banners only, if you change markup).
-5. Code: `client/src/lib/meta-messages.ts` (the `search.meta === 'connected'` notice, ~line 98, and the revoked banner ~line 248), `client/src/routes/_app/pages.tsx` (notice rendering; it already hides the connected notice after an in-app disconnect, ~line 173), tests `client/src/routes/-pages.test.tsx` (+ `-onboarding.test.tsx` uses the same notice).
+2. `docs/progress/MEMORY.md` (all; esp. "Staging host" (fly path, `fly ssh console -C "sh -s"` for secrets, smoke command) and "Meta callbacks (M4-T6, D6)").
+3. From `docs/progress/TASKS.md` (`grep -n`/`sed -n`, the file is large): the Module 9 header and row **M9-T15c** (🟡, its Result + Open notes). M9-T15e (✅ 2026-11-25) is context only.
+4. `docs/project-documentation/meta-webhooks-local.md` §6 (Watch 4 = the 1st M9-T15c run; add the retry result there).
+5. Code (read, don't change unless the callback fails): `backend/src/meta-callbacks/meta-signed-request.ts` (signed_request format: `base64url(HMAC-SHA256(payload, META_APP_SECRET)).base64url(JSON)`, `algorithm: HMAC-SHA256`, `user_id`), `meta-callbacks.controller.ts` (`POST /api/meta/data-deletion`, urlencoded `signed_request=`, answers `{ url, confirmation_code }`), `meta-data-deletion.service.ts` + `meta-data-deletion.job.ts` (what is deleted, pending → completed), `backend/src/db/schema/meta.ts` (`meta_connections.facebook_user_id`).
 
-**Recorded decisions / facts**
-- M9-T15c (2026-11-25, user screenshot of `/pages` after removing the app): the blue "Facebook connected. Switch on protection for the Pages you want below." notice and the red "ShieldComment was removed from your Facebook account…" banner showed **together**: the URL kept `?meta=connected` from the reconnect, then Meta's Deauthorize set the connection REVOKED and the page refetched.
+**Recorded decisions**
+- 2026-11-25 pre-check after M9-T15c (user, verbatim): data deletion proof → "Agent-simulated request"; order → "T15e → T15c → T15b → T17 (Recommended)". Meaning: ONE agent-simulated signed `POST <api>/api/meta/data-deletion` for the owner's Facebook user id, built and sent **from inside the api machine** via `~/.fly/bin/fly ssh console -a shield-comment-api-staging -C "sh -s"` (script piped on stdin; `META_APP_SECRET` read from the machine env, never printed, never in argv or files on the dev machine), labelled "agent-simulated, not Meta-originated" everywhere it is recorded.
+- The 1st attempt was refused by the permission system. Run the command so the user gets the permission prompt; **never work around a refusal** (no other route, no local copy of the secret). If refused again, report `STATUS: blocked`.
+- M9-T15e ✅ (2026-11-25): staging client v7 already has the fix (`?meta=connected` notice only while the connection is ACTIVE).
 
-**Task (M9-T15e): no stale "connected" notice next to a removed/needs-reconnect connection**
-- Show the `?meta=connected` success notice only while the connection status is ACTIVE (REVOKED / NEEDS_REAUTH / none → hidden). Smallest change in the shared place (`meta-messages.ts` or where `pages.tsx` builds the notices); keep the other `?meta=` notices (errors, skipped Pages) as they are unless they conflict the same way. Check onboarding uses the same helper.
-- Tests: `/pages` with `?meta=connected` + REVOKED → only the removed banner (en + bn); + NEEDS_REAUTH → no connected notice; + ACTIVE → connected notice still shown (en + bn).
+**Task (M9-T15c retry): prove the data-deletion callback end to end on staging (agent-simulated)**
+- Before: staging smoke 12/12; note the owner's state (connection status, Pages, comment count) via the API or a read-only staging DB query; get the owner's `facebook_user_id` (read-only query, not printed beyond what's needed).
+- Send ONE signed POST from inside the api machine (node one-liner script on stdin using the machine's `META_APP_SECRET`, target the machine's own public URL `https://shield-comment-api-staging.fly.dev/api/meta/data-deletion` or localhost:3000; print only HTTP status + `confirmation_code` + `url`).
+- Then: `GET /api/meta/data-deletion/:code` pending → completed (poll, the job runs in BullMQ); client status page `https://shield-comment-app-staging.fly.dev/data-deletion?code=…` shows completed (en + bn); the owner's Pages / connection / comments gone (what the service deletes, per the code); `fly logs` shows the request + job, no errors.
+- After: staging smoke 12/12 (the smoke owner must still log in; if the deletion removes something the smoke needs, record it and restore only with approval).
+- Code change only if the callback or job fails (then fix + tests; backend verify set below). Record the result in TASKS.md M9-T15c (✅ if completed, with "agent-simulated, not Meta-originated") and `meta-webhooks-local.md` §6.
 
-**Rules:** TS strict, ESM, no `any`. Vitest. No live external calls in tests. Client copy via `content(en, bn)`, shadcn OKLCH tokens. Never commit `.env*` (except `.env.example`) or build/test output. Never stop or kill the user's own processes. No staging deploy unless approved at the pre-check.
+**Rules:** TS strict, ESM, no `any`. Vitest. No live external calls in tests. Never print or commit secrets (`META_APP_SECRET`, tokens, `e2e/.env.staging` values); never commit `.env*` (except `.env.example`) or build/test output. Every fly command through the permission prompt; no staging deploy unless code changed and the user approves. Never stop or kill the user's own processes.
 
-**Verify** (report real numbers): client `npm run build`, `npm test`, `npm run lint`; `docker compose up -d --build client` + `/` 200. Current counts: backend unit 2650, e2e 1378; admin 465; client 1137.
+**Verify** (report real numbers): staging smoke 12/12 before + after; the deletion status completed. If backend code changes: `npm run build`, `npx tsc --noEmit -p tsconfig.json`, `npm test`, `npm run test:e2e`, `npm run lint`, `npx prettier --check "src/**/*.ts" "test/**/*.ts"` (test DB ends with the 4 `plans` rows baseline). Current counts: backend unit 2650, e2e 1378; admin 465; client 1143.
 
 **Finish (in this order)**
-1. TASKS.md: M9-T15e ✅ <date> + notes; Verification log entry at the TOP of `## Verification log`. MEMORY.md: one short line only if a lasting fact was learned.
-2. Journal `docs/progress/ORCHESTRATION.md`: append one `## Log` line; append choices under `## Choices to confirm` as `- M9-T15e: …`; **replace** this `## Next prompt` section with the next open row's prompt in this same format (`.claude/skills/orchestration/subagent-prompt.md`; candidates per the pre-check order: M9-T15c retry, M9-T15b, M9-T17). Leave `## Parked prompt (M9-T16)` untouched.
-3. Commit with `fix(client): hide the connected notice once facebook access is gone (M9-T15e)` and a 2–4 bullet body. The last line is the Co-Authored-By trailer given in your dispatch message.
+1. TASKS.md: M9-T15c → ✅ <date> (or stays 🟡 with the reason) + notes; Verification log entry at the TOP of `## Verification log`. MEMORY.md: update the M9-T15c note in the "Staging host" line; point "Next" at M9-T15b.
+2. Journal `docs/progress/ORCHESTRATION.md`: append one `## Log` line; append choices under `## Choices to confirm` as `- M9-T15c retry: …`; **replace** this `## Next prompt` section with the next row's prompt (per the decided order: **M9-T15b**, then M9-T17) in this same format (`.claude/skills/orchestration/subagent-prompt.md`); M9-T15b is a 👤 live IG test paused by the user, so start it with `PRE-CHECK: needs user decisions …` (is the IG account linked / ready now?). Leave `## Parked prompt (M9-T16)` untouched.
+3. Commit with `docs(deploy): record agent-simulated data deletion on staging (M9-T15c)` (or a `fix(backend): …(M9-T15c)` subject if code changed) and a 2–4 bullet body. The last line is the Co-Authored-By trailer given in your dispatch message.
 4. Return the report in the format of `.claude/skills/orchestration/subagent-prompt.md`.
 
 ## Parked prompt (M9-T16)
@@ -244,6 +247,7 @@ You are implementing exactly ONE task row, **M9-T16**, in the ShieldComment BD r
 - M9-T15: latency measured webhook receipt → action SUCCEEDED (Meta `created_time` is not stored; feed `createdAt` = receipt) · ran the idempotent `subscribed_apps` backfill on the new Page before the first comment · IG paused by the user → M9-T15b (not blocking) · data-deletion: no Meta callback after app removal → follow-up M9-T15c, row still ✅ per the prompt's data-deletion rule · raw `jev:` reasoning → M9-T15d (needs a display decision) · "only 3 comments" not a bug (workspace had 3) · auto-reply after a safe edit judged intended (M5 D6) · no code changed
 - M9-T15d: (1) client-only mapping `reasonText()` (no backend flag, stored `reasoning` unchanged); a reason is "machine" when it starts with `jev:`. (2) Also applied to the **playground** result (same classifier, showed `jev:` too). (3) Rule-matched comments keep "Matched rule: …" and now also get the category sentence when there is no AI reason. (4) Nothing classified (no reason, no category, e.g. PENDING) → no "Why this result?" at all. (5) Admin shows no `reasoning` → unchanged. (6) Strings (en / bn): SAFE_INQUIRY "This comment looks like a normal question or message from a customer." / "এটি গ্রাহকের সাধারণ প্রশ্ন বা মেসেজ বলে মনে হচ্ছে।" · COMPETITOR_POACH "This comment looks like another seller promoting their own shop." / "এটি অন্য কোনো বিক্রেতার নিজের দোকানের প্রচার বলে মনে হচ্ছে।" · SCAM_PHISHING "This comment looks like a payment or prize scam." / "এটি পেমেন্ট বা পুরস্কারের নামে প্রতারণা বলে মনে হচ্ছে।" · SPAM_IRRELEVANT "This comment looks like spam or has nothing to do with your post." / "এটি স্প্যাম বা আপনার পোস্টের সাথে সম্পর্কহীন বলে মনে হচ্ছে।" · ABUSIVE_TOXIC "This comment looks abusive or insulting." / "এটি গালিগালাজ বা অপমানজনক বলে মনে হচ্ছে।" · fallback "Our AI checked this comment and chose this result." / "আমাদের AI কমেন্টটি যাচাই করে এই ফলাফল দিয়েছে।"
 - M9-T15c: (1) redeployed the staging client (M9-T15d) before the watch, as approved. (2) Polled the owner state via the API + tailed `fly logs` (read-only staging DB query only for `meta_data_deletion_requests` / connection status). (3) Stopped the watch at 22:07Z, ~4 min after Deauthorize, once the user's removal dialog showed no delete-data option. (4) The agent-simulated signed data-deletion POST that the orchestrator allowed was blocked by the permission system and not run. (5) Logged the stale-notice finding as new row M9-T15e (not fixed here); the M9-T16 notes (display name "CommentSentry", App domains, App icon) are in TASKS.md.
+- M9-T15e: (1) gated in the shared helper `metaReturnNotices(search, content, connection?)` (used by `/pages` and `/onboarding`), not by stripping `?meta=connected` from the URL. (2) `connection === undefined` (list still loading) keeps the notice, so ACTIVE users see no flash; `null` (no connection) hides it like REVOKED / NEEDS_REAUTH. (3) Skipped-Pages + `?meta=error` notices unchanged (they don't contradict the banner). (4) Staging client redeployed (approved at the pre-check): v7, `/` 200, `fb:app_id`, smoke 12/12.
 
 ## Decisions asked
 - 2026-11-18 M3-T10: D13 0-Pages redirect → entry points only (recorded in TASKS.md D13)
@@ -423,6 +427,7 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 pre-check after M9-T15 (user, verbatim): "1. If ai cant generate the reason then build some generic sentence. 2. wait for production domain. 3. no screen recorded." → M9-T15d: when there is no AI-written reason (e.g. the raw `jev:` summary), show a generic sentence (en + bn) instead; M9-T16: wait for the production domain (after M9-T17); D7 screencast: not recorded yet. Next-row order not answered yet.
 - 2026-11-25 next row (user, verbatim): "M9-T15d now (Recommended)".
 - 2026-11-25 M9-T15c pre-check (user, verbatim): redeploy staging client first → "Yes, redeploy first (Recommended)"; ready → "Ready now".
+- 2026-11-25 pre-check after M9-T15c (user, verbatim): data deletion → "Agent-simulated request"; order → "T15e → T15c → T15b → T17 (Recommended)"; redeploy staging client after T15e → "Yes, redeploy (Recommended)".
 
 ## Log
 - 2026-11-18 M3-T8 ✅ 1e341c6 · client 131 · login + register, workspaceName via fetchOptions.body
@@ -578,3 +583,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T15 ✅ 9a60379 · staging smoke 12/12 · no code tests (docs only) · 4th try on "ছোট ধামাই মণিপুরী": FB hide 11.2 s, auto-reply 4.5 s, un-hide on safe edit 7.4 s; IG paused by the user → M9-T15b; app removal sent no deauthorize/data-deletion callback → M9-T15c; raw `jev:` reasoning → M9-T15d
 - 2026-11-25 M9-T15d ✅ b86bf04 · client test 1137 (+2) · build/lint ✅ · owners see a plain en/bn category sentence instead of the raw `jev:` summary (comments "Why this result?" + playground); staging client not redeployed.
 - 2026-11-25 M9-T15c 🟡 e56ee02 · staging smoke 12/12 before + after · no code · client redeployed (M9-T15d) · Meta Deauthorize handled 22:03:38Z (1 revoked, 2 Pages off); no Meta data-deletion request (Business-integrations removal has no delete-data option); simulated POST blocked by permissions → open; new row M9-T15e (stale connected notice)
+- 2026-11-25 M9-T15e ✅ · client test 1143 (+6) · build/lint ✅ · `?meta=connected` notice shown only while the connection is ACTIVE (`/pages` + `/onboarding`); staging client redeployed (v7), smoke 12/12.

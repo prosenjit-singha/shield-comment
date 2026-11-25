@@ -115,7 +115,7 @@ function OnboardingWizard({
     <>
       <Stepper current={currentStep} />
 
-      <MetaReturnNotices search={search} />
+      <MetaReturnNotices search={search} connection={pages.data?.connection} />
 
       <Card className="gap-4 rounded-3xl">
         <CardHeader className="gap-1.5">

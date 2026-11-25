@@ -6,6 +6,7 @@ import type {
   MetaOAuthErrorReason,
   MetaReturnSearch,
   PageToggleFailure,
+  WorkspaceMetaConnection,
 } from '@/lib/meta-pages'
 
 /**
@@ -84,8 +85,16 @@ function oauthReasonText(reason: MetaOAuthErrorReason | undefined, content: Cont
   }
 }
 
-/** What to show after the OAuth callback brought the user back (`?meta=…`). Empty = nothing. */
-export function metaReturnNotices(search: MetaReturnSearch, content: ContentFn): MetaNotice[] {
+/**
+ * What to show after the OAuth callback brought the user back (`?meta=…`). Empty = nothing.
+ * `connection` = the Pages list's (`undefined` while it loads): "connected" only while it's ACTIVE, so a
+ * later Deauthorize (REVOKED), NEEDS_REAUTH or a removed connection doesn't keep a stale success (M9-T15e).
+ */
+export function metaReturnNotices(
+  search: MetaReturnSearch,
+  content: ContentFn,
+  connection?: WorkspaceMetaConnection | null,
+): MetaNotice[] {
   if (search.meta === 'error') {
     return [
       {
@@ -96,16 +105,17 @@ export function metaReturnNotices(search: MetaReturnSearch, content: ContentFn):
     ]
   }
   if (search.meta !== 'connected') return []
-  const notices: MetaNotice[] = [
-    {
+  const notices: MetaNotice[] = []
+  if (connection === undefined || connection?.status === 'ACTIVE') {
+    notices.push({
       tone: 'success',
       kind: 'connected',
       text: content(
         'Facebook connected. Switch on protection for the Pages you want below.',
         'ফেসবুক কানেক্ট হয়েছে। নিচে যে পেজগুলো সুরক্ষিত রাখতে চান সেগুলো চালু করুন।',
       ),
-    },
-  ]
+    })
+  }
   if (search.skipped) {
     const n = search.skipped
     notices.push({

@@ -865,6 +865,43 @@ describe.each(['en', 'bn'] as const)('/pages (%s)', (language) => {
       expect(screen.queryByText(t.skipped)).toBeNull()
     })
 
+    // M9-T15e: Meta's Deauthorize can land after the reconnect while the URL still says ?meta=connected.
+    it('REVOKED: only the removed banner, no connected notice', async () => {
+      mockApi({
+        '/api/auth/get-session': () => json(200, SESSION),
+        ...pagesApi([page()], 3, undefined, { connection: connection('REVOKED') }),
+      })
+      renderPages('/pages?meta=connected', language)
+
+      await waitFor(() => expect(document.querySelector('[data-kind="connection:REVOKED"]')).not.toBeNull())
+      expect(document.querySelector('[data-kind="connection:REVOKED"]')?.textContent).toContain(t.bannerRevoked)
+      expect(screen.queryByText(t.connectedNotice)).toBeNull()
+      expect(document.querySelector('[data-kind="connected"]')).toBeNull()
+    })
+
+    it('NEEDS_REAUTH: no connected notice', async () => {
+      mockApi({
+        '/api/auth/get-session': () => json(200, SESSION),
+        ...pagesApi([page()], 3, undefined, { connection: connection('NEEDS_REAUTH') }),
+      })
+      renderPages('/pages?meta=connected', language)
+
+      await waitFor(() => expect(document.querySelector('[data-kind="connection:NEEDS_REAUTH"]')).not.toBeNull())
+      expect(document.querySelector('[data-kind="connected"]')).toBeNull()
+    })
+
+    it('ACTIVE: keeps the connected notice, no banner', async () => {
+      mockApi({
+        '/api/auth/get-session': () => json(200, SESSION),
+        ...pagesApi([page()], 3, undefined, { connection: connection('ACTIVE') }),
+      })
+      renderPages('/pages?meta=connected', language)
+
+      await screen.findByRole('switch', { name: t.protect(page().pageName) })
+      expect(screen.getByText(t.connectedNotice).closest('[role="status"]')?.getAttribute('data-kind')).toBe('connected')
+      expect(document.querySelector('[data-kind^="connection:"]')).toBeNull()
+    })
+
     it('reports skipped Pages (&skipped=2)', async () => {
       mockApi({ '/api/auth/get-session': () => json(200, SESSION), ...pagesApi([page()]) })
       renderPages('/pages?meta=connected&skipped=2', language)

@@ -176,7 +176,7 @@ function PagesView({
           {disconnectSuccessMessage(disconnected, content)}
         </MetaNotice>
       ) : (
-        <MetaReturnNotices search={search} />
+        <MetaReturnNotices search={search} connection={pages.data?.connection} />
       )}
       {reconnectStatus ? (
         <MetaNotice
