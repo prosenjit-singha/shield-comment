@@ -7,14 +7,14 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Sub-agent reads: AGENTS.md, MEMORY.md, the TASKS.md Module 9 section rows M9-T14/M9-T14b + Module 8 D8/D13 notes, `docs/project-documentation/deploy.md` where it names staging/SSLCommerz, the code the row names.
 - Standing approvals: **live SSLCommerz sandbox calls for M9-T14b** (checkout session, hosted sandbox payment with SSLCommerz's public test card / bKash test wallet, IPN, validation API), user 2026-11-25 (start message above; "I have put the ssl commerz variables in .env.staging file and fill the "IPN URL" url with your given url."). Sandbox Store ID/Password copied by the orchestrator from git-ignored `backend/.env.staging` to Fly secrets on `shield-comment-api-staging` (user: "Yes, copy them"; never printed). Read-only `fly` (logs, secrets list names). **No** code change, no staging deploy, no admin/ or client/ change, no live (non-sandbox) payment without asking. Never print secrets or `e2e/.env.staging` values.
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #22 (2026-11-25) · rows this session: 0 · estimate: 80k
+- Session: #22 (2026-11-25) · rows this session: 1 · estimate: 120k
 - Previous runs (Modules 3–9, PW, PR, IL-T0 paused): see `## Log` and git history.
 
 ## State
-M9-T14b ✅ (2026-11-25) · commit: "docs(deploy): record sslcommerz sandbox run on staging (M9-T14b)". Next prompt = M9-T14c, waiting on the user to extend the run scope.
+verified M9-T14b (2026-11-25, dc9bf43). Run scope (M9-T14b) done; `## Next prompt` = M9-T14c, waiting on the user to extend the scope.
 
 ## Resume
-`/orchestration --continue` (M9-T14c needs the user's approval to extend the run scope first).
+`/orchestration --continue` and approve M9-T14c (extends the run scope), or `/orchestration <instructions>` for something else. Module 9 otherwise paused before M9-T17 (production host + domain); IL paused at IL-T0.
 
 ## Next prompt (M9-T14c)
 
@@ -709,4 +709,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 IL-T0 🟡 blocked: staging smoke 12/12 before · no `INSTAGRAM_*` secret on `shield-comment-api-staging` (only META_*) · real webhook route is `/api/webhooks/meta` (not `/api/meta/webhooks`) · asked the user to set the IG secrets, configure IG-product webhooks, paste back the IG app id + redirect URI.
 - 2026-11-25 IL-T0 ⏸ paused by the user: Meta's Instagram Login setup ("API setup with Unified login") needs a Business portfolio; the user has none.
 - 2026-11-25 M9-T14b 🟡 blocked: smoke 12/12 before + after · flags on the api machine `SSLCOMMERZ_SANDBOX=true`, `SSLCOMMERZ_TOKENIZATION=false`, gateway = `sandbox.sslcommerz.com` · checkout from client `/billing` = **upgrade Growth → Pro monthly** (only option; renewal not open), ৳2,600 (৳5,999 list − ৳2,000 launch offer − ৳1,399 unused-days credit) · success `SCdwAfZ2b70_g4zPDv` (Visa 4111…1111 12/26 CVV 111 → testbox OTP page "Success"): success return 303 in 418 ms, validation VALID (risk 0, VISA-Dutch Bangla), PAID, invoice `SC-2026-00001`, Pro ACTIVE 2026-11-25 08:26 → 2026-12-25 08:26 UTC, shown in admin Transactions (label Visa) + client invoices · cancel `SClePMHQFkkR9HPdDQ` (hosted X → "YES, CANCEL") and fail `SC7Nn4JTayiaxcybUn` (OTP page "Failed"): IPN 200 (47 / 113 ms) then return 303 → CANCELLED / FAILED, right notices, nothing PAID · **findings:** (1) code: fail/cancel IPNs carry no `val_id` → outcome `NO_VAL_ID` → both listed in admin A4 "Failed IPNs" (false alarms on every normal cancel/fail; IPN `status` FAILED/CANCELLED is ignored); (2) **no IPN** reached the api for the PAID payment within 12 min (only the SUCCESS event) → user to check the sandbox panel's IPN log · 2 exploration checkouts left PENDING (`SCj-ztjcI0636qfKXe`, `SC70HhIezFX9aHP4Dw`; auto-cancel after 60 min) · nothing committed.
-- 2026-11-25 M9-T14b ✅ · smoke 12/12 before + after · user steps answered (panel: success IPN only simulated; Finding 1 → M9-T14c) · sandbox upgrade Growth → Pro ৳2,600 PAID `SC-2026-00001` via return + VALID, cancel/fail IPN 200 → CANCELLED/FAILED · docs only; next prompt = M9-T14c (needs scope approval).
+- 2026-11-25 M9-T14b ✅ dc9bf43 · smoke 12/12 before + after · user steps answered (panel: success IPN only simulated; Finding 1 → M9-T14c) · sandbox upgrade Growth → Pro ৳2,600 PAID `SC-2026-00001` via return + VALID, cancel/fail IPN 200 → CANCELLED/FAILED · docs only; next prompt = M9-T14c (needs scope approval).
