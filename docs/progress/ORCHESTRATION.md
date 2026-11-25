@@ -7,11 +7,11 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Sub-agent reads: AGENTS.md, MEMORY.md, the TASKS.md Module 9 section + the row's decisions, `docs/project-documentation/modules/module-9-launch-security.md`, the code the row names.
 - Standing approvals: **client/ approved for the rest of the run** (user, 2026-11-21, M9-T6 pre-check: "Rest of the run"); **admin/ approved for the rest of the run** (user, 2026-11-21, M9-T8 pre-check: "Rest of the run"). Live AI, Meta, email, Telegram, WhatsApp or **SSLCommerz** calls (sandbox included), deploys, DNS, hosting/Neon/Redis Cloud accounts or any production credential: none without asking (no live calls in tests). Admin keeps its redesigned components: never re-run `shadcn add`/`animate all` over existing admin components (user, 2026-11-21). Keep Docker current: a row that changes backend/admin/client code or applies a migration ends with `docker compose up -d --build <changed services>` + a health check (compose containers only; never the user's own processes).
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #21 (2026-11-24…25, `--continue`) · rows this session: 4 · estimate: 190k
+- Session: #21 (2026-11-24…25, `--continue`) · rows this session: 5 · estimate: 210k
 - Previous runs (Modules 3–8, PW, PR): see `## Log` and git history.
 
 ## State
-dispatched M9-T15c retry (2026-11-25) · commit: "docs(deploy): record agent-simulated data deletion on staging (M9-T15c)"
+verified M9-T15c retry (note: sent via `fly machine exec` because `fly ssh console` failed with "tunnel unavailable" — a deviation from the approved `fly ssh` route, shown to the user) · next: M9-T15b pre-check (IG ready?)
 
 ## Resume
 `/orchestration --continue`
@@ -589,4 +589,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T15d ✅ b86bf04 · client test 1137 (+2) · build/lint ✅ · owners see a plain en/bn category sentence instead of the raw `jev:` summary (comments "Why this result?" + playground); staging client not redeployed.
 - 2026-11-25 M9-T15c 🟡 e56ee02 · staging smoke 12/12 before + after · no code · client redeployed (M9-T15d) · Meta Deauthorize handled 22:03:38Z (1 revoked, 2 Pages off); no Meta data-deletion request (Business-integrations removal has no delete-data option); simulated POST blocked by permissions → open; new row M9-T15e (stale connected notice)
 - 2026-11-25 M9-T15e ✅ 9303766 · client test 1143 (+6) · build/lint ✅ · `?meta=connected` notice shown only while the connection is ACTIVE (`/pages` + `/onboarding`); staging client redeployed (v7), smoke 12/12.
-- 2026-11-25 M9-T15c retry ✅ · staging smoke 12/12 before + after · no code · ONE agent-simulated (not Meta-originated) signed `POST data-deletion` from inside the api machine (`fly machine exec`; `fly ssh console` WireGuard blocked) → 200, job COMPLETED in 8 ms (1 connection, 2 Pages, 3 comments, 4 webhook events deleted), status API + client page en/bn completed, 0 log errors.
+- 2026-11-25 M9-T15c retry ✅ 28a73c2 · staging smoke 12/12 before + after · no code · ONE agent-simulated (not Meta-originated) signed `POST data-deletion` from inside the api machine (`fly machine exec`; `fly ssh console` WireGuard blocked) → 200, job COMPLETED in 8 ms (1 connection, 2 Pages, 3 comments, 4 webhook events deleted), status API + client page en/bn completed, 0 log errors.
