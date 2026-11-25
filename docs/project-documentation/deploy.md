@@ -59,6 +59,7 @@ Secrets per app, as in §7 (staging column): `TRUSTED_ORIGINS=https://shield-com
       SMOKE_OWNER_EMAIL=… SMOKE_OWNER_PASSWORD=… SMOKE_ADMIN_EMAIL=… SMOKE_ADMIN_PASSWORD=… npm run smoke
     ```
     `SMOKE_STAGING_HOSTS` is an exact-hostname allow-list (case-insensitive, no suffix match): any other `*.fly.dev` host is refused like production.
+    **SSLCommerz sandbox on staging (M9-T14b, 2026-11-25, ✅):** sandbox Store ID/Password are Fly secrets on `shield-comment-api-staging` (copied from git-ignored `backend/.env.staging`), `SSLCOMMERZ_SANDBOX=true`, `SSLCOMMERZ_TOKENIZATION=false`; merchant panel IPN URL = `https://shield-comment-app-staging.fly.dev/api/billing/sslcommerz/ipn`. A card upgrade (test Visa → testbox OTP "Success") settled through the browser success return + Order Validation API (PAID, invoice, plan ACTIVE); cancel and fail IPNs reached the IPN URL (200) before the returns. The sandbox did **not** deliver the success IPN (its panel shows only a simulated payload): re-check the success IPN on the live store (M9-T18 / first live payment). Known gap: no-`val_id` fail/cancel IPNs show in admin A4 "Failed IPNs" until M9-T14c.
 11. **Monitor (D14, optional on staging)**: UptimeRobot on `https://shield-comment-api-staging.fly.dev/api/health/live` only (never `/api/health`; not on client/admin `/healthz`, see "Staying under US$5").
 
 ### Staging data (Neon schema-only branch, M9-T13)
