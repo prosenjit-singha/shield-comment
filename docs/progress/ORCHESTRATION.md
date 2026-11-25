@@ -7,14 +7,14 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Sub-agent reads: AGENTS.md, MEMORY.md, TASKS.md rows M9-T14b/M9-T14c, `docs/project-documentation/deploy.md` §staging redeploy, the code M9-T14c changed.
 - Standing approvals (user, "Yes, deploy + re-check"): staging deploy of **backend + admin** (both changed in 2a24d57; no client deploy, no migration); live SSLCommerz **sandbox** calls for one cancel + one fail checkout (no success payment). Read-only `fly` otherwise. No code change without asking, no production anything. Never print secrets or `e2e/.env.staging` values.
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #22 (2026-11-25) · rows this session: 2 · estimate: 170k
+- Session: #22 (2026-11-25) · rows this session: 3 · estimate: 200k
 - Previous runs (Modules 3–9, PW, PR, IL-T0 paused, M9-T14b/c): see `## Log` and git history.
 
 ## State
-dispatched M9-T14d (2026-11-25) · commit: "docs(deploy): recheck sslcommerz ipn fix on staging (M9-T14d)"
+done: M9-T14d (2026-11-25, 38c9f90): M9-T14c fix live on staging (api v7, admin v2) and re-checked with the sandbox. Open, no decision: a new checkout doesn't cancel an older PENDING one; success IPN to re-check on the live store (M9-T18). Elsewhere: Module 9 paused before M9-T17 (production host + domain), M9-T15b + M9-T16 parked, IL paused at IL-T0 (no Business portfolio).
 
 ## Resume
-`/orchestration --continue` (M9-T14d in progress).
+New run: `/orchestration <instructions>` (e.g. M9-T17 with the production host + domain, IL-T0 once a Business portfolio exists, or a row for the older-PENDING checkout question).
 
 ## Next prompt
 
@@ -681,4 +681,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T14b 🟡 blocked: smoke 12/12 before + after · flags on the api machine `SSLCOMMERZ_SANDBOX=true`, `SSLCOMMERZ_TOKENIZATION=false`, gateway = `sandbox.sslcommerz.com` · checkout from client `/billing` = **upgrade Growth → Pro monthly** (only option; renewal not open), ৳2,600 (৳5,999 list − ৳2,000 launch offer − ৳1,399 unused-days credit) · success `SCdwAfZ2b70_g4zPDv` (Visa 4111…1111 12/26 CVV 111 → testbox OTP page "Success"): success return 303 in 418 ms, validation VALID (risk 0, VISA-Dutch Bangla), PAID, invoice `SC-2026-00001`, Pro ACTIVE 2026-11-25 08:26 → 2026-12-25 08:26 UTC, shown in admin Transactions (label Visa) + client invoices · cancel `SClePMHQFkkR9HPdDQ` (hosted X → "YES, CANCEL") and fail `SC7Nn4JTayiaxcybUn` (OTP page "Failed"): IPN 200 (47 / 113 ms) then return 303 → CANCELLED / FAILED, right notices, nothing PAID · **findings:** (1) code: fail/cancel IPNs carry no `val_id` → outcome `NO_VAL_ID` → both listed in admin A4 "Failed IPNs" (false alarms on every normal cancel/fail; IPN `status` FAILED/CANCELLED is ignored); (2) **no IPN** reached the api for the PAID payment within 12 min (only the SUCCESS event) → user to check the sandbox panel's IPN log · 2 exploration checkouts left PENDING (`SCj-ztjcI0636qfKXe`, `SC70HhIezFX9aHP4Dw`; auto-cancel after 60 min) · nothing committed.
 - 2026-11-25 M9-T14b ✅ dc9bf43 · smoke 12/12 before + after · user steps answered (panel: success IPN only simulated; Finding 1 → M9-T14c) · sandbox upgrade Growth → Pro ৳2,600 PAID `SC-2026-00001` via return + VALID, cancel/fail IPN 200 → CANCELLED/FAILED · docs only; next prompt = M9-T14c (needs scope approval).
 - 2026-11-25 M9-T14c ✅ 2a24d57 · backend build ✅ · tsc ✅ · unit 2652/2652 (was 2650) · e2e 1380/1380 (was 1378) · lint ✅ · prettier ✅ · admin build ✅ · test 466/466 (was 465) · lint ✅ · failed/cancelled/expired/unattempted IPNs without val_id close the PENDING row; new non-failed ALREADY_CLOSED outcome, no A4 rows for them
-- 2026-11-25 M9-T14d ✅ · smoke 12/12 before + after · api v7 + admin v2 deployed · sandbox cancel `SCjuige3rgoQqCg3N7` + fail `SCdI8OlEaj7KxgKQAC`: IPN 200 → CANCELLED/FAILED, return → ALREADY_CLOSED, A4 0 for them · old exploration PENDINGs expired.
+- 2026-11-25 M9-T14d ✅ 38c9f90 · smoke 12/12 before + after · api v7 + admin v2 deployed · sandbox cancel `SCjuige3rgoQqCg3N7` + fail `SCdI8OlEaj7KxgKQAC`: IPN 200 → CANCELLED/FAILED, return → ALREADY_CLOSED, A4 0 for them · old exploration PENDINGs expired.
