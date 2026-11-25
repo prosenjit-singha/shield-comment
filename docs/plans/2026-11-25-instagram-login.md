@@ -1,6 +1,6 @@
 # Plan: connect Instagram without a Facebook Page (Instagram Login)
 
-Status: **draft 2026-11-25, waiting on IL-D1…D5** (§3). Row prefix: **IL**. Rows are in `docs/progress/TASKS.md` § "Instagram Login (IL)".
+Status: **draft 2026-11-25. IL-D1 answered (user 2026-11-25: "Before App Review") → IL runs before M9-T16, and one App Review submission covers the Page and Instagram Login permissions. IL-D2…D5 answered the same day (all (a), the recommendations). Approved: start at IL-T0.** (§3) Row prefix: **IL**. Rows are in `docs/progress/TASKS.md` § "Instagram Login (IL)".
 
 ---
 
@@ -46,13 +46,13 @@ Meta's **Instagram API with Instagram Login** fixes this. The owner logs in with
 
 | ID | Topic | Options (recommendation first) |
 |---|---|---|
-| **IL-D1** | When | **(a) after production launch (v1.1).** Keep the current App Review scope (M9-T16), then submit a second review for the two new permissions. (b) **before App Review**, so one submission covers both. This adds ~8 rows before launch, but it also unblocks the IG test in M9-T15b without the Page link. |
-| **IL-D2** | Data model | **(a) Reuse `social_pages`.** An IG-only row has `page_id = null`, `ig_business_id` set, and new columns `connection_kind` (`facebook_page` \| `instagram_login`), `encrypted_ig_access_token`, `ig_token_expires_at`, `ig_status`. Ingest (lookup by `ig_business_id`), comments FK, stats, plan limit and the pages list keep working with small branches. (b) A new `instagram_accounts` table, which is cleaner but needs a second code path in every consumer. |
-| **IL-D3** | Same IG account through both paths | **(a) First one wins.** If the account is already linked through a connected Page (any workspace), the IG callback stops with "already connected through your Facebook Page" (same workspace) or the existing "connected to another workspace" message. A later Page sync that finds an IG-login row for the same id leaves the IG link off the Page row. (b) The Page path replaces the IG-login row automatically. |
-| **IL-D4** | Plan limit | **(a) An IG-only account uses one slot, like a Page.** A Page with linked IG stays one slot. (b) It's free / uses its own limit. |
-| **IL-D5** | Token refresh | **(a) The daily token-check job (`meta-token-check.processor.ts`, 21:00Z) also refreshes IG tokens that are ≥ 24 h old and expire within 15 days.** On failure or error 190 it sets `ig_status = NEEDS_REAUTH`, shows a Reconnect pill, and sends one alert. (b) Refresh on every use. |
+| **IL-D1** | When | **ANSWERED 2026-11-25: (b) before App Review.** Options were: (a) after production launch (v1.1). Keep the current App Review scope (M9-T16), then submit a second review for the two new permissions. (b) **before App Review**, so one submission covers both. This adds ~8 rows before launch, but it also unblocks the IG test in M9-T15b without the Page link. |
+| **IL-D2** | Data model | **ANSWERED 2026-11-25: (a).** **(a) Reuse `social_pages`.** An IG-only row has `page_id = null`, `ig_business_id` set, and new columns `connection_kind` (`facebook_page` \| `instagram_login`), `encrypted_ig_access_token`, `ig_token_expires_at`, `ig_status`. Ingest (lookup by `ig_business_id`), comments FK, stats, plan limit and the pages list keep working with small branches. (b) A new `instagram_accounts` table, which is cleaner but needs a second code path in every consumer. |
+| **IL-D3** | Same IG account through both paths | **ANSWERED 2026-11-25: (a).** **(a) First one wins.** If the account is already linked through a connected Page (any workspace), the IG callback stops with "already connected through your Facebook Page" (same workspace) or the existing "connected to another workspace" message. A later Page sync that finds an IG-login row for the same id leaves the IG link off the Page row. (b) The Page path replaces the IG-login row automatically. |
+| **IL-D4** | Plan limit | **ANSWERED 2026-11-25: (a).** **(a) An IG-only account uses one slot, like a Page.** A Page with linked IG stays one slot. (b) It's free / uses its own limit. |
+| **IL-D5** | Token refresh | **ANSWERED 2026-11-25: (a).** **(a) The daily token-check job (`meta-token-check.processor.ts`, 21:00Z) also refreshes IG tokens that are ≥ 24 h old and expire within 15 days.** On failure or error 190 it sets `ig_status = NEEDS_REAUTH`, shows a Reconnect pill, and sends one alert. (b) Refresh on every use. |
 
-## 4. Design (assuming the (a) answers)
+## 4. Design (IL-D2…D5 = (a))
 
 - **Env:** `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `INSTAGRAM_REDIRECT_URI` (both `.env.example` files + compose). All three set or none: if unset, the feature is off and the button is hidden (`GET …/instagram/oauth/url` → 404 or a `enabled: false` flag).
 - **Schema (one migration):** `social_pages.page_id` nullable (unique stays; nulls are distinct), `page_name` nullable, plus the IL-D2 columns. Checks: `facebook_page` row ⇒ `page_id` not null; `instagram_login` row ⇒ `page_id` null, `ig_business_id` + token not null unless revoked; token format = `cipherText`; AAD `tokenCipherContext('ig_user_token', workspaceId, igBusinessId)`.
