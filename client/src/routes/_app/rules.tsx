@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Lock } from 'lucide-react'
 import { RulesForm } from '@/components/rules/rules-form'
 import { DashboardError } from '@/components/dashboard/dashboard-charts'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import { toApiError } from '@/lib/api'
@@ -22,17 +23,17 @@ function RulesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl page-title">{content('Rules', 'নিয়ম')}</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-[22px] leading-7 page-title">{content('Rules', 'নিয়ম')}</h1>
+        <p className="mt-1 text-[15px] text-pretty text-muted-foreground">
           {content('Decide what happens to each kind of comment.', 'কোন ধরনের কমেন্টে কী হবে তা ঠিক করুন।')}
         </p>
       </div>
       {workspaceId ? (
         <RulesView workspaceId={workspaceId} />
       ) : (
-        <p className="rounded-3xl border bg-card p-6 text-sm text-muted-foreground">
+        <Card className="rounded-2xl p-6 text-sm text-muted-foreground">
           {content('No workspace is selected for this account yet.', 'এই অ্যাকাউন্টে এখনো কোনো ওয়ার্কস্পেস বেছে নেওয়া হয়নি।')}
-        </p>
+        </Card>
       )}
     </div>
   )
@@ -47,10 +48,10 @@ function RulesView({ workspaceId }: { workspaceId: string }) {
     const error = toApiError(policy.error)
     if (error.status === 403) {
       return (
-        <p data-testid="rules-forbidden" className="flex items-start gap-3 rounded-3xl border bg-card p-6 text-sm text-muted-foreground">
+        <Card data-testid="rules-forbidden" className="flex-row items-start gap-3 rounded-2xl p-6 text-sm text-pretty text-muted-foreground">
           <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {rulesOwnersOnlyMessage(content)}
-        </p>
+          <p>{rulesOwnersOnlyMessage(content)}</p>
+        </Card>
       )
     }
     return (
@@ -63,9 +64,9 @@ function RulesView({ workspaceId }: { workspaceId: string }) {
     )
   }
   return (
-    <div className="flex flex-col gap-4" aria-busy="true">
+    <div className="flex flex-col gap-6" aria-busy="true">
       {[0, 1, 2].map((i) => (
-        <Skeleton key={i} data-testid="rules-skeleton" className="h-40 w-full rounded-3xl" />
+        <Skeleton key={i} data-testid="rules-skeleton" className="h-40 w-full rounded-2xl" />
       ))}
     </div>
   )

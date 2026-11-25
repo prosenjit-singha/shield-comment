@@ -5,8 +5,10 @@ import { useId, useState, type ReactNode } from 'react'
 import { ChipEditor, ChoiceGroup } from '@/components/rules/rule-controls'
 import { MetaNotice } from '@/components/meta/meta-notice'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { cn } from 'cn'
 import { useLanguage } from '@/hooks/use-language'
 import type { ApiError } from '@/lib/api'
 import type { ContentFn } from '@/lib/auth-errors'
@@ -187,7 +189,9 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
 
   return (
     <div className="flex flex-col gap-6">
-      <Section icon={Gauge} title={content('How comments are handled', 'কমেন্ট কীভাবে সামলানো হবে')} testId="rules-general">
+      <RuleSection icon={Gauge} title={content('How comments are handled', 'কমেন্ট কীভাবে সামলানো হবে')} testId="rules-general">
+        <div className="grid gap-2.5 lg:grid-cols-2">
+        <Card variant="inner" className={itemClass}>
         <ChoiceGroup<ModerationMode>
           legend={content('Mode', 'মোড')}
           options={[
@@ -208,11 +212,15 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
                 )
           }
         />
+        </Card>
+        <Card variant="inner" className={itemClass}>
         <ThresholdInput
           percent={percent}
           onChange={(value) => edit((d) => ({ ...d, confidenceThreshold: value / 100 }))}
         />
-      </Section>
+        </Card>
+        </div>
+      </RuleSection>
 
       {MODERATION_CATEGORIES.map((category) => (
         <CategoryCard
@@ -226,15 +234,13 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
         />
       ))}
 
-      <Section icon={Ban} title={content('Blocklist', 'ব্লকলিস্ট')} testId="rules-blocklist">
-        <p className="-mt-2 text-sm text-pretty text-muted-foreground">
-          {content(
-            'Blocked comments are handled before the AI looks at them.',
-            'ব্লক করা কমেন্ট AI দেখার আগেই সামলানো হয়।',
-          )}
-        </p>
-
-        <div className="flex flex-col gap-3" data-testid="rules-keywords">
+      <RuleSection
+        icon={Ban}
+        title={content('Blocklist', 'ব্লকলিস্ট')}
+        testId="rules-blocklist"
+        description={content('Blocked comments are handled before the AI looks at them.', 'ব্লক করা কমেন্ট AI দেখার আগেই সামলানো হয়।')}
+      >
+        <Card variant="inner" className={itemClass} data-testid="rules-keywords">
           <h3 className="font-medium">{content('Keywords', 'কিওয়ার্ড')}</h3>
           <p className="text-sm text-pretty text-muted-foreground">
             {content(
@@ -253,7 +259,7 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
             onRemove={(item) => editRules({ blockedKeywords: current.rules.blockedKeywords.filter((k) => k !== item) })}
           />
           {policy.keywordRulesAvailable ? null : (
-            <PlanNote testId="keyword-plan-note">
+            <PlanNote testId="keyword-plan-note" className="rounded-md">
               {content('Custom keywords are on the Growth and Pro plans.', 'কাস্টম কিওয়ার্ড গ্রোথ ও প্রো প্ল্যানে আছে।')} {plansLink}
             </PlanNote>
           )}
@@ -263,9 +269,10 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
             value={current.rules.actions.keyword}
             onChange={(action) => editAction('keyword', action)}
           />
-        </div>
+        </Card>
 
-        <div className="flex flex-col gap-3 border-t pt-5" data-testid="rules-links">
+        <div className="grid gap-2.5 lg:grid-cols-2">
+        <Card variant="inner" className={itemClass} data-testid="rules-links">
           <SwitchRow
             label={content('Block links', 'লিংক ব্লক করুন')}
             description={content(
@@ -293,9 +300,9 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
             value={current.rules.actions.url}
             onChange={(action) => editAction('url', action)}
           />
-        </div>
+        </Card>
 
-        <div className="flex flex-col gap-3 border-t pt-5" data-testid="rules-phones">
+        <Card variant="inner" className={itemClass} data-testid="rules-phones">
           <SwitchRow
             label={content('Block phone numbers', 'ফোন নম্বর ব্লক করুন')}
             description={content(
@@ -312,39 +319,42 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
             value={current.rules.actions.phone}
             onChange={(action) => editAction('phone', action)}
           />
+        </Card>
         </div>
 
         {policy.urlPhoneRulesAvailable ? null : (
-          <PlanNote testId="url-phone-plan-note">
+          // On the glass: plain text, no fill.
+          <PlanNote testId="url-phone-plan-note" className="bg-transparent">
             {content('Link and phone number blocking needs an active plan.', 'লিংক ও ফোন নম্বর ব্লক করতে একটি চালু প্ল্যান লাগবে।')} {plansLink}
           </PlanNote>
         )}
-      </Section>
+      </RuleSection>
 
-      <div className="sticky bottom-20 z-30 flex flex-col gap-3 rounded-3xl border bg-card p-4 shadow-sm md:bottom-4">
+      {/* Floats over the sections while scrolling, so it is an opaque standalone card. */}
+      <Card variant="solid" className="sticky bottom-24 z-30 gap-2 overflow-visible rounded-2xl p-2 shadow-lg md:bottom-4">
         <p role="status" data-testid="rules-notice" className="empty:hidden">
           {save.isSuccess && !dirty ? (
-            <span className="flex items-center gap-2 rounded-2xl bg-primary/10 px-4 py-2 text-sm text-primary">
+            <span className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2.5 text-sm text-primary">
               <CheckCircle2 className="size-4 shrink-0" aria-hidden />
               {content('Rules saved. New comments follow them.', 'নিয়ম সেভ হয়েছে। নতুন কমেন্টে এগুলো প্রযোজ্য হবে।')}
             </span>
           ) : null}
         </p>
         {missing.length > 0 ? (
-          <MetaNotice tone="error" kind="rules-missing-replies">
+          <MetaNotice className="rounded-xl" tone="error" kind="rules-missing-replies">
             {content(
               'Write both an English and a Bangla reply for every auto-reply you switch on.',
               'যে অটো-রিপ্লাই চালু করবেন তার জন্য ইংরেজি ও বাংলা দুটো উত্তরই লিখুন।',
             )}
           </MetaNotice>
         ) : save.isError ? (
-          <MetaNotice tone="error" kind="rules-save" network={save.error.isNetwork}>
+          <MetaNotice className="rounded-xl" tone="error" kind="rules-save" network={save.error.isNetwork}>
             {policySaveErrorMessage(save.error, content, language)}
           </MetaNotice>
         ) : null}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {dirty ? (
-            <span className="mr-auto text-sm text-muted-foreground">{content('Unsaved changes', 'পরিবর্তন সেভ হয়নি')}</span>
+            <span className="mr-auto pl-3 text-sm text-muted-foreground">{content('Unsaved changes', 'পরিবর্তন সেভ হয়নি')}</span>
           ) : null}
           <Button variant="ghost" className="h-10 px-4" disabled={!dirty || save.isPending} onClick={discard}>
             {content('Discard', 'বাতিল করুন')}
@@ -354,8 +364,42 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
             {save.isPending ? content('Saving…', 'সেভ হচ্ছে…') : content('Save', 'সেভ করুন')}
           </Button>
         </div>
-      </div>
+      </Card>
     </div>
+  )
+}
+
+// Item card inside a glass section (rounded-2xl + p-2 → rounded-xl).
+const itemClass = 'gap-3 rounded-xl p-4 sm:p-5'
+
+/** Glass section of `/rules`: the title sits on the glass, the children are `inner` item cards. */
+function RuleSection({
+  icon: Icon,
+  title,
+  description,
+  testId,
+  children,
+}: {
+  icon: LucideIcon
+  title: string
+  description?: string
+  testId: string
+  children: ReactNode
+}) {
+  const titleId = useId()
+  return (
+    <Card role="region" aria-labelledby={titleId} data-testid={testId} className="gap-0 rounded-2xl p-2">
+      <div className="px-4 pt-3.5 pb-4">
+        <div className="flex items-center gap-2">
+          <Icon className="size-5 text-primary" aria-hidden />
+          <h2 id={titleId} className="text-xl font-medium">
+            {title}
+          </h2>
+        </div>
+        {description ? <p className="mt-1 text-sm text-pretty text-muted-foreground">{description}</p> : null}
+      </div>
+      <div className="flex flex-col gap-2.5">{children}</div>
+    </Card>
   )
 }
 
@@ -382,7 +426,7 @@ function ThresholdInput({ percent, onChange }: { percent: number; onChange: (per
         <label htmlFor={id} className="text-sm font-medium">
           {content('Confidence needed to act', 'অ্যাকশনের জন্য প্রয়োজনীয় নিশ্চয়তা')}
         </label>
-        <output htmlFor={id} data-testid="threshold-value" className="rounded-full bg-muted px-3 py-0.5 text-sm font-medium tabular-nums">
+        <output htmlFor={id} data-testid="threshold-value" className="rounded-full bg-foreground/6 px-3 py-0.5 text-sm font-medium tabular-nums">
           {formatCount(percent, language)}%
         </output>
       </div>
@@ -394,7 +438,7 @@ function ThresholdInput({ percent, onChange }: { percent: number; onChange: (per
         step={1}
         value={percent}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="w-full accent-primary"
+        className="h-10 w-full accent-primary"
       />
       <p className="text-xs text-pretty text-muted-foreground">
         {content(
@@ -425,9 +469,9 @@ function CategoryCard({
   const titleId = useId()
   const { description, example } = categoryCopy(category, content)
   return (
-    <section aria-labelledby={titleId} data-testid={`category-${category}`} className="flex flex-col gap-4 rounded-3xl border bg-card p-5 sm:p-6">
-      <div className="flex flex-col gap-1.5">
-        <h2 id={titleId} className="text-lg font-semibold">
+    <Card role="region" aria-labelledby={titleId} data-testid={`category-${category}`} className="gap-0 rounded-2xl p-2">
+      <div className="flex flex-col gap-1 px-4 pt-3.5 pb-4">
+        <h2 id={titleId} className="text-xl font-medium">
           {categoryLabel(category, content)}
         </h2>
         <p className="text-sm text-pretty text-muted-foreground">{description}</p>
@@ -436,13 +480,16 @@ function CategoryCard({
           <q className="italic">{example}</q>
         </p>
       </div>
+      <div className="grid gap-2.5 lg:grid-cols-[auto_minmax(0,1fr)]">
+      <Card variant="inner" className={itemClass}>
       <ChoiceGroup<PolicyAction>
         legend={content('Action', 'অ্যাকশন')}
         options={actionOptions(content)}
         value={rule.action}
         onChange={(action) => onChange({ action })}
       />
-      <div className="flex flex-col gap-3 border-t pt-4">
+      </Card>
+      <Card variant="inner" className={itemClass}>
         <SwitchRow
           label={content('Auto-reply', 'অটো-রিপ্লাই')}
           description={content(
@@ -454,7 +501,7 @@ function CategoryCard({
           onChange={(autoReply) => onChange({ autoReply })}
         />
         {autoReplyAvailable ? null : (
-          <PlanNote testId={`auto-reply-plan-note-${category}`}>
+          <PlanNote testId={`auto-reply-plan-note-${category}`} className="rounded-md">
             {content('Auto-replies are on the Growth and Pro plans.', 'অটো-রিপ্লাই গ্রোথ ও প্রো প্ল্যানে আছে।')} {plansLink}
           </PlanNote>
         )}
@@ -474,8 +521,9 @@ function CategoryCard({
             />
           </div>
         ) : null}
+      </Card>
       </div>
-    </section>
+    </Card>
   )
 }
 
@@ -495,7 +543,7 @@ function ReplyText({ label, value, missing, onChange }: { label: string; value: 
         aria-invalid={missing || undefined}
         aria-describedby={missing ? `${id}-error` : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-2xl border border-input bg-transparent px-4 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30"
+        className="w-full rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30"
       />
       <span className="flex justify-between gap-2 text-xs text-muted-foreground">
         <span id={`${id}-error`} className="text-destructive">
@@ -534,15 +582,15 @@ export function SwitchRow({
           {description}
         </p>
       </div>
-      <Switch id={id} checked={checked} disabled={disabled} aria-describedby={`${id}-description`} onCheckedChange={onChange} className="mt-0.5" />
+      <Switch id={id} checked={checked} disabled={disabled} aria-describedby={`${id}-description`} onCheckedChange={onChange} className="mt-0.5 after:-inset-y-3" />
     </div>
   )
 }
 
 /** Shared with C12 `/settings/alerts` (M7-T15). */
-export function PlanNote({ testId, children }: { testId: string; children: ReactNode }) {
+export function PlanNote({ testId, className, children }: { testId: string; className?: string; children: ReactNode }) {
   return (
-    <p data-testid={testId} className="flex items-start gap-2 rounded-2xl bg-muted px-4 py-2.5 text-sm text-pretty text-muted-foreground">
+    <p data-testid={testId} className={cn('flex items-start gap-2 rounded-2xl bg-muted px-4 py-2.5 text-sm text-pretty text-muted-foreground', className)}>
       <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span>{children}</span>
     </p>

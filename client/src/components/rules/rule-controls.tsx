@@ -22,11 +22,12 @@ export function ChoiceGroup<T extends string>({
   return (
     <fieldset className="flex min-w-0 flex-col gap-2">
       <legend className="mb-2 text-sm font-medium">{legend}</legend>
-      <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-full border bg-muted/40 p-1">
+      {/* Segmented rail inside an opaque card: a sunken track, the chosen pill is raised and opaque. */}
+      <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-full bg-foreground/6 p-1 dark:bg-background/40">
         {options.map((option) => (
           <label
             key={option.value}
-            className="cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            className="flex h-10 cursor-pointer items-center rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-3 has-focus-visible:ring-ring/50 dark:has-checked:bg-muted dark:has-checked:inset-shadow-[0_1px_0_0_var(--glass-soft-top)]"
           >
             <input
               type="radio"
@@ -85,13 +86,13 @@ export function ChipEditor({
       {items.length > 0 ? (
         <ul aria-label={listLabel} className="flex flex-wrap gap-2">
           {items.map((item) => (
-            <li key={item} className="flex max-w-full items-center gap-1 rounded-full border bg-muted/40 py-1 pr-1 pl-3 text-sm">
+            <li key={item} className="flex min-h-10 max-w-full items-center gap-1 rounded-full bg-foreground/6 py-1 pr-1 pl-4 text-sm">
               <span className="min-w-0 break-all">{item}</span>
               <button
                 type="button"
                 onClick={() => onRemove(item)}
                 aria-label={content(`Remove ${item}`, `${item} সরান`)}
-                className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="relative flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-1 hover:bg-foreground/8 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 <X className="size-3.5" aria-hidden />
               </button>
