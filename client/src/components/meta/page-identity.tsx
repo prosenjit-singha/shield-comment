@@ -1,3 +1,4 @@
+import { CircleCheck, CircleSlash, TriangleAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { useLanguage } from '@/hooks/use-language'
 import { bnNumber } from '@/lib/language'
@@ -37,30 +38,38 @@ export function PageStatusPill({ page }: { page: WorkspacePage }) {
   const { content } = useLanguage()
   if (!page.hasToken) {
     return (
-      <Badge variant="destructive" data-status="needs-reconnect">
+      <Badge variant="warning" data-status="needs-reconnect">
+        <TriangleAlert aria-hidden />
         {content('Reconnect needed', 'আবার কানেক্ট দরকার')}
       </Badge>
     )
   }
   return page.isActive ? (
-    <Badge data-status="on">{content('Protected', 'সুরক্ষিত')}</Badge>
+    <Badge variant="success" data-status="on">
+      <CircleCheck aria-hidden />
+      {content('Protected', 'সুরক্ষিত')}
+    </Badge>
   ) : (
-    <Badge variant="outline" data-status="off">
+    <Badge variant="pending" data-status="off">
+      <CircleSlash aria-hidden />
       {content('Off', 'বন্ধ')}
     </Badge>
   )
 }
 
+// Same height and type as the status pills, tinted instead of solid.
+const tintPill = 'h-6.5 px-2.5 text-[11px] font-semibold'
+
 /** Instagram linked / not linked (D4: the IG Business account comes through the Page). */
 export function InstagramPill({ page }: { page: WorkspacePage }) {
   const { content } = useLanguage()
   return page.igBusinessId ? (
-    <Badge variant="secondary" data-instagram="linked">
+    <Badge variant="outline" data-instagram="linked" className={cn(tintPill, 'border-transparent bg-secondary/10 text-secondary')}>
       <InstagramIcon data-icon="inline-start" />
       {content('Instagram linked', 'ইনস্টাগ্রাম যুক্ত')}
     </Badge>
   ) : (
-    <Badge variant="outline" data-instagram="none" className="text-muted-foreground">
+    <Badge variant="outline" data-instagram="none" className={cn(tintPill, 'text-muted-foreground')}>
       <InstagramIcon data-icon="inline-start" />
       {content('No Instagram', 'ইনস্টাগ্রাম নেই')}
     </Badge>

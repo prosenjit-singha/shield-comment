@@ -3,7 +3,8 @@ import { Check, LoaderCircle, RotateCw, Sparkles } from 'lucide-react'
 import { useId, useState } from 'react'
 import { MetaNotice } from '@/components/meta/meta-notice'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import { toApiError, type ApiError } from '@/lib/api'
@@ -23,7 +24,6 @@ import {
   type ModerationPolicy,
   type ModerationPolicyUpdate,
 } from '@/lib/moderation-policy'
-import { cn } from '@/lib/utils'
 
 /** D8 option copy: label + one-line pro/con (en + bn). */
 function optionCopy(level: AiContextLevel, content: ContentFn): { label: string; detail: string } {
@@ -89,30 +89,31 @@ export function AiAnalysisCard({ workspaceId }: { workspaceId: string }) {
   }
 
   return (
-    <Card className="gap-4 rounded-3xl" data-testid="ai-analysis" role="region" aria-labelledby={titleId}>
-      <CardHeader className="gap-1.5">
-        <CardTitle className="flex items-center gap-2">
-          <Sparkles className="size-4 text-primary" aria-hidden />
-          <h2 id={titleId} className="text-lg font-semibold">
+    <Card className="gap-0 rounded-2xl p-2" data-testid="ai-analysis" role="region" aria-labelledby={titleId}>
+      <div className="px-4 pt-3.5 pb-4">
+        <div className="flex items-center gap-2">
+          <Sparkles className="size-5 text-primary" aria-hidden />
+          <h2 id={titleId} className="text-xl font-medium">
             {content('AI analysis', 'AI বিশ্লেষণ')}
           </h2>
-        </CardTitle>
-        <CardDescription className="text-pretty">
+        </div>
+        <p className="mt-1 max-w-3xl text-sm text-pretty text-muted-foreground">
           {content(
             'Choose what the AI sees when it checks a comment. Sending more gives a better filter but shares more of your data. Each comment counts once toward your monthly comment limit, whatever you choose. The commenter’s name and profile are never sent.',
             'কমেন্ট যাচাইয়ের সময় AI কী কী দেখবে তা বেছে নিন। বেশি তথ্য পাঠালে ফিল্টার আরও ভালো হয়, তবে আপনার বেশি তথ্য শেয়ার হয়। যেটাই বেছে নিন, প্রতিটি কমেন্ট আপনার মাসিক কমেন্ট সীমায় একবারই গোনা হয়। কমেন্টকারীর নাম ও প্রোফাইল কখনো পাঠানো হয় না।',
           )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+        </p>
+      </div>
+      <div className="flex flex-col gap-2.5">
         {policy.isPending ? (
-          <div className="flex flex-col gap-3" aria-busy="true" data-testid="ai-analysis-loading">
-            <Skeleton className="h-20 w-full rounded-2xl" />
-            <Skeleton className="h-20 w-full rounded-2xl" />
-            <Skeleton className="h-20 w-full rounded-2xl" />
+          <div className="grid gap-2.5 lg:grid-cols-3" aria-busy="true" data-testid="ai-analysis-loading">
+            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-28 w-full rounded-xl" />
           </div>
         ) : policy.isError ? (
           <MetaNotice
+            className="rounded-xl"
             tone="error"
             kind="ai-analysis-load"
             network={toApiError(policy.error).isNetwork}
@@ -120,7 +121,7 @@ export function AiAnalysisCard({ workspaceId }: { workspaceId: string }) {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 shrink-0 px-4"
+                className="h-10 shrink-0 px-4"
                 onClick={() => void policy.refetch()}
                 disabled={policy.isFetching}
               >
@@ -133,7 +134,7 @@ export function AiAnalysisCard({ workspaceId }: { workspaceId: string }) {
           </MetaNotice>
         ) : (
           <>
-            <fieldset className="flex flex-col gap-3" disabled={pending}>
+            <fieldset className="grid gap-2.5 lg:grid-cols-3" disabled={pending}>
               <legend className="sr-only">{content('What the AI sees', 'AI কী কী দেখবে')}</legend>
               {AI_CONTEXT_LEVELS.map((level) => (
                 <AiContextOption
@@ -145,27 +146,27 @@ export function AiAnalysisCard({ workspaceId }: { workspaceId: string }) {
                 />
               ))}
             </fieldset>
-            <p className="text-xs text-pretty text-muted-foreground">
-              {content(
-                'Changes apply to comments that arrive after you save.',
-                'সেভ করার পরে আসা কমেন্টে পরিবর্তন প্রযোজ্য হবে।',
-              )}
-            </p>
             {save.isError ? (
-              <MetaNotice tone="error" kind="ai-analysis-save" network={save.error.isNetwork}>
+              <MetaNotice className="rounded-xl" tone="error" kind="ai-analysis-save" network={save.error.isNetwork}>
                 {aiContextLevelSaveErrorMessage(save.error, content)}
               </MetaNotice>
             ) : save.isSuccess && !dirty ? (
-              <MetaNotice tone="success" kind="ai-analysis-saved">
+              <MetaNotice className="rounded-xl" tone="success" kind="ai-analysis-saved">
                 {content(
                   `Saved. New comments are analysed with “${optionCopy(save.data.aiContextLevel, content).label}”.`,
                   `সেভ হয়েছে। নতুন কমেন্ট “${optionCopy(save.data.aiContextLevel, content).label}” দিয়ে বিশ্লেষণ করা হবে।`,
                 )}
               </MetaNotice>
             ) : null}
-            <div className="flex justify-end">
+            <div className="flex flex-col gap-3 px-4 pt-1.5 pb-2 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-pretty text-muted-foreground">
+                {content(
+                  'Changes apply to comments that arrive after you save.',
+                  'সেভ করার পরে আসা কমেন্টে পরিবর্তন প্রযোজ্য হবে।',
+                )}
+              </p>
               <Button
-                className="h-10 px-5"
+                className="h-10 shrink-0 px-5 max-sm:self-end"
                 disabled={!dirty || pending}
                 aria-busy={pending || undefined}
                 onClick={() => {
@@ -178,7 +179,7 @@ export function AiAnalysisCard({ workspaceId }: { workspaceId: string }) {
             </div>
           </>
         )}
-      </CardContent>
+      </div>
     </Card>
   )
 }
@@ -198,42 +199,44 @@ function AiContextOption({
   const id = useId()
   const { label, detail } = optionCopy(level, content)
   return (
-    <label
-      htmlFor={`${id}-input`}
-      data-level={level}
-      className={cn(
-        'flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors',
-        'hover:bg-muted/60 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50',
-        'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-70',
-        checked ? 'border-primary bg-primary/5' : 'border-border',
-      )}
+    // Inner card; the chosen one (data-selected) gets a top highlight, a primary tint that grows towards the bottom, and the same-size drop shadow in a primary colour. No ring.
+    <Card
+      variant="inner"
+      data-selected={checked}
+      className="rounded-xl py-0 data-[selected=true]:bg-linear-170 data-[selected=true]:from-primary/4 data-[selected=true]:to-primary/22 data-[selected=true]:shadow-primary/60 data-[selected=true]:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] dark:data-[selected=true]:bg-none dark:data-[selected=true]:glow-wave dark:data-[selected=true]:shadow-[0_14px_32px_-12px_color-mix(in_oklch,var(--primary)_60%,transparent)] has-[input:disabled]:opacity-70 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50"
     >
-      <input
-        id={`${id}-input`}
-        type="radio"
-        name="ai-context-level"
-        value={level}
-        checked={checked}
-        onChange={() => onSelect(level)}
-        aria-labelledby={`${id}-label`}
-        aria-describedby={`${id}-detail`}
-        className="mt-1 size-4 shrink-0 accent-primary"
-      />
-      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="flex flex-wrap items-center gap-2">
-          <span id={`${id}-label`} className="font-medium">
-            {label}
-          </span>
-          {isDefault ? (
-            <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
-              {content('Default', 'ডিফল্ট')}
+      <label
+        htmlFor={`${id}-input`}
+        data-level={level}
+        className="flex h-full cursor-pointer items-start gap-3 p-4 has-[input:disabled]:cursor-not-allowed"
+      >
+        <input
+          id={`${id}-input`}
+          type="radio"
+          name="ai-context-level"
+          value={level}
+          checked={checked}
+          onChange={() => onSelect(level)}
+          aria-labelledby={`${id}-label`}
+          aria-describedby={`${id}-detail`}
+          className="mt-1 size-4 shrink-0 accent-primary"
+        />
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="flex flex-wrap items-center gap-2">
+            <span id={`${id}-label`} className="font-medium">
+              {label}
             </span>
-          ) : null}
+            {isDefault ? (
+              <Badge variant="outline" className="text-muted-foreground">
+                {content('Default', 'ডিফল্ট')}
+              </Badge>
+            ) : null}
+          </span>
+          <span id={`${id}-detail`} className="text-sm text-pretty text-muted-foreground">
+            {detail}
+          </span>
         </span>
-        <span id={`${id}-detail`} className="text-sm text-pretty text-muted-foreground">
-          {detail}
-        </span>
-      </span>
-    </label>
+      </label>
+    </Card>
   )
 }

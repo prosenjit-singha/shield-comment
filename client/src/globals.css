@@ -18,6 +18,12 @@
     --color-sidebar-primary: var(--sidebar-primary);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar: var(--sidebar);
+    --color-pending-foreground: var(--pending-foreground);
+    --color-pending: var(--pending);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-warning: var(--warning);
+    --color-success-foreground: var(--success-foreground);
+    --color-success: var(--success);
     --color-chart-5: var(--chart-5);
     --color-chart-4: var(--chart-4);
     --color-chart-3: var(--chart-3);
@@ -38,6 +44,7 @@
     --color-popover-foreground: var(--popover-foreground);
     --color-popover: var(--popover);
     --color-card-foreground: var(--card-foreground);
+    --color-card-inner: var(--card-inner);
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
@@ -84,41 +91,97 @@
     --sidebar-accent-foreground: oklch(0.145 0.02 260);
     --sidebar-border: oklch(0.929 0.013 255);
     --sidebar-ring: oklch(0.51 0.21 258);
+
+    /* Status colours (theme-neutral) */
+    --success: oklch(0.577 0.124 149.1);      /* #3b8d4f */
+    --success-foreground: oklch(1 0 0);
+    --warning: oklch(0.872 0.091 78.1);       /* #f6ce90 */
+    --warning-foreground: oklch(0.39 0.083 67.6); /* #623b04 */
+    --pending: oklch(0.758 0.003 286.3);      /* #b0b0b2 */
+    --pending-foreground: oklch(1 0 0);
+
+    /* Glass surfaces. Everything brand-coloured derives from --primary / --secondary. */
+    --page:
+        radial-gradient(28% 38% at 84% 10%, color-mix(in oklch, var(--secondary) 16%, transparent), transparent 100%),
+        radial-gradient(45% 60% at 0% 0%, color-mix(in oklch, var(--primary) 18%, transparent), transparent 100%),
+        linear-gradient(100deg, oklch(0.95 0.02 255) 0%, oklch(0.96 0.008 255) 45%, oklch(0.96 0.015 14) 100%);
+    --glass-fill: rgb(255 255 255 / 0.4);        /* outer card, under backdrop-blur */
+    --glass-fill-soft: rgb(255 255 255 / 0.2);   /* icon buttons, search */
+    --glass-edge: rgb(255 255 255 / 0.55);       /* card border */
+    --glass-edge-top: rgb(255 255 255 / 0.95);   /* brighter top highlight */
+    --glass-edge-soft: rgb(255 255 255 / 0.2);   /* ring on small glass controls */
+    --glass-soft-top: rgb(255 255 255 / 0.55);   /* top highlight on small controls (icon buttons, inputs) */
+    --card-inner: oklch(1 0 0);                  /* item cards nested inside a glass card */
+    --ring-pill: rgb(255 255 255 / 0.85);        /* light ring around status pills */
+    --glass-shade: color-mix(in oklch, var(--foreground) 35%, transparent); /* drop shadow colour */
+    --glass-icon: var(--muted-foreground);       /* glyphs and placeholders on glass */
+
+    /* Dark feature panels (same in both themes; only the hue comes from the brand tokens) */
+    --panel-dark:
+        linear-gradient(180deg, transparent 35%, rgb(0 0 0 / 0.24) 100%),
+        linear-gradient(100deg, oklch(from var(--primary) 0.31 0.09 h) 0%, oklch(0.23 0.02 280) 50%, oklch(from var(--secondary) 0.32 0.09 h) 100%);
+    --panel-dark-muted: oklch(0.82 0.03 257);
+    --panel-ink: linear-gradient(215deg, #232428 0%, #312d2e 50%, #3a3532 100%);
+    --panel-ink-muted: #b0acad;
+
+    /* Primary button */
+    --cta-fill: linear-gradient(180deg, color-mix(in oklch, var(--primary), white 10%) 0%, var(--primary) 100%);
+    --cta-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 4px 10px -4px color-mix(in oklch, var(--primary) 55%, transparent);
+    /* Page-title text gradient (135deg): primary tint in the top-left corner, then foreground. */
+    --title-fill: linear-gradient(135deg, color-mix(in oklch, var(--primary) 75%, var(--foreground)) 0%, var(--foreground) 65%);
 }
 
 .dark {
-    /* Dark counterparts (same hues, adjusted lightness) */
-    --background: oklch(0.145 0.02 260);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.2 0.025 260);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.2 0.025 260);
-    --popover-foreground: oklch(0.985 0 0);
+    /* Page-title text gradient: primary tint top-left, foreground, darker bottom-right corner. */
+    --title-fill: linear-gradient(135deg, color-mix(in oklch, var(--primary) 55%, var(--foreground)) 0%, var(--foreground) 45%, color-mix(in oklch, var(--foreground) 45%, var(--background)) 100%);
+    /* Glass theme (dark): neutral near-black surfaces from the dark reference design, brand hues kept. */
+    --background: oklch(0 0 0);               /* black page */
+    --foreground: oklch(0.97 0 0);
+    --card: oklch(0.25 0 0);                  /* #222222 solid (inner) cards */
+    --card-foreground: oklch(0.97 0 0);
+    --popover: oklch(0.25 0 0);
+    --popover-foreground: oklch(0.97 0 0);
     --primary: oklch(0.72 0.14 258);          /* #6BA5FB: light enough for text on dark surfaces, so dark text on it (M9-T9) */
     --primary-foreground: oklch(0.145 0.02 260);
     --secondary: oklch(0.74 0.16 14);
     --secondary-foreground: oklch(0.145 0.02 260);
     --accent: oklch(0.82 0.13 192);
     --accent-foreground: oklch(0.145 0.02 260);
-    --muted: oklch(0.26 0.03 257);
-    --muted-foreground: oklch(0.71 0.02 257);
+    --muted: oklch(0.29 0 0);                 /* #2b2b2b table headers, quiet fills */
+    --muted-foreground: oklch(0.72 0 0);      /* #a3a3a3 */
     --destructive: oklch(0.66 0.22 14);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
+    --border: oklch(1 0 0 / 8%);
+    --input: oklch(1 0 0 / 14%);
     --ring: oklch(0.72 0.14 258);
     --chart-1: oklch(0.72 0.14 258);
     --chart-2: oklch(0.74 0.16 14);
     --chart-3: oklch(0.82 0.13 192);
     --chart-4: oklch(0.8 0.14 75);
-    --chart-5: oklch(0.71 0.02 257);
-    --sidebar: oklch(0.2 0.025 260);
-    --sidebar-foreground: oklch(0.985 0 0);
+    --chart-5: oklch(0.72 0 0);
+    --sidebar: oklch(0.19 0 0);
+    --sidebar-foreground: oklch(0.97 0 0);
     --sidebar-primary: oklch(0.72 0.14 258);
     --sidebar-primary-foreground: oklch(0.145 0.02 260);
-    --sidebar-accent: oklch(0.26 0.03 257);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-accent: oklch(0.29 0 0);
+    --sidebar-accent-foreground: oklch(0.97 0 0);
+    --sidebar-border: oklch(1 0 0 / 8%);
     --sidebar-ring: oklch(0.72 0.14 258);
+
+    /* Glass surfaces */
+    --page:
+        radial-gradient(28% 38% at 84% 10%, color-mix(in oklch, var(--secondary) 12%, transparent), transparent 100%),
+        radial-gradient(45% 60% at 0% 0%, color-mix(in oklch, var(--primary) 14%, transparent), transparent 100%),
+        linear-gradient(var(--background), var(--background));
+    --glass-fill: oklch(1 0 0 / 4.5%);        /* section background, kept low so inner cards stand out */
+    --glass-fill-soft: oklch(1 0 0 / 6%);
+    --glass-edge: oklch(1 0 0 / 7%);
+    --glass-edge-top: oklch(1 0 0 / 14%);
+    --glass-edge-soft: oklch(1 0 0 / 6%);
+    --glass-soft-top: oklch(1 0 0 / 24%);
+    --card-inner: oklch(0.275 0 0);           /* #292929, brighter than the section behind it */
+    --glass-shade: rgb(0 0 0 / 0.6);
+    --glass-icon: var(--muted-foreground);
+    --ring-pill: oklch(1 0 0 / 14%);
 }
 
 @layer base {
@@ -127,6 +190,8 @@
     }
   body {
     @apply bg-background text-foreground;
+    background-image: var(--page);
+    background-attachment: fixed;
     }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -134,4 +199,94 @@
   html {
     @apply font-sans;
     }
+}
+
+/* Glass surface: translucent fill + blur, bright top edge, softer sides. Put solid (bg-card) content inside it. */
+@utility glass {
+  @apply bg-(--glass-fill) backdrop-blur-sm inset-shadow-[0_1px_0_0_var(--glass-edge-top)] inset-ring inset-ring-(--glass-edge) shadow-[0_10px_30px_-18px_var(--glass-shade)];
+}
+
+/* Quieter glass for small controls sitting directly on the page (icon buttons, search). */
+@utility glass-soft {
+  @apply bg-(--glass-fill-soft) inset-shadow-[0_1px_0_0_var(--glass-soft-top)] inset-ring inset-ring-(--glass-edge-soft);
+}
+
+/* Primary button fill: orange gradient, top highlight, warm drop shadow. */
+@utility bg-cta {
+  /* The fill runs under the (transparent) border, so no backdrop shows between the button and its shadow. */
+  background-image: var(--cta-fill);
+  background-origin: border-box;
+  background-clip: border-box;
+  box-shadow: var(--cta-shadow);
+}
+
+/* Page titles (h1): heavy gradient text. The box hugs the text so the gradient spans the words, not the row. */
+@utility page-title {
+  width: fit-content;
+  max-width: 100%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  background-image: var(--title-fill);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Glow card: a U-shaped primary glow that hugs the bottom edge and climbs the left and right edges,
+   with a near-white core along the very bottom. Two layers, each a bottom-up gradient cut by an elliptical
+   mask centred on the top edge (the mask is what makes the U). Sits above the card's own background and
+   below its content. Used for selected option cards in dark. */
+@utility glow-wave {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* Wide layer: deep blue to primary. Bleeds past the card so the blur does not dim at the edges. */
+  &::before {
+    inset: auto -14px -14px -14px;
+    height: 100%;
+    background: linear-gradient(to top, var(--primary) 0%, oklch(from var(--primary) 0.5 0.22 h) 28%, oklch(from var(--primary) 0.38 0.2 h / 0.6) 60%, transparent 100%);
+    mask-image: radial-gradient(ellipse 60% 92% at 50% 0%, transparent 70%, #000 100%);
+    filter: blur(10px);
+  }
+  /* Core: near-white along the bottom edge, a little taller in the corners. */
+  &::after {
+    inset: auto -8px -8px -8px;
+    height: 42%;
+    background: linear-gradient(to top, color-mix(in srgb, var(--primary) 18%, white) 0%, color-mix(in srgb, var(--primary) 70%, white) 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 62% 100% at 50% 0%, transparent 76%, #000 100%);
+    filter: blur(6px);
+  }
+}
+
+@layer components {
+  /* Dark feature panels (hero, support). Text inside is white; use the *-muted token for secondary text. */
+  .panel-dark,
+  .panel-ink {
+    /* White text in both themes, so titles fade down like dark mode. */
+    --title-fill: linear-gradient(135deg, oklch(from var(--primary) 0.86 0.09 h) 0%, #ffffff 45%, rgb(255 255 255 / 0.5) 100%);
+  }
+  .panel-dark {
+    background: var(--panel-dark);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.12), 0 10px 30px -18px var(--glass-shade);
+  }
+  .panel-ink {
+    background: var(--panel-ink);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.12), 0 10px 30px -18px var(--glass-shade);
+  }
+  /* Stat tile inside a dark panel. */
+  .panel-tile {
+    background: rgb(255 255 255 / 0.09);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.2), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
 }

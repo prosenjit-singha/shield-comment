@@ -92,7 +92,7 @@ export function PagesLoadErrorNotice({
       kind="pages-load"
       network={apiError.isNetwork}
       action={
-        <Button variant="outline" size="sm" className="h-9 shrink-0 px-4" onClick={onRetry} disabled={retrying}>
+        <Button variant="outline" size="sm" className="h-10 shrink-0 px-4" onClick={onRetry} disabled={retrying}>
           <RotateCw aria-hidden />
           {content('Try again', 'আবার চেষ্টা করুন')}
         </Button>

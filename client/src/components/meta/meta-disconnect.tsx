@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check, LoaderCircle, Unplug } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -60,24 +60,20 @@ export function MetaDisconnectSection({
 
   return (
     <>
-      <Card className="gap-4 rounded-3xl" data-testid="meta-connection-card">
-        <CardHeader className="gap-1.5">
-          <CardTitle>
-            <h2 className="text-lg font-semibold">{content('Facebook connection', 'ফেসবুক কানেকশন')}</h2>
-          </CardTitle>
-          <CardDescription className="text-pretty">
+      <Card className="gap-0 rounded-2xl p-2" data-testid="meta-connection-card">
+        <h2 className="px-4 pt-3.5 pb-4 text-xl font-medium">{content('Facebook connection', 'ফেসবুক কানেকশন')}</h2>
+        <Card variant="inner" className="gap-4 rounded-xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <p className="text-sm text-pretty text-muted-foreground">
             {content(
               'Disconnecting removes Facebook and its Pages from this workspace. Comments already collected are kept.',
               'ডিসকানেক্ট করলে এই ওয়ার্কস্পেস থেকে ফেসবুক ও এর পেজগুলো সরে যাবে। আগে সংগ্রহ করা কমেন্টগুলো থেকে যাবে।',
             )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button variant="destructive" className="h-10 px-5" onClick={() => changeOpen(true)}>
+          </p>
+          <Button variant="destructive" className="h-10 shrink-0 px-5" onClick={() => changeOpen(true)}>
             <Unplug aria-hidden />
             {content('Disconnect Facebook', 'ফেসবুক ডিসকানেক্ট করুন')}
           </Button>
-        </CardContent>
+        </Card>
       </Card>
 
       <Dialog open={open} onOpenChange={changeOpen}>

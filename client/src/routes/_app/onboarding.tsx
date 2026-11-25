@@ -55,7 +55,7 @@ function OnboardingPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 py-2 sm:py-6">
       <header className="flex flex-col gap-2 text-center sm:text-left">
         <p className="text-sm font-medium text-primary">{content('Get started', 'শুরু করুন')}</p>
-        <h1 className="text-2xl font-semibold text-balance sm:text-3xl">
+        <h1 className="text-2xl page-title text-balance sm:text-3xl">
           {content('Connect your Facebook Page and Instagram', 'আপনার ফেসবুক পেজ ও ইনস্টাগ্রাম কানেক্ট করুন')}
         </h1>
         <p className="text-sm text-pretty text-muted-foreground">

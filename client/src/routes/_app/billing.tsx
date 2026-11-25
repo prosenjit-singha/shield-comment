@@ -76,7 +76,7 @@ function BillingPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{content('Billing', 'বিলিং')}</h1>
+        <h1 className="text-2xl page-title">{content('Billing', 'বিলিং')}</h1>
         <p className="text-sm text-muted-foreground">
           {content('Your plan, usage and payments. Pay with bKash, Nagad or card.', 'আপনার প্ল্যান, ব্যবহার ও পেমেন্ট। বিকাশ, নগদ বা কার্ডে পেমেন্ট করুন।')}
         </p>

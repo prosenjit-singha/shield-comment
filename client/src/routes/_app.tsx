@@ -37,9 +37,9 @@ export const Route = createFileRoute('/_app')({
 
 function AppPending() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-6">
-      <Skeleton className="h-10 w-48 rounded-full" />
-      <Skeleton className="h-40 w-full rounded-3xl" />
+    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 p-4 sm:p-6">
+      <Skeleton className="h-12 w-48 rounded-full" />
+      <Skeleton className="h-40 w-full rounded-2xl" />
     </div>
   )
 }
@@ -86,7 +86,7 @@ function AppLayout() {
   if (impersonationEnded) return <ImpersonationEnded />
 
   return (
-    <div className="flex min-h-svh flex-col bg-muted print:bg-background">
+    <div className="flex min-h-svh flex-col print:bg-background">
       {/* M8-T11: the app chrome stays off paper (the invoice print view). */}
       <div className="contents print:hidden" data-testid="app-chrome">
         {impersonated ? (
@@ -126,7 +126,7 @@ function AppLayout() {
         ) : null}
       </div>
       {/* M6-T8 (D16 c): sidebar from md up, bottom bar below (pb-24 keeps content clear of it). */}
-      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-6 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-6 print:p-0">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-6 p-4 pb-28 sm:p-6 sm:pb-28 md:pb-6 print:p-0">
         <div className="contents print:hidden">
           <AppSidebar />
         </div>
@@ -143,7 +143,7 @@ function AppLayout() {
 
 function ShellAlert({ kind, children }: { kind: string; children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-6">
       <div
         role="alert"
         data-kind={kind}

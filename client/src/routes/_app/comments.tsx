@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { CommentRow } from '@/components/comments/comment-row'
 import { DashboardError } from '@/components/dashboard/dashboard-charts'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
@@ -42,24 +43,26 @@ function CommentsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{content('Comments', 'কমেন্ট')}</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-[22px] leading-7 page-title">{content('Comments', 'কমেন্ট')}</h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
           {content('Every comment the AI checked, newest first.', 'AI যে কমেন্টগুলো যাচাই করেছে, নতুনগুলো আগে।')}
         </p>
       </div>
       {workspaceId ? (
         <CommentsView workspaceId={workspaceId} />
       ) : (
-        <p className="rounded-3xl border bg-card p-6 text-sm text-muted-foreground">
+        <Card className="rounded-2xl p-6 text-sm text-muted-foreground">
           {content('No workspace is selected for this account yet.', 'এই অ্যাকাউন্টে এখনো কোনো ওয়ার্কস্পেস বেছে নেওয়া হয়নি।')}
-        </p>
+        </Card>
       )}
     </div>
   )
 }
 
+// Filter rail on the page: a glass-soft track, the pressed pill is an opaque card pill (same as the active nav item).
+const railClass = 'glass-soft flex gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none]'
 const pillClass =
-  'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground'
+  'h-10 shrink-0 rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:inset-shadow-[0_1px_0_0_var(--glass-soft-top)]'
 
 function CommentsView({ workspaceId }: { workspaceId: string }) {
   const { content, language } = useLanguage()
@@ -92,7 +95,7 @@ function CommentsView({ workspaceId }: { workspaceId: string }) {
   return (
     <>
       <div className="flex flex-col gap-3">
-        <div role="group" aria-label={content('Status', 'স্ট্যাটাস')} className="flex gap-1 overflow-x-auto rounded-full border bg-card p-1">
+        <div role="group" aria-label={content('Status', 'স্ট্যাটাস')} className={railClass}>
           <button type="button" aria-pressed={!filters.status} onClick={() => setFilter({ status: undefined })} className={pillClass}>
             {content('All', 'সব')}
           </button>
@@ -102,7 +105,7 @@ function CommentsView({ workspaceId }: { workspaceId: string }) {
             </button>
           ))}
         </div>
-        <div role="group" aria-label={content('Category', 'ক্যাটাগরি')} className="flex gap-1 overflow-x-auto rounded-full border bg-card p-1">
+        <div role="group" aria-label={content('Category', 'ক্যাটাগরি')} className={railClass}>
           <button type="button" aria-pressed={!filters.category} onClick={() => setFilter({ category: undefined })} className={pillClass}>
             {content('All', 'সব')}
           </button>
@@ -120,7 +123,7 @@ function CommentsView({ workspaceId }: { workspaceId: string }) {
         </div>
         <SearchForm key={filters.q ?? ''} initial={filters.q ?? ''} onSearch={(q) => setFilter({ q })} />
         {Object.keys(filters).length > 0 ? (
-          <Button variant="ghost" size="sm" className="self-start" onClick={() => void navigate({ search: {} })}>
+          <Button variant="ghost" className="h-10 self-start px-4" onClick={() => void navigate({ search: {} })}>
             {content('Clear filters', 'ফিল্টার মুছুন')}
           </Button>
         ) : null}
@@ -128,7 +131,7 @@ function CommentsView({ workspaceId }: { workspaceId: string }) {
 
       <p role="status" data-testid="feed-notice" className="empty:hidden">
         {notice ? (
-          <span className="flex items-center gap-2 rounded-2xl bg-primary/10 px-4 py-2 text-sm text-primary">
+          <span className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2.5 text-sm text-primary">
             <CheckCircle2 className="size-4 shrink-0" aria-hidden />
             {notice}
           </span>
@@ -136,7 +139,7 @@ function CommentsView({ workspaceId }: { workspaceId: string }) {
       </p>
 
       {unseen.length > 0 ? (
-        <Button className="self-center shadow-sm" onClick={showNew}>
+        <Button className="h-10 self-center px-4" onClick={showNew}>
           <ArrowUp aria-hidden />
           {unseen.length === 1 && !fresh.data?.nextCursor
             ? content('1 new comment', '১টি নতুন কমেন্ট')
@@ -151,33 +154,43 @@ function CommentsView({ workspaceId }: { workspaceId: string }) {
           onRetry={() => void feed.refetch()}
           retrying={feed.isFetching}
         />
-      ) : feed.isPending ? (
-        <div className="flex flex-col gap-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} data-testid="comment-skeleton" className="h-36 w-full rounded-3xl" />
-          ))}
-        </div>
-      ) : items.length === 0 ? (
-        <p className="rounded-3xl border bg-card p-6 text-center text-sm text-muted-foreground">
-          {Object.keys(filters).length > 0
-            ? content('No comments match these filters.', 'এই ফিল্টারে কোনো কমেন্ট নেই।')
-            : content(
-                'No comments yet. They show up here as soon as your Pages get comments.',
-                'এখনো কোনো কমেন্ট নেই। আপনার পেজে কমেন্ট এলেই এখানে দেখা যাবে।',
-              )}
-        </p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {items.map((item) => (
-            <CommentRow key={item.id} workspaceId={workspaceId} item={item} onSuccess={setNotice} />
-          ))}
-          {feed.hasNextPage ? (
-            <Button variant="outline" className="self-center" disabled={feed.isFetchingNextPage} onClick={() => void feed.fetchNextPage()}>
-              {feed.isFetchingNextPage ? <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden /> : null}
-              {content('Load more', 'আরও দেখুন')}
-            </Button>
-          ) : null}
-        </div>
+        <Card className="gap-0 rounded-2xl p-2">
+          <h2 className="px-4 pt-3.5 pb-4 text-xl font-medium">{content('Comment feed', 'কমেন্ট ফিড')}</h2>
+          {feed.isPending ? (
+            <div className="flex flex-col gap-2.5">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} data-testid="comment-skeleton" className="h-36 w-full rounded-xl" />
+              ))}
+            </div>
+          ) : items.length === 0 ? (
+            <Card variant="inner" className="rounded-xl px-6 py-12 text-center text-sm text-balance text-muted-foreground">
+              {Object.keys(filters).length > 0
+                ? content('No comments match these filters.', 'এই ফিল্টারে কোনো কমেন্ট নেই।')
+                : content(
+                    'No comments yet. They show up here as soon as your Pages get comments.',
+                    'এখনো কোনো কমেন্ট নেই। আপনার পেজে কমেন্ট এলেই এখানে দেখা যাবে।',
+                  )}
+            </Card>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {items.map((item) => (
+                <CommentRow key={item.id} workspaceId={workspaceId} item={item} onSuccess={setNotice} />
+              ))}
+              {feed.hasNextPage ? (
+                <Button
+                  variant="outline"
+                  className="my-2 h-10 self-center px-5"
+                  disabled={feed.isFetchingNextPage}
+                  onClick={() => void feed.fetchNextPage()}
+                >
+                  {feed.isFetchingNextPage ? <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden /> : null}
+                  {content('Load more', 'আরও দেখুন')}
+                </Button>
+              ) : null}
+            </div>
+          )}
+        </Card>
       )}
     </>
   )
@@ -202,9 +215,9 @@ function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: stri
         onChange={(event) => setValue(event.target.value)}
         aria-label={content('Search comments', 'কমেন্ট খুঁজুন')}
         placeholder={content('Search comment text', 'কমেন্টের লেখা খুঁজুন')}
-        className="h-10 px-4"
+        className="glass-soft h-12 border-transparent bg-transparent px-5 shadow-none dark:bg-transparent"
       />
-      <Button type="submit" variant="outline" className="h-10 px-4">
+      <Button type="submit" variant="outline" className="h-12 px-5">
         <Search aria-hidden />
         {content('Search', 'খুঁজুন')}
       </Button>

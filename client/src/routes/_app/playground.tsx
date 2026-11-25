@@ -16,7 +16,7 @@ function PlaygroundPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{content('Playground', 'প্লেগ্রাউন্ড')}</h1>
+        <h1 className="text-2xl page-title">{content('Playground', 'প্লেগ্রাউন্ড')}</h1>
         <p className="text-sm text-muted-foreground">
           {content(
             'Try a comment and see what your rules and the AI would do with it.',

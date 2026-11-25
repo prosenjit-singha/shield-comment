@@ -1,8 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Eye, EyeOff, LoaderCircle, MessageSquareReply, ShieldCheck, Trash2, TriangleAlert, type LucideIcon } from 'lucide-react'
+import {
+  CircleAlert,
+  CircleCheck,
+  CircleDashed,
+  CircleSlash,
+  Eye,
+  EyeOff,
+  LoaderCircle,
+  MessageSquareReply,
+  ShieldCheck,
+  Trash2,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react'
 import { useId, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { useLanguage } from '@/hooks/use-language'
@@ -50,14 +64,16 @@ function actionLabel(action: OverrideAction, content: ContentFn): string {
   }
 }
 
-const STATUS_STYLES: Record<CommentStatus, string> = {
-  PENDING: 'border-border text-muted-foreground',
-  VISIBLE: 'bg-primary/10 text-primary',
-  NEEDS_REVIEW: 'bg-accent text-accent-foreground',
-  HIDDEN: 'bg-secondary/10 text-secondary',
-  DELETED: 'bg-destructive/10 text-destructive',
-  SKIPPED: 'border-border text-muted-foreground',
-  FAILED: 'bg-destructive/10 text-destructive',
+// Status pills: the system's solid success / warning / pending where the meaning fits, tinted token pills for the rest.
+const tintPill = 'h-6.5 gap-1.5 pr-2.5 pl-1.5 text-[11px] font-semibold [&>svg]:size-3.5!'
+const STATUS_PILLS: Record<CommentStatus, { variant: 'success' | 'warning' | 'pending' | 'destructive' | 'outline'; icon: LucideIcon; className?: string }> = {
+  PENDING: { variant: 'pending', icon: CircleDashed },
+  VISIBLE: { variant: 'success', icon: CircleCheck },
+  NEEDS_REVIEW: { variant: 'warning', icon: CircleAlert },
+  HIDDEN: { variant: 'outline', icon: EyeOff, className: `${tintPill} border-transparent bg-secondary/10 text-secondary` },
+  DELETED: { variant: 'destructive', icon: Trash2, className: tintPill },
+  SKIPPED: { variant: 'pending', icon: CircleSlash },
+  FAILED: { variant: 'destructive', icon: TriangleAlert, className: tintPill },
 }
 
 interface OverrideVariables {
@@ -123,6 +139,8 @@ export function CommentRow({
     if (!problem) override.mutate({ action: 'REPLY', replyText })
   }
 
+  const pill = STATUS_PILLS[item.status]
+  const StatusIcon = pill.icon
   const confidence = item.confidence === null ? null : Math.round(item.confidence * 100)
   const reason = reasonText(item.reasoning, item.category, content)
   const meta = [
@@ -132,46 +150,50 @@ export function CommentRow({
   ]
 
   return (
-    <article
+    <Card
+      variant="inner"
+      role="article"
       data-testid={`comment-${item.id}`}
       aria-busy={pending || undefined}
-      className="flex flex-col gap-3 rounded-3xl border bg-card p-4 sm:p-5"
+      className="gap-3 rounded-xl p-4 sm:p-5"
     >
-      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-        <span className="text-sm font-semibold text-foreground">{item.authorName ?? content('Unknown user', 'অজানা ব্যবহারকারী')}</span>
-        {meta.map((part) => (
-          <span key={part} className="before:mr-2 before:content-['·']">
-            {part}
-          </span>
-        ))}
-      </header>
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <header className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <span className="text-sm font-semibold text-foreground">{item.authorName ?? content('Unknown user', 'অজানা ব্যবহারকারী')}</span>
+          {meta.map((part) => (
+            <span key={part} className="before:mr-2 before:content-['·']">
+              {part}
+            </span>
+          ))}
+        </header>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <Badge variant={pill.variant} data-testid="status-pill" className={pill.className}>
+            <StatusIcon aria-hidden />
+            {statusLabel(item.status, content)}
+          </Badge>
+          {item.category ? (
+            <Badge variant="outline" data-testid="category-pill" className="h-6.5 px-2.5 text-[11px] font-semibold">
+              {categoryLabel(item.category, content)}
+            </Badge>
+          ) : null}
+          {confidence !== null ? (
+            <span data-testid="confidence" className="text-xs text-muted-foreground">
+              {content(`${confidence}% confident`, `${formatCount(confidence, 'bn')}% নিশ্চিত`)}
+            </span>
+          ) : null}
+        </div>
+      </div>
 
       <p className="text-sm break-words whitespace-pre-wrap">
         {item.message ?? <span className="text-muted-foreground italic">{content('(no text)', '(কোনো লেখা নেই)')}</span>}
       </p>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="outline" data-testid="status-pill" className={STATUS_STYLES[item.status]}>
-          {statusLabel(item.status, content)}
-        </Badge>
-        {item.category ? (
-          <Badge variant="outline" data-testid="category-pill">
-            {categoryLabel(item.category, content)}
-          </Badge>
-        ) : null}
-        {confidence !== null ? (
-          <span data-testid="confidence" className="text-xs text-muted-foreground">
-            {content(`${confidence}% confident`, `${formatCount(confidence, 'bn')}% নিশ্চিত`)}
-          </span>
-        ) : null}
-      </div>
-
       {reason || item.ruleMatch ? (
-        <details className="group rounded-2xl bg-muted px-4 py-2 text-sm">
-          <summary className="cursor-pointer text-xs font-medium text-muted-foreground select-none">
+        <details className="rounded-md bg-muted px-4 text-sm">
+          <summary className="cursor-pointer py-3 text-xs font-medium text-muted-foreground select-none">
             {content('Why this result?', 'কেন এই ফলাফল?')}
           </summary>
-          <div className="mt-2 flex flex-col gap-1 text-pretty">
+          <div className="flex flex-col gap-1 pb-3 text-pretty">
             {item.ruleMatch ? <p>{content(`Matched rule: ${item.ruleMatch}`, `মিলে যাওয়া নিয়ম: ${item.ruleMatch}`)}</p> : null}
             {reason ? <p data-testid="reason">{reason}</p> : null}
           </div>
@@ -185,8 +207,8 @@ export function CommentRow({
             return (
               <Button
                 key={action}
-                size="sm"
                 variant={action === 'DELETE' ? 'destructive' : 'outline'}
+                className="h-10 px-4"
                 disabled={pending}
                 onClick={() => act(action)}
               >
@@ -229,7 +251,7 @@ export function CommentRow({
                   aria-invalid={replyError ? true : undefined}
                   aria-describedby={`${replyId}-count`}
                   onChange={(event) => setReplyText(event.target.value)}
-                  className="w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+                  className="w-full rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-xs dark:bg-input/30 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
                 />
                 <p id={`${replyId}-count`} className="text-right text-xs text-muted-foreground">
                   {language === 'bn'
@@ -258,13 +280,13 @@ export function CommentRow({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </article>
+    </Card>
   )
 }
 
 function RowError({ message }: { message: string }) {
   return (
-    <p role="alert" className="flex items-start gap-2 rounded-2xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
+    <p role="alert" className="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive dark:bg-destructive/20">
       <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span className="text-pretty">{message}</span>
     </p>

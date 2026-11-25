@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as BnRouteImport } from './routes/bn'
 import { Route as DataDeletionRouteImport } from './routes/data-deletion'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as GlassDemoRouteImport } from './routes/glass-demo'
 import { Route as ImpersonateRouteImport } from './routes/impersonate'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -23,6 +24,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ThemePreviewRouteImport } from './routes/theme-preview'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppAnalyticsRouteImport } from './routes/_app/analytics'
 import { Route as AppBillingRouteImport } from './routes/_app/billing'
@@ -68,6 +70,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GlassDemoRoute = GlassDemoRouteImport.update({
+  id: '/glass-demo',
+  path: '/glass-demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ImpersonateRoute = ImpersonateRouteImport.update({
   id: '/impersonate',
   path: '/impersonate',
@@ -111,6 +118,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThemePreviewRoute = ThemePreviewRouteImport.update({
+  id: '/theme-preview',
+  path: '/theme-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
@@ -219,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/bn': typeof BnRoute
   '/data-deletion': typeof DataDeletionRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/glass-demo': typeof GlassDemoRoute
   '/impersonate': typeof ImpersonateRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -228,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/theme-preview': typeof ThemePreviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/analytics': typeof AppAnalyticsRoute
   '/billing': typeof AppBillingRoute
@@ -254,6 +268,7 @@ export interface FileRoutesByTo {
   '/bn': typeof BnRoute
   '/data-deletion': typeof DataDeletionRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/glass-demo': typeof GlassDemoRoute
   '/impersonate': typeof ImpersonateRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -263,6 +278,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/theme-preview': typeof ThemePreviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/analytics': typeof AppAnalyticsRoute
   '/billing': typeof AppBillingRoute
@@ -290,6 +306,7 @@ export interface FileRoutesById {
   '/bn': typeof BnRoute
   '/data-deletion': typeof DataDeletionRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/glass-demo': typeof GlassDemoRoute
   '/impersonate': typeof ImpersonateRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -299,6 +316,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/theme-preview': typeof ThemePreviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_app/analytics': typeof AppAnalyticsRoute
   '/_app/billing': typeof AppBillingRoute
@@ -327,6 +345,7 @@ export interface FileRouteTypes {
     | '/bn'
     | '/data-deletion'
     | '/forgot-password'
+    | '/glass-demo'
     | '/impersonate'
     | '/login'
     | '/privacy'
@@ -336,6 +355,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/theme-preview'
     | '/verify-email'
     | '/analytics'
     | '/billing'
@@ -362,6 +382,7 @@ export interface FileRouteTypes {
     | '/bn'
     | '/data-deletion'
     | '/forgot-password'
+    | '/glass-demo'
     | '/impersonate'
     | '/login'
     | '/privacy'
@@ -371,6 +392,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/theme-preview'
     | '/verify-email'
     | '/analytics'
     | '/billing'
@@ -397,6 +419,7 @@ export interface FileRouteTypes {
     | '/bn'
     | '/data-deletion'
     | '/forgot-password'
+    | '/glass-demo'
     | '/impersonate'
     | '/login'
     | '/privacy'
@@ -406,6 +429,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/theme-preview'
     | '/verify-email'
     | '/_app/analytics'
     | '/_app/billing'
@@ -434,6 +458,7 @@ export interface RootRouteChildren {
   BnRoute: typeof BnRoute
   DataDeletionRoute: typeof DataDeletionRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  GlassDemoRoute: typeof GlassDemoRoute
   ImpersonateRoute: typeof ImpersonateRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -443,6 +468,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  ThemePreviewRoute: typeof ThemePreviewRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   ApiSplatRoute: typeof ApiSplatRoute
   BnPrivacyRoute: typeof BnPrivacyRoute
@@ -486,6 +512,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/glass-demo': {
+      id: '/glass-demo'
+      path: '/glass-demo'
+      fullPath: '/glass-demo'
+      preLoaderRoute: typeof GlassDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/impersonate': {
@@ -549,6 +582,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/theme-preview': {
+      id: '/theme-preview'
+      path: '/theme-preview'
+      fullPath: '/theme-preview'
+      preLoaderRoute: typeof ThemePreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-email': {
@@ -746,6 +786,7 @@ const rootRouteChildren: RootRouteChildren = {
   BnRoute: BnRoute,
   DataDeletionRoute: DataDeletionRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  GlassDemoRoute: GlassDemoRoute,
   ImpersonateRoute: ImpersonateRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
@@ -755,6 +796,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  ThemePreviewRoute: ThemePreviewRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   ApiSplatRoute: ApiSplatRoute,
   BnPrivacyRoute: BnPrivacyRoute,

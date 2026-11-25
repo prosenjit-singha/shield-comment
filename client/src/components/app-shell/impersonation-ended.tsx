@@ -11,7 +11,7 @@ export function ImpersonationEnded() {
   const { language, toggleLanguage, content } = useLanguage()
   return (
     <main className="flex min-h-svh flex-col items-center justify-center bg-muted p-4 sm:p-6">
-      <Card className="relative w-full max-w-md gap-4 rounded-3xl border bg-card py-8 shadow-sm ring-0">
+      <Card variant="solid" className="relative w-full max-w-md gap-4 rounded-3xl border py-8 shadow-sm">
         <Button
           variant="ghost"
           size="sm"

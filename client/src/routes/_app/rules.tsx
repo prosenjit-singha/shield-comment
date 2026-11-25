@@ -22,7 +22,7 @@ function RulesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{content('Rules', 'নিয়ম')}</h1>
+        <h1 className="text-2xl page-title">{content('Rules', 'নিয়ম')}</h1>
         <p className="text-sm text-muted-foreground">
           {content('Decide what happens to each kind of comment.', 'কোন ধরনের কমেন্টে কী হবে তা ঠিক করুন।')}
         </p>

@@ -72,7 +72,7 @@ function PlansPage() {
     <div className="flex flex-col gap-6 py-2 sm:py-6">
       <header className="flex flex-col items-center gap-2 text-center">
         <p className="text-sm font-medium text-primary">{content('Plans', 'প্ল্যান')}</p>
-        <h1 className="text-2xl font-semibold text-balance sm:text-3xl">
+        <h1 className="text-2xl page-title text-balance sm:text-3xl">
           {content('Choose the plan for your business', 'আপনার ব্যবসার জন্য প্ল্যান বেছে নিন')}
         </h1>
         <p className="max-w-xl text-sm text-pretty text-muted-foreground">

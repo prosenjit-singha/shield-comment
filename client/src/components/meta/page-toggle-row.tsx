@@ -1,5 +1,6 @@
 import { LoaderCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Card } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { useLanguage } from '@/hooks/use-language'
 import type { ApiError } from '@/lib/api'
@@ -40,16 +41,21 @@ export function PageToggleRow({
   const { content } = useLanguage()
   const reason = failure ? pageToggleFailure(failure.error) : null
   return (
-    <li className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 sm:flex-nowrap sm:p-4">
-        <PageIdentity page={page} />
-        <div className="flex items-center gap-2">
-          <PageStatusPill page={page} />
-          {pills}
+    <li>
+      <Card variant="inner" className="gap-3 rounded-xl p-4">
+        {/* Mobile: name + switch on the first line, pills below. */}
+        <div className="flex flex-wrap items-center gap-3">
+          <PageIdentity page={page} />
+          <div className="flex flex-wrap items-center gap-2 max-sm:order-last max-sm:w-full">
+            <PageStatusPill page={page} />
+            {pills}
+          </div>
           {pending ? (
             <LoaderCircle className="size-4 animate-spin text-muted-foreground motion-reduce:animate-none" aria-hidden />
           ) : null}
           <Switch
+            // Taller hit area (42px) than the Switch default.
+            className="after:-inset-y-3"
             checked={page.isActive}
             disabled={disabled}
             aria-busy={pending || undefined}
@@ -57,17 +63,18 @@ export function PageToggleRow({
             onCheckedChange={(checked) => onToggle(checked)}
           />
         </div>
-      </div>
-      {hint}
-      {reason && failure ? (
-        <MetaNotice
-          tone="error"
-          kind={reason.kind === 'other' ? `toggle:${failure.error.status}` : reason.kind}
-          network={failure.error.isNetwork}
-        >
-          {pageToggleErrorMessage(reason, failure.target, content)}
-        </MetaNotice>
-      ) : null}
+        {hint}
+        {reason && failure ? (
+          <MetaNotice
+            className="rounded-md"
+            tone="error"
+            kind={reason.kind === 'other' ? `toggle:${failure.error.status}` : reason.kind}
+            network={failure.error.isNetwork}
+          >
+            {pageToggleErrorMessage(reason, failure.target, content)}
+          </MetaNotice>
+        ) : null}
+      </Card>
     </li>
   )
 }

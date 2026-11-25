@@ -1,0 +1,50 @@
+/*
+ * TEMP: reference-design colours for matching /theme-preview against the reference image.
+ * Linked after globals.css in routes/__root.tsx while testing; unlink it to fall back to the brand tokens.
+ * Light block = full reference palette; dark block = only the orange accent on a flat page (dark neutrals already live in globals.css).
+ */
+:root:not(.dark) {
+    --background: #e3e1d6;
+    --foreground: #121416;
+    --card: #ffffff;
+    --card-inner: #ffffff;
+    --card-foreground: #212123;
+    --popover: #ffffff;
+    --popover-foreground: #212123;
+    --primary: #f85f0e;
+    --primary-foreground: #ffffff;
+    --secondary: #2f2b2c;
+    --secondary-foreground: #ffffff;
+    --accent: #f1f1f1;
+    --accent-foreground: #212123;
+    --muted: #f7f7f7;
+    --muted-foreground: #737373;
+    --border: #f0f0f0;
+    --input: #e6e6e6;
+    --ring: #f85f0e;
+
+    --page:
+        radial-gradient(24% 34% at 84% 10%, rgb(236 190 180 / 0.5), transparent 100%),
+        radial-gradient(45% 60% at 0% 0%, #c1deda, transparent 100%),
+        linear-gradient(100deg, #d3e0dc 0%, #dbe0d8 35%, #e6e1d5 62%, #eee2d2 100%);
+    --glass-shade: rgb(40 60 52 / 0.35);
+    --glass-icon: #49645b;
+
+    --panel-dark:
+        linear-gradient(180deg, transparent 35%, rgb(0 0 0 / 0.24) 100%),
+        linear-gradient(100deg, #2a403a 0%, #2c3b37 24%, #34292c 50%, #523639 100%);
+    --panel-dark-muted: #adc0ba;
+
+    --cta-fill: linear-gradient(180deg, #fd6c24 0%, #f35600 100%);
+    --cta-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 4px 10px -4px rgb(243 86 0 / 0.55);
+}
+
+:root.dark {
+    --card-inner: #292929;
+    --primary: #f0560a;
+    --primary-foreground: #ffffff;
+    --ring: #f0560a;
+    --page: linear-gradient(var(--background), var(--background));
+    --cta-fill: linear-gradient(180deg, #f8651c 0%, #e24d02 100%);
+    --cta-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 4px 12px -4px rgb(226 77 2 / 0.6);
+}

@@ -16,7 +16,7 @@ function SettingsLayout() {
   const { content } = useLanguage()
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{content('Settings', 'সেটিংস')}</h1>
+      <h1 className="text-2xl page-title">{content('Settings', 'সেটিংস')}</h1>
       <nav aria-label={content('Settings', 'সেটিংস')} className="flex w-fit gap-1 rounded-full border bg-card p-1">
         {TABS.map(({ to, en, bn }) => (
           <Link

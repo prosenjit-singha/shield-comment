@@ -14,7 +14,7 @@ import { InstagramPill, PageLimitPill } from '@/components/meta/page-identity'
 import { PageToggleRow, type PageToggleError } from '@/components/meta/page-toggle-row'
 import { AiAnalysisCard } from '@/components/moderation/ai-analysis-card'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import { useMetaConnect } from '@/hooks/use-meta-connect'
@@ -65,7 +65,7 @@ function PagesPage() {
   const workspaceId = session.session.activeOrganizationId
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 py-2 sm:py-4">
+    <div className="flex flex-col gap-6">
       {workspaceId ? (
         <PagesView workspaceId={workspaceId} impersonated={Boolean(session.session.impersonatedBy)} search={search} />
       ) : (
@@ -87,9 +87,9 @@ function PagesHeader({ pageLimit, action }: { pageLimit?: WorkspacePagesResponse
   const { content } = useLanguage()
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-semibold text-balance sm:text-3xl">{content('Connected Pages', 'কানেক্টেড পেজ')}</h1>
-        <p className="text-sm text-pretty text-muted-foreground">
+      <div>
+        <h1 className="text-[22px] leading-7 page-title">{content('Connected Pages', 'কানেক্টেড পেজ')}</h1>
+        <p className="mt-1 max-w-2xl text-[15px] text-pretty text-muted-foreground">
           {content(
             'Choose which Facebook Pages ShieldComment protects. One switch covers the Page and its linked Instagram account.',
             'ShieldComment কোন ফেসবুক পেজগুলো সুরক্ষিত রাখবে তা বেছে নিন। একটি সুইচ পেজ ও এর সাথে যুক্ত ইনস্টাগ্রাম অ্যাকাউন্ট দুটোই চালু বা বন্ধ করে।',
@@ -97,8 +97,14 @@ function PagesHeader({ pageLimit, action }: { pageLimit?: WorkspacePagesResponse
         </p>
       </div>
       {pageLimit || action ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-3 sm:flex-col sm:items-end">
-          {pageLimit ? <PageLimitPill pageLimit={pageLimit} /> : null}
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {pageLimit ? (
+            // On the page (not in a card): a glass-soft pill at button height.
+            <PageLimitPill
+              pageLimit={pageLimit}
+              className="glass-soft flex h-10 items-center border-transparent bg-transparent px-4 text-sm"
+            />
+          ) : null}
           {action}
         </div>
       ) : null}
@@ -187,7 +193,7 @@ function PagesView({
               <MetaConnectButton
                 connect={connect}
                 variant="outline"
-                className="h-9 shrink-0 px-4"
+                className="h-10 shrink-0 px-4"
                 label={content('Reconnect Facebook', 'আবার ফেসবুক কানেক্ট করুন')}
               />
             )
@@ -200,29 +206,26 @@ function PagesView({
       <MetaConnectError connect={connect} />
 
       {pages.isPending ? (
-        <div className="flex flex-col gap-3" aria-busy="true">
-          <Skeleton className="h-16 w-full rounded-2xl" />
-          <Skeleton className="h-16 w-full rounded-2xl" />
-        </div>
+        <Card className="gap-2.5 rounded-2xl p-2" aria-busy="true">
+          <Skeleton className="h-18 w-full rounded-xl" />
+          <Skeleton className="h-18 w-full rounded-xl" />
+        </Card>
       ) : pages.isError ? (
         <PagesLoadErrorNotice error={pages.error} retrying={pages.isFetching} onRetry={() => void pages.refetch()} />
       ) : items.length === 0 ? (
         <EmptyPages impersonated={impersonated} />
       ) : (
-        <Card className="gap-4 rounded-3xl">
-          <CardHeader className="gap-1.5">
-            <CardTitle>
-              <h2 className="text-lg font-semibold">{content('Pages and Instagram accounts', 'পেজ ও ইনস্টাগ্রাম অ্যাকাউন্ট')}</h2>
-            </CardTitle>
-            <CardDescription className="text-pretty">
+        <Card className="gap-0 rounded-2xl p-2">
+          <div className="px-4 pt-3.5 pb-4">
+            <h2 className="text-xl font-medium">{content('Pages and Instagram accounts', 'পেজ ও ইনস্টাগ্রাম অ্যাকাউন্ট')}</h2>
+            <p className="mt-1 text-sm text-pretty text-muted-foreground">
               {content(
                 'Added a Page or linked an Instagram account on Facebook? Reconnect to bring it in.',
                 'ফেসবুকে নতুন পেজ যোগ করেছেন বা ইনস্টাগ্রাম অ্যাকাউন্ট যুক্ত করেছেন? সেটি আনতে আবার কানেক্ট করুন।',
               )}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul className="flex flex-col gap-3" aria-label={content('Your Pages', 'আপনার পেজসমূহ')}>
+            </p>
+          </div>
+          <ul className="flex flex-col gap-2.5" aria-label={content('Your Pages', 'আপনার পেজসমূহ')}>
               {items.map((page) => {
                 const pending = pendingIds.includes(page.id)
                 return (
@@ -236,7 +239,7 @@ function PagesView({
                     pills={<InstagramPill page={page} />}
                     hint={
                       page.hasToken ? null : (
-                        <MetaNotice tone="warning" kind="needs-reconnect">
+                        <MetaNotice tone="warning" kind="needs-reconnect" className="rounded-md">
                           {pageNeedsReconnectMessage(content)}
                         </MetaNotice>
                       )
@@ -245,8 +248,7 @@ function PagesView({
                   />
                 )
               })}
-            </ul>
-          </CardContent>
+          </ul>
         </Card>
       )}
 
@@ -266,7 +268,8 @@ function PagesView({
 function EmptyPages({ impersonated }: { impersonated: boolean }) {
   const { content } = useLanguage()
   return (
-    <Card className="items-center gap-4 rounded-3xl px-6 py-10 text-center" data-testid="pages-empty">
+    <Card className="rounded-2xl p-2" data-testid="pages-empty">
+      <Card variant="inner" className="items-center gap-4 rounded-xl px-6 py-12 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
         <FacebookIcon className="size-6" />
       </span>
@@ -285,13 +288,14 @@ function EmptyPages({ impersonated }: { impersonated: boolean }) {
         </p>
       </div>
       {impersonated ? null : (
-        <Button asChild className="h-11 px-6">
+        <Button asChild className="h-10 px-5">
           <Link to="/onboarding">
             {content('Connect Facebook', 'ফেসবুক কানেক্ট করুন')}
             <ArrowRight aria-hidden />
           </Link>
         </Button>
       )}
+      </Card>
     </Card>
   )
 }

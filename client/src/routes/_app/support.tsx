@@ -33,7 +33,7 @@ function SupportPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{content('Support', 'সাপোর্ট')}</h1>
+        <h1 className="text-2xl page-title">{content('Support', 'সাপোর্ট')}</h1>
         <p className="text-sm text-muted-foreground">
           {content('Ask our team for help and follow the replies.', 'আমাদের টিমের কাছে সাহায্য চান এবং উত্তরগুলো দেখুন।')}
         </p>

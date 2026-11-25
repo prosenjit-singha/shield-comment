@@ -37,8 +37,7 @@ export function WorkspaceSwitcher({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          size="sm"
-          className="h-8 max-w-[11rem] min-w-0 px-3"
+          className="h-12 max-w-[13rem] min-w-0 shrink gap-2 border-transparent px-4"
           disabled={switching}
           aria-label={`${content('Workspace', 'ওয়ার্কস্পেস')}: ${label}`}
         >

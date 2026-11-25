@@ -31,7 +31,7 @@ export function ImpersonationBanner({
       data-testid="impersonation-banner"
       className="sticky top-0 z-40 border-b border-secondary/30 bg-secondary text-secondary-foreground"
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-2.5 sm:flex-row sm:items-center sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-4 py-2.5 sm:flex-row sm:items-center sm:px-6">
         <div className="flex min-w-0 flex-1 items-start gap-2.5">
           <UserRoundCog className="mt-0.5 size-5 shrink-0" aria-hidden />
           <p className="min-w-0 text-sm text-pretty">
@@ -65,7 +65,7 @@ export function ImpersonationBanner({
         <div
           role="alert"
           data-kind={error.kind}
-          className="mx-auto flex w-full max-w-6xl items-start gap-2 px-4 pb-2.5 text-sm sm:px-6"
+          className="mx-auto flex w-full max-w-[1440px] items-start gap-2 px-4 pb-2.5 text-sm sm:px-6"
         >
           <ErrorIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           <p>

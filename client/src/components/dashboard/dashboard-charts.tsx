@@ -15,7 +15,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import { categoryLabel, type CategoryCount, type DashboardSummary, formatCount, formatDay, type SummaryDay } from '@/lib/dashboard-summary'
@@ -66,29 +68,30 @@ export function KpiCards({ kpis }: { kpis: DashboardSummary['kpis'] | undefined 
       caption: content('bKash / Nagad scams and phishing', 'বিকাশ / নগদ স্ক্যাম ও ফিশিং'),
     },
   ]
+  // Stat tiles for the dark hero panel (text is white there in both themes).
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
       {cards.map(({ key, icon: Icon, label, caption }) => (
-        <section key={key} aria-label={label} className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="truncate text-sm text-muted-foreground">{label}</h2>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Icon className="size-4" aria-hidden />
-            </span>
+        <section key={key} aria-label={label} className="panel-tile flex min-w-0 items-center gap-3 rounded-lg px-3.5 py-3">
+          <span className="hidden size-10 shrink-0 place-items-center rounded-full bg-white/20 sm:grid">
+            <Icon className="size-4" strokeWidth={2.5} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[10px] leading-3.5 font-medium tracking-wider text-(--panel-dark-muted) uppercase">{label}</h2>
+            {kpis ? (
+              <>
+                <p className="mt-0.5 truncate text-2xl leading-8 font-semibold tracking-tight tabular-nums" data-testid={`kpi-${key}`}>
+                  {formatCount(kpis[key], language)}
+                </p>
+                <p className="truncate text-[11px] text-(--panel-dark-muted)">{caption}</p>
+              </>
+            ) : (
+              <div aria-hidden className="flex flex-col gap-2.5 py-2" data-testid="kpi-skeleton">
+                <Skeleton className="h-6 w-16 rounded-full bg-white/15" />
+                <Skeleton className="h-2.5 w-24 max-w-full rounded-full bg-white/15" />
+              </div>
+            )}
           </div>
-          {kpis ? (
-            <>
-              <p className="truncate text-3xl font-semibold tracking-tight tabular-nums" data-testid={`kpi-${key}`}>
-                {formatCount(kpis[key], language)}
-              </p>
-              <p className="truncate text-xs text-muted-foreground">{caption}</p>
-            </>
-          ) : (
-            <div aria-hidden className="flex flex-col gap-2.5 py-1" data-testid="kpi-skeleton">
-              <Skeleton className="h-8 w-24 rounded-full" />
-              <Skeleton className="h-3 w-36 rounded-full" />
-            </div>
-          )}
         </section>
       ))}
     </div>
@@ -112,16 +115,19 @@ export function ChartCard({
   children: ReactNode
 }) {
   return (
-    <section aria-label={title} className={`flex min-w-0 flex-col gap-4 rounded-3xl border bg-card p-4 md:p-6 ${className ?? ''}`}>
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+    <Card role="region" aria-label={title} className={cn('min-w-0 gap-0 rounded-2xl p-2', className)}>
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 pt-3.5 pb-4">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="text-base font-semibold">{title}</h2>
+          <h2 className="text-xl font-medium text-foreground">{title}</h2>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
         {legend}
       </div>
-      {children}
-    </section>
+      {/* Section padding 8px: 2xl outside, xl inside. */}
+      <Card variant="inner" className="min-w-0 flex-1 gap-4 rounded-xl p-4 md:p-5">
+        {children}
+      </Card>
+    </Card>
   )
 }
 
@@ -362,7 +368,7 @@ export function IntentsChart({ data }: { data: CategoryCount[] | undefined }) {
                   {ring.map((slice) => (
                     <Cell
                       key={slice.category}
-                      fill={slice.category === 'none' ? 'var(--muted)' : CATEGORY_COLORS[slice.category as ModerationCategory]}
+                      fill={slice.category === 'none' ? 'var(--input)' : CATEGORY_COLORS[slice.category as ModerationCategory]}
                     />
                   ))}
                 </Pie>
@@ -419,7 +425,7 @@ export function DashboardError({
 }) {
   const { content } = useLanguage()
   return (
-    <section role="alert" className="flex flex-col items-center gap-3 rounded-3xl border bg-card px-6 py-16 text-center">
+    <Card role="alert" className="items-center gap-3 rounded-2xl px-6 py-16 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
         <TriangleAlert className="size-6" aria-hidden />
       </span>
@@ -429,6 +435,6 @@ export function DashboardError({
         <RotateCcw aria-hidden />
         {content('Try again', 'আবার চেষ্টা করুন')}
       </Button>
-    </section>
+    </Card>
   )
 }
