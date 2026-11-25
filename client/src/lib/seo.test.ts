@@ -47,7 +47,7 @@ describe.each(['en', 'bn'] as const)('landingHead (%s)', (language) => {
     ])
   })
 
-  it('JSON-LD: SoftwareApplication with the lowest price in BDT + FAQPage with the 6 items', () => {
+  it('JSON-LD: SoftwareApplication with the lowest price in BDT + FAQPage with the 9 items', () => {
     const [app, faq] = jsonLd(landingHead(language, ORIGIN, 499).meta)
     expect(app).toMatchObject({
       '@context': 'https://schema.org',
@@ -60,7 +60,7 @@ describe.each(['en', 'bn'] as const)('landingHead (%s)', (language) => {
     })
     expect(faq?.['@type']).toBe('FAQPage')
     const questions = faq?.mainEntity as { name: string; acceptedAnswer: { text: string } }[]
-    expect(questions).toHaveLength(6)
+    expect(questions).toHaveLength(9)
     expect(questions[0]?.name).toBe(t.faq0)
     expect(questions.map((q) => [q.name, q.acceptedAnswer.text])).toEqual(LANDING_FAQ.map((item) => [item.q[language], item.a[language]]))
   })

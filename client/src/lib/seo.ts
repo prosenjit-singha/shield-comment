@@ -47,7 +47,7 @@ function alternateLinks(page: PublicPage, language: Language, origin: string) {
 /** Link-preview image (1200×630, `client/public/og-image.png`). */
 export const OG_IMAGE = { path: '/og-image.png', width: 1200, height: 630 } as const
 
-/** The 6 landing FAQ items: rendered by the FAQ section and sent as `FAQPage` JSON-LD (same text). */
+/** The 9 landing FAQ items: rendered by the FAQ section and sent as `FAQPage` JSON-LD (same text). */
 export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Language, string> }[] = [
   {
     q: { en: 'Does it understand Bangla and Banglish?', bn: 'এটি কি বাংলা ও বাংলিশ বোঝে?' },
@@ -61,6 +61,27 @@ export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Lang
     a: {
       en: 'No. You connect through the official Meta login and choose which Pages to share. You can disconnect any time.',
       bn: 'না। অফিসিয়াল মেটা লগইনের মাধ্যমে যুক্ত করেন এবং কোন পেজ শেয়ার করবেন তা নিজেই বেছে নেন। যেকোনো সময় বিচ্ছিন্ন করতে পারেন।',
+    },
+  },
+  {
+    q: { en: 'Can I protect comments on my personal Facebook profile?', bn: 'আমার ব্যক্তিগত ফেসবুক প্রোফাইলের কমেন্ট কি সুরক্ষিত রাখা যাবে?' },
+    a: {
+      en: 'No. Meta does not let any outside app read or hide comments on personal profile posts. Tools that do it by logging in as you break Meta’s rules and can get your account restricted. The good news: Facebook ads always run from a Page, so your ad comments live on that Page and ShieldComment protects them. No Page yet? You can create one for free in a few minutes from your profile menu. For your personal posts, use Facebook’s own settings: filter comments by keyword, restrict people, or limit who can comment.',
+      bn: 'না। মেটা কোনো বাইরের অ্যাপকে ব্যক্তিগত প্রোফাইলের পোস্টের কমেন্ট পড়তে বা লুকাতে দেয় না। যেসব টুল আপনার হয়ে লগইন করে এটা করে, সেগুলো মেটার নিয়ম ভাঙে এবং এতে আপনার অ্যাকাউন্ট সীমিত হয়ে যেতে পারে। সুখবর হলো, ফেসবুক বিজ্ঞাপন সবসময় একটি পেজ থেকে চলে, তাই আপনার বিজ্ঞাপনের কমেন্ট সেই পেজেই থাকে এবং ShieldComment সেগুলো সুরক্ষিত রাখে। এখনো পেজ নেই? প্রোফাইল মেনু থেকে কয়েক মিনিটেই বিনামূল্যে একটি পেজ খুলতে পারেন। ব্যক্তিগত পোস্টের জন্য ফেসবুকের নিজস্ব সেটিংস ব্যবহার করুন: কিওয়ার্ড দিয়ে কমেন্ট ফিল্টার করুন, কাউকে রেস্ট্রিক্ট করুন, বা কে কমেন্ট করতে পারবে তা সীমিত করুন।',
+    },
+  },
+  {
+    q: { en: 'My profile is in Professional mode. Can I connect it?', bn: 'আমার প্রোফাইল প্রফেশনাল মোডে আছে। এটি কি যুক্ত করা যাবে?' },
+    a: {
+      en: 'Not yet. Professional mode adds creator tools to your profile, but it is still a profile, not a Page, and Meta only lets apps like ours manage Pages. If you run ads, connect the Page your ads run from. If you also want your own posts protected, create a Page for your brand or shop and post there.',
+      bn: 'এখনো না। প্রফেশনাল মোড আপনার প্রোফাইলে ক্রিয়েটর টুল যোগ করে, কিন্তু সেটি প্রোফাইলই থাকে, পেজ হয় না। আর মেটা আমাদের মতো অ্যাপকে শুধু পেজ পরিচালনা করতে দেয়। বিজ্ঞাপন দিলে যে পেজ থেকে বিজ্ঞাপন চলে সেটি যুক্ত করুন। নিজের পোস্টও সুরক্ষিত রাখতে চাইলে আপনার ব্র্যান্ড বা দোকানের জন্য একটি পেজ খুলে সেখানে পোস্ট করুন।',
+    },
+  },
+  {
+    q: { en: 'Which Instagram accounts can I connect?', bn: 'কোন ইনস্টাগ্রাম অ্যাকাউন্ট যুক্ত করা যাবে?' },
+    a: {
+      en: 'Instagram Business and Creator accounts. Personal Instagram accounts cannot be connected, because Meta does not let apps manage their comments. Switching is free: in the Instagram app, open Settings, then Account type and tools, and switch to a professional account. For now, the Instagram account must also be linked to a Facebook Page you manage. It appears automatically when you connect that Page.',
+      bn: 'ইনস্টাগ্রাম বিজনেস ও ক্রিয়েটর অ্যাকাউন্ট। ব্যক্তিগত ইনস্টাগ্রাম অ্যাকাউন্ট যুক্ত করা যায় না, কারণ মেটা অ্যাপগুলোকে এর কমেন্ট পরিচালনা করতে দেয় না। বদলানো বিনামূল্যে: ইনস্টাগ্রাম অ্যাপে সেটিংস খুলে "অ্যাকাউন্ট টাইপ ও টুলস"-এ গিয়ে প্রফেশনাল অ্যাকাউন্টে বদলে নিন। আপাতত ইনস্টাগ্রাম অ্যাকাউন্টটি আপনার পরিচালিত একটি ফেসবুক পেজের সাথে লিংক থাকতে হবে। সেই পেজ যুক্ত করলে এটি নিজে থেকেই দেখা যাবে।',
     },
   },
   {
