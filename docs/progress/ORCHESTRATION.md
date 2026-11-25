@@ -3,20 +3,59 @@
 Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committed. Resume with `/orchestration --continue`. No secrets here.
 
 ## Run
-- Scope: **IL-T0 only** (user, 2026-11-25: "Start IL-T0 (Instagram Login spike) from docs/plans/2026-11-25-instagram-login.md. […] Verify plan §2 questions 1–3 with that account, record the answers in the plan, update TASKS.md, and commit."). After IL-T0 the run is done; the sub-agent still writes the IL-T1 prompt into `## Next prompt` for the next run.
-- Sub-agent reads: AGENTS.md, MEMORY.md, the TASKS.md "Instagram Login (IL)" section, `docs/plans/2026-11-25-instagram-login.md`, the code the row names.
-- Standing approvals: **live Meta calls for IL-T0 with the Creator test account** (user's start instruction above): OAuth code exchange, long-lived token, `/me`, `subscribed_apps`, and hide → unhide → reply → delete reply on ONE test comment (pre-check: "Yes, one test comment"). Read-only `fly` commands on staging (secrets list = names only, logs, `machine exec` for the calls that need the IG secret). **No** staging deploy, no code change, no admin/ or client/ change without asking. Never print or commit secrets, tokens or auth codes.
+- Scope: **M9-T14b only** (user, 2026-11-25: "Okay now lets move on to the transaction testing. I have sslcommerz sand box store id and password. […] So we can start implementing this right?"). After M9-T14b the run is done (Module 9 stays paused before M9-T17; IL paused at IL-T0).
+- Sub-agent reads: AGENTS.md, MEMORY.md, the TASKS.md Module 9 section rows M9-T14/M9-T14b + Module 8 D8/D13 notes, `docs/project-documentation/deploy.md` where it names staging/SSLCommerz, the code the row names.
+- Standing approvals: **live SSLCommerz sandbox calls for M9-T14b** (checkout session, hosted sandbox payment with SSLCommerz's public test card / bKash test wallet, IPN, validation API), user 2026-11-25 (start message above; "I have put the ssl commerz variables in .env.staging file and fill the "IPN URL" url with your given url."). Sandbox Store ID/Password copied by the orchestrator from git-ignored `backend/.env.staging` to Fly secrets on `shield-comment-api-staging` (user: "Yes, copy them"; never printed). Read-only `fly` (logs, secrets list names). **No** code change, no staging deploy, no admin/ or client/ change, no live (non-sandbox) payment without asking. Never print secrets or `e2e/.env.staging` values.
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #22 (2026-11-25, start) · rows this session: 0 · estimate: 40k
-- Previous runs (Modules 3–9, PW, PR): see `## Log` and git history. Module 9 run paused before M9-T17 (production host + domain); its prompts are parked below.
+- Session: #22 (2026-11-25) · rows this session: 0 · estimate: 80k
+- Previous runs (Modules 3–9, PW, PR, IL-T0 paused): see `## Log` and git history.
 
 ## State
-paused: Instagram Login paused by the user (2026-11-25). Meta's dashboard now offers Instagram Login only as "API setup with Unified login", which requires a Business portfolio connected to the app, and the user has none. IL-T0 phase A done (smoke 12/12), nothing else done; `## Next prompt (IL-T0)` kept, but its USER STEP (a) path must change to "API setup with Unified login" once a portfolio exists. The Module 9 pause still applies (M9-T17 needs a production host + domain; M9-T15b, M9-T16 parked).
+paused: blocked M9-T14b (2026-11-25), nothing committed by the sub-agent. Success (PAID, VALID, invoice SC-2026-00001), cancel and fail paths passed; smoke 12/12 before + after. Waiting on the user: (1) sandbox merchant panel IPN history for tran_id `SCdwAfZ2b70_g4zPDv` (no IPN arrived for the PAID payment; cancel/fail IPNs did, 200) + confirm the panel IPN URL; (2) decision on Finding 1 (cancel/fail IPNs without `val_id` land in admin A4 "Failed IPNs" as `NO_VAL_ID`): (a) follow-up row, IPN status FAILED/CANCELLED = final non-failed outcome, close PENDING from the IPN, NOT_PENDING-after-IPN not failed (sub-agent's recommendation) (b) only add NO_VAL_ID with non-VALID status to `NOT_FAILED_OUTCOMES` (c) accept. The same sub-agent finishes the docs via SendMessage (fresh one with the same prompt if gone). Commit when done: "docs(deploy): record sslcommerz sandbox run on staging (M9-T14b)".
 
 ## Resume
-Once a Business portfolio is connected to the app and the Unified login setup is done (Instagram app id/secret + redirect URI set as `INSTAGRAM_*` secrets on `shield-comment-api-staging`, webhooks → `https://shield-comment-api-staging.fly.dev/api/webhooks/meta` + `comments`): `/orchestration --continue` with the IG app id, the exact redirect URI and the webhook verify result. Or, for Module 9: `/orchestration --continue` with the production host + domain.
+`/orchestration --continue` with: what the sandbox panel shows for `SCdwAfZ2b70_g4zPDv` (IPN sent? URL, HTTP result) and the Finding 1 choice (a/b/c).
 
-## Next prompt (IL-T0)
+## Next prompt (M9-T14b)
+
+You are implementing exactly ONE task row, **M9-T14b**, in the ShieldComment BD repo at /home/veronica/projects/shield-comment (WSL2, Node 24, npm 11, Docker in WSL). Work directly; do not spawn sub-agents. Be token-lean: don't read the whole docs/ folder.
+
+**Read first (only these)**
+1. `AGENTS.md`.
+2. `docs/progress/MEMORY.md` (all; esp. "Module 8 (planned", "Module 8 gate e2e (M8-GATE", "Staging host (D16 revised", "Browser checks" (headless `playwright-core` recipe)).
+3. From `docs/progress/TASKS.md` (`grep -n`/`sed -n`; the file is large): the Module 9 header + D8, row **M9-T14** (staging owner/super admin context, ✅) and row **M9-T14b** (this row); the Module 8 decisions it names (D13, M8-T6b carry-over).
+4. `docs/project-documentation/deploy.md`: only the staging + SSLCommerz parts (`grep -n -i "sslcommerz\|ipn\|staging"`).
+5. Code (read only): `backend/src/billing/payment-callbacks.controller.ts` (`/api/billing/sslcommerz/{success,fail,cancel,ipn}`), `backend/src/payments/sslcommerz.client.ts` (`sslcommerzCallbackUrls`, validation), the client billing checkout route (`grep -rln "checkout" client/src/routes`), admin billing callbacks list (`backend/src/admin/admin-billing.controller.ts`, A4 "Failed IPNs").
+
+**Recorded decisions**
+- 2026-11-22 (user): "Skip payments for now" → M9-T14b split out of M9-T14; must pass before M9-T18 (D8).
+- 2026-11-25 (user, verbatim): "Okay now lets move on to the transaction testing. I have sslcommerz sand box store id and password. But I need a value from you for this [IPN URL (HTTP/HTTPS)] […]" → orchestrator gave `https://shield-comment-app-staging.fly.dev/api/billing/sslcommerz/ipn`; user: "I have put the ssl commerz variables in .env.staging file and fill the "IPN URL" url with your given url." (sandbox merchant panel IPN URL set).
+- 2026-11-25 (user): "Yes, copy them" → the orchestrator piped `SSLCOMMERZ_STORE_ID/PASSWORD` from `backend/.env.staging` into Fly secrets; `shield-comment-api-staging` now has `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, `SSLCOMMERZ_SANDBOX`, `SSLCOMMERZ_TOKENIZATION` (machine restarted on the same image, `/api/health/live` 200). Tokenization stays off (`SSLCOMMERZ_TOKENIZATION` as set; check its value is `false` via `fly machine exec … printenv SSLCOMMERZ_TOKENIZATION SSLCOMMERZ_SANDBOX`, those two only).
+
+**Task (M9-T14b): SSLCommerz sandbox run on staging**
+- Before: staging smoke 12/12 (`cd e2e && node --env-file=.env.staging ./node_modules/@playwright/test/cli.js test --project=smoke`).
+- Success path: signed in as the staging owner (`SMOKE_OWNER_*` from git-ignored `e2e/.env.staging`, never printed), start a checkout from the client billing page on `https://shield-comment-app-staging.fly.dev` (a plan purchase/upgrade or renewal the UI offers; note which). Complete the hosted sandbox page with SSLCommerz's **public sandbox test card** (or bKash test wallet) using a headless `playwright-core` script (MEMORY "Browser checks"). If the hosted page can't be driven headlessly (captcha/OTP), hand back `STATUS: blocked` with `USER STEP:` lines (the checkout link + what to click/enter) and commit nothing; the orchestrator relays and messages you back.
+- Check: IPN reaches `/api/billing/sslcommerz/ipn` (`fly logs -a shield-comment-api-staging` + `-a shield-comment-app-staging`; status 200, the auto-stopped app machine woke), validation `VALID`, payment PAID, subscription ACTIVE with the right period, invoice number issued, the payment visible in the admin billing view (super admin `SMOKE_ADMIN_*`) and no row in A4 "Failed IPNs".
+- Fail + cancel: one sandbox checkout cancelled on the hosted page and one failed (the sandbox's fail option/card) → the client return pages/notices are right and nothing is marked PAID.
+- After: staging smoke 12/12.
+- If a check fails because of code: STOP, report `STATUS: blocked` with the evidence (no fix in this row; the orchestrator opens a follow-up row with the user).
+
+**Rules:** No code change, no deploy. Only SSLCommerz **sandbox** (`sandbox.sslcommerz.com`); stop if anything points at `securepay`. Never print or commit secrets (store password, `e2e/.env.staging` values, session cookies); never commit `.env*` (except `.env.example`) or build/test output; don't record full card numbers beyond the public sandbox test values. Staging DB reads only via the `*:staging` scripts behind the Neon branch guard, or via the APIs. Every `fly` command through the permission prompt; never work around a refusal (`STATUS: blocked`). Never stop or kill the user's own processes.
+
+**Verify** (report real numbers): smoke 12/12 before + after; per path: tran_id (fine to record), IPN HTTP status + latency from payment to IPN, validation status, final payment/subscription status, invoice number; fail + cancel outcomes. No code → no suites. Current counts: backend unit 2650, e2e 1378; admin 465; client 1143.
+
+**If a decision is missing:** if THIS row needs a product decision that is not recorded, STOP without doing that part and report `STATUS: needs-decision` with 2–4 options (recommended first).
+
+**Finish (in this order)**
+1. TASKS.md: M9-T14b → `✅ <date>` (or 🟡 with the reason) + concise notes; Verification log entry at the TOP of `## Verification log`. `deploy.md`: a short "SSLCommerz sandbox on staging" result note where staging is described. MEMORY.md: a short fact (staging sandbox works, IPN URL, secrets on Fly not in `backend/.env.staging`); keep its "next" pointer on the Module 9 pause (M9-T17: production host + domain) and mention IL paused at IL-T0.
+2. Journal `docs/progress/ORCHESTRATION.md`: append one `## Log` line (`- <date> M9-T14b ✅ · smoke 12/12 · <1-line summary>`); append choices under `## Choices to confirm` as `- M9-T14b: …`; **replace** this `## Next prompt` section with `RUN COMPLETE` (heading `## Next prompt` + that line). Leave the `## Parked prompt (…)` sections untouched.
+3. Commit everything, journal included, with `docs(deploy): record sslcommerz sandbox run on staging (M9-T14b)` and a 2–4 bullet body. The last line is the Co-Authored-By trailer given in your dispatch message.
+4. Return the report in the format of `.claude/skills/orchestration/subagent-prompt.md`.
+
+## Parked prompt (IL-T0)
+
+PAUSED 2026-11-25 by the user: Meta's Instagram Login setup is now "API setup with Unified login" and needs a Business portfolio connected to the app (the user has none). Phase A done (staging smoke 12/12). On resume: USER STEP (a) uses "API setup with Unified login" (not "Instagram login"), webhook route `/api/webhooks/meta`; first the user sets `INSTAGRAM_APP_ID/SECRET/REDIRECT_URI` as Fly secrets on `shield-comment-api-staging`.
+
 
 You are implementing exactly ONE task row, **IL-T0**, in the ShieldComment BD repo at /home/veronica/projects/shield-comment (WSL2, Node 24, npm 11, Docker in WSL). Work directly; do not spawn sub-agents. Be token-lean: don't read the whole docs/ folder.
 
@@ -498,6 +537,9 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 IL-T0 pre-check, live hide/unhide/reply (user): "Yes, one test comment".
 - 2026-11-25 IL-T0 user step (user, verbatim, with screenshots of Instagram → "API setup with Unified login" ("Business portfolio selection is mandatory…") and "API setup with Facebook login" (legacy)): "Check this attached image. In products -> instagram I dont see that setting form. it needs business portfolio but currently i have none."
 - 2026-11-25 IL-T0 path (user, question tool): "Pause Instagram Login" → IL paused until the user has a Business portfolio; back to the Module 9 pause.
+- 2026-11-25 (user, verbatim): "Okay now lets move on to the transaction testing. I have sslcommerz sand box store id and password. But I need a value from you for this [IPN URL (HTTP/HTTPS)]"The URL where SSLCommerz will send transaction status notifications.". So we can start implementing this right?" → orchestrator: IPN URL `https://shield-comment-app-staging.fly.dev/api/billing/sslcommerz/ipn`; row M9-T14b (test run, no build).
+- 2026-11-25 (user, verbatim): "Hey I have put the ssl commerz variables in .env.staging file and fill the "IPN URL" url with your given url."
+- 2026-11-25 (user, question tool): copy STORE_ID/PASSWORD from `backend/.env.staging` to Fly → "Yes, copy them" (done by the orchestrator, values never printed; api machine restarted, live 200).
 
 ## Log
 - 2026-11-18 M3-T8 ✅ 1e341c6 · client 131 · login + register, workspaceName via fetchOptions.body
@@ -659,3 +701,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 (user, question tool): IL-D2 reuse social_pages · IL-D3 first one wins · IL-D4 one slot like a Page · IL-D5 daily job. Next: IL-T0 (needs the user to add the Instagram Login product + give the IG app id/secret).
 - 2026-11-25 IL-T0 🟡 blocked: staging smoke 12/12 before · no `INSTAGRAM_*` secret on `shield-comment-api-staging` (only META_*) · real webhook route is `/api/webhooks/meta` (not `/api/meta/webhooks`) · asked the user to set the IG secrets, configure IG-product webhooks, paste back the IG app id + redirect URI.
 - 2026-11-25 IL-T0 ⏸ paused by the user: Meta's Instagram Login setup ("API setup with Unified login") needs a Business portfolio; the user has none.
+- 2026-11-25 M9-T14b 🟡 blocked: smoke 12/12 before + after · flags on the api machine `SSLCOMMERZ_SANDBOX=true`, `SSLCOMMERZ_TOKENIZATION=false`, gateway = `sandbox.sslcommerz.com` · checkout from client `/billing` = **upgrade Growth → Pro monthly** (only option; renewal not open), ৳2,600 (৳5,999 list − ৳2,000 launch offer − ৳1,399 unused-days credit) · success `SCdwAfZ2b70_g4zPDv` (Visa 4111…1111 12/26 CVV 111 → testbox OTP page "Success"): success return 303 in 418 ms, validation VALID (risk 0, VISA-Dutch Bangla), PAID, invoice `SC-2026-00001`, Pro ACTIVE 2026-11-25 08:26 → 2026-12-25 08:26 UTC, shown in admin Transactions (label Visa) + client invoices · cancel `SClePMHQFkkR9HPdDQ` (hosted X → "YES, CANCEL") and fail `SC7Nn4JTayiaxcybUn` (OTP page "Failed"): IPN 200 (47 / 113 ms) then return 303 → CANCELLED / FAILED, right notices, nothing PAID · **findings:** (1) code: fail/cancel IPNs carry no `val_id` → outcome `NO_VAL_ID` → both listed in admin A4 "Failed IPNs" (false alarms on every normal cancel/fail; IPN `status` FAILED/CANCELLED is ignored); (2) **no IPN** reached the api for the PAID payment within 12 min (only the SUCCESS event) → user to check the sandbox panel's IPN log · 2 exploration checkouts left PENDING (`SCj-ztjcI0636qfKXe`, `SC70HhIezFX9aHP4Dw`; auto-cancel after 60 min) · nothing committed.
