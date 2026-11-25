@@ -11,10 +11,10 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Previous runs (Modules 3–9, PW, PR): see `## Log` and git history. Module 9 run paused before M9-T17 (production host + domain); its prompts are parked below.
 
 ## State
-paused: user steps for IL-T0 (2026-11-25), phase A done (smoke 12/12), nothing committed by the sub-agent. Waiting on: (1) `INSTAGRAM_APP_ID/SECRET/REDIRECT_URI` set as real secrets on `shield-comment-api-staging` (none there now); (2) IG-product webhooks → `https://shield-comment-api-staging.fly.dev/api/webhooks/meta` + `comments`; (3) the IG app id + exact redirect URI pasted back. The same sub-agent continues phase B via SendMessage (fresh sub-agent with the same prompt if it's gone). Commit when done: "docs(plans): record instagram login spike answers (IL-T0)".
+paused: Instagram Login paused by the user (2026-11-25). Meta's dashboard now offers Instagram Login only as "API setup with Unified login", which requires a Business portfolio connected to the app, and the user has none. IL-T0 phase A done (smoke 12/12), nothing else done; `## Next prompt (IL-T0)` kept, but its USER STEP (a) path must change to "API setup with Unified login" once a portfolio exists. The Module 9 pause still applies (M9-T17 needs a production host + domain; M9-T15b, M9-T16 parked).
 
 ## Resume
-`/orchestration --continue` with: the Instagram app id, the exact redirect URI, and whether "Verify and save" for the IG-product webhook succeeded (after setting the three `INSTAGRAM_*` secrets on the staging api app).
+Once a Business portfolio is connected to the app and the Unified login setup is done (Instagram app id/secret + redirect URI set as `INSTAGRAM_*` secrets on `shield-comment-api-staging`, webhooks → `https://shield-comment-api-staging.fly.dev/api/webhooks/meta` + `comments`): `/orchestration --continue` with the IG app id, the exact redirect URI and the webhook verify result. Or, for Module 9: `/orchestration --continue` with the production host + domain.
 
 ## Next prompt (IL-T0)
 
@@ -496,6 +496,8 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 /orchestration start (user, verbatim): "Start IL-T0 (Instagram Login spike) from docs/plans/2026-11-25-instagram-login.md. I've added "API setup with Instagram login" to the Meta app, set the IG app id/secret on staging, added the redirect URI, and the Creator test account is an Instagram tester. Verify plan §2 questions 1–3 with that account, record the answers in the plan, update TASKS.md, and commit."
 - 2026-11-25 IL-T0 pre-check, webhooks (user, verbatim): "I have configured it under Products -> webhooks -> instagram -> Callback URL. But there I show this warning "Webhook configurations for Instagram API with Instagram business login are supported only within the product itself.". I see a another instagram option under Products -> Instagram -> API setup with unified login -> "Business portfolio selection is mandatory to use the Instagram API setup with Unified login." (got this warning)"
 - 2026-11-25 IL-T0 pre-check, live hide/unhide/reply (user): "Yes, one test comment".
+- 2026-11-25 IL-T0 user step (user, verbatim, with screenshots of Instagram → "API setup with Unified login" ("Business portfolio selection is mandatory…") and "API setup with Facebook login" (legacy)): "Check this attached image. In products -> instagram I dont see that setting form. it needs business portfolio but currently i have none."
+- 2026-11-25 IL-T0 path (user, question tool): "Pause Instagram Login" → IL paused until the user has a Business portfolio; back to the Module 9 pause.
 
 ## Log
 - 2026-11-18 M3-T8 ✅ 1e341c6 · client 131 · login + register, workspaceName via fetchOptions.body
@@ -656,3 +658,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 (user, verbatim): "Before App Review" → IL-D1 (b): Instagram Login rows IL-T0…IL-GATE (`docs/plans/2026-11-25-instagram-login.md`) run before M9-T16; M9-T16 waits for IL-GATE. IL-D2…D5 still open.
 - 2026-11-25 (user, question tool): IL-D2 reuse social_pages · IL-D3 first one wins · IL-D4 one slot like a Page · IL-D5 daily job. Next: IL-T0 (needs the user to add the Instagram Login product + give the IG app id/secret).
 - 2026-11-25 IL-T0 🟡 blocked: staging smoke 12/12 before · no `INSTAGRAM_*` secret on `shield-comment-api-staging` (only META_*) · real webhook route is `/api/webhooks/meta` (not `/api/meta/webhooks`) · asked the user to set the IG secrets, configure IG-product webhooks, paste back the IG app id + redirect URI.
+- 2026-11-25 IL-T0 ⏸ paused by the user: Meta's Instagram Login setup ("API setup with Unified login") needs a Business portfolio; the user has none.
