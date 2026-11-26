@@ -47,7 +47,7 @@ import {
 } from '@/lib/billing-summary'
 import { formatDhakaDate } from '@/lib/data-deletion'
 import type { Language } from '@/lib/language'
-import { formatNumber, formatTaka, planButtonVariant, plansQueryKey, plansQueryOptions, startTrial, trialErrorMessage, type PublicPlan } from '@/lib/plans'
+import { formatNumber, formatTaka, planButtonShimmer, planButtonVariant, plansQueryKey, plansQueryOptions, startTrial, trialErrorMessage, type PublicPlan } from '@/lib/plans'
 import { teamQueryOptions } from '@/lib/team'
 import { cn } from '@/lib/utils'
 
@@ -253,11 +253,16 @@ function BillingView({ workspaceId, userId, impersonated }: { workspaceId: strin
                 const isSelected = plan.id === selected
                 const showTrial = plan.trial !== null && summary.data?.trialEligible === true
                 return (
-                  <PlanCard key={plan.id} plan={plan} interval={interval} language={language} selected={isSelected} surface="inner">
-                    {isCurrent ? <p className="text-sm font-medium text-primary">{content('Your current plan', 'আপনার বর্তমান প্ল্যান')}</p> : null}
+                  <PlanCard key={plan.id} plan={plan} interval={interval} language={language} selected={isCurrent} surface="inner">
+                    {isCurrent ? (
+                      // A tab in the card's top-right corner: same radius as the card there, so the two curves coincide.
+                      <Badge variant="outline" className="absolute top-0 right-0 h-7 rounded-none rounded-tr-xl rounded-bl-xl border-transparent bg-secondary/10 px-3 text-xs font-semibold text-secondary">
+                        {content('Your current plan', 'আপনার বর্তমান প্ল্যান')}
+                      </Badge>
+                    ) : null}
                     {!canPay ? null : showTrial && plan.trial ? (
                       <div className="flex flex-col gap-1.5">
-                        <Button variant={planButtonVariant(plan)} size="lg" className="h-10 w-full" disabled={trial.isPending} onClick={() => trial.mutate(plan.id)}>
+                        <Button variant={planButtonVariant(plan)} size="lg" className={cn('h-10 w-full', planButtonShimmer(plan))} disabled={trial.isPending} onClick={() => trial.mutate(plan.id)}>
                           {trial.isPending && trial.variables === plan.id
                             ? content('Starting trial…', 'ট্রায়াল শুরু হচ্ছে…')
                             : content(`Start free ${plan.trial.days}-day trial`, `${formatNumber(plan.trial.days, 'bn')} দিনের ফ্রি ট্রায়াল শুরু করুন`)}
@@ -270,14 +275,26 @@ function BillingView({ workspaceId, userId, impersonated }: { workspaceId: strin
                         </p>
                       </div>
                     ) : (
+                      // Picked for checkout: inverted (dark on light, white on dark). The running plan: primary, "Current Plan".
                       <Button
-                        variant={isSelected ? 'default' : planButtonVariant(plan)}
+                        variant={isSelected ? 'default' : isCurrent ? 'default' : planButtonVariant(plan)}
                         size="lg"
-                        className="h-10 w-full"
+                        className={cn(
+                          'h-10 w-full',
+                          isSelected
+                            ? 'bg-foreground bg-none text-background shadow-none hover:bg-foreground/90 hover:brightness-100'
+                            : isCurrent
+                              ? undefined
+                              : planButtonShimmer(plan),
+                        )}
                         aria-pressed={isSelected}
                         onClick={() => choose(plan.id)}
                       >
-                        {isSelected ? content('Selected', 'বাছাই করা হয়েছে') : content(`Choose ${plan.name}`, `${plan.name} বেছে নিন`)}
+                        {isSelected
+                          ? content('Selected', 'বাছাই করা হয়েছে')
+                          : isCurrent
+                            ? content('Current Plan', 'বর্তমান প্ল্যান')
+                            : content(`Choose ${plan.name}`, `${plan.name} বেছে নিন`)}
                       </Button>
                     )}
                   </PlanCard>

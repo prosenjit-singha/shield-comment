@@ -97,13 +97,13 @@ export function PlanCard({
   plan: PublicPlan
   interval: SubscriptionInterval
   language: Language
-  /** `/billing`: the plan picked for checkout (primary ring; with `surface="inner"` it takes the glow instead of the highlighted plan). */
+  /** Landing: primary ring. `/billing` (`surface="inner"`): the workspace's running plan, which glows blue (the popular plan always glows pink). */
   selected?: boolean
   /** Landing (M8-T12): `h3` under the section's `h2`. */
   titleAs?: 'h2' | 'h3'
   /** Landing: also print the other interval's per-month price, so the page shows both without JS. */
   showOtherInterval?: boolean
-  /** `inner` (logged-in `/plans`, glass system): an opaque item card; the highlighted plan gets the selected glow (design.md §12). */
+  /** `inner` (logged-in `/plans`, glass system): an opaque item card; the popular plan gets the pink glow (design.md §12). */
   surface?: 'inner'
   /** The card's button(s), under the price. */
   children?: ReactNode
@@ -125,7 +125,7 @@ export function PlanCard({
           <Title id={titleId} className="text-lg font-semibold">
             {plan.name}
           </Title>
-          {badge ? <Badge variant={plan.highlighted ? 'default' : 'outline'}>{badge}</Badge> : null}
+          {badge ? <Badge variant={plan.highlighted ? 'secondary' : 'outline'}>{badge}</Badge> : null}
         </div>
         {description ? <p className="text-sm text-pretty text-muted-foreground">{description}</p> : null}
       </div>
@@ -208,15 +208,17 @@ export function PlanCard({
       data-selected={selected || undefined}
     >
       {inner ? (
-        // Item card on the glass section. The highlighted plan: glow-wave + primary outer glow, no ring.
-        // Its 1px edge highlight is on the filling child, because the glow layers paint over the card's own inset shadows.
+        // Item card on the glass section. The popular plan always glows pink (glow-secondary); the workspace's running
+        // plan (`selected`) glows blue. No ring: the 1px edge highlight is on the filling child, because the glow layers
+        // paint over the card's own inset shadows.
         <Card
           variant="inner"
-          data-selected={(selected ?? plan.highlighted) || undefined}
-          className="group h-full rounded-xl py-0 data-[selected=true]:glow-wave data-[selected=true]:shadow-[0_14px_32px_-12px_color-mix(in_oklch,var(--primary)_60%,transparent)]"
+          data-selected={selected || plan.highlighted || undefined}
+          data-popular={plan.highlighted || undefined}
+          className="group h-full rounded-xl py-0 data-[selected=true]:glow-wave data-[selected=true]:shadow-[0_14px_32px_-12px_color-mix(in_oklch,var(--primary)_60%,transparent)] data-[popular=true]:glow-secondary data-[popular=true]:shadow-[0_14px_32px_-12px_color-mix(in_oklch,var(--secondary)_60%,transparent)]"
         >
-          {/* Extra bottom padding on the glowing card keeps the feature list above the bright part of the glow. */}
-          <div className="flex h-full flex-col gap-5 rounded-[inherit] p-6 group-data-[selected=true]:inset-ring group-data-[selected=true]:inset-ring-(--glass-edge-top)">
+          {/* `relative`: the page may pin a corner badge (billing's "Your current plan") to this box. */}
+          <div className="relative flex h-full flex-col gap-5 rounded-[inherit] p-6 group-data-[selected=true]:inset-ring group-data-[selected=true]:inset-ring-(--glass-edge-top)">
             {body}
           </div>
         </Card>
@@ -224,7 +226,11 @@ export function PlanCard({
         <Card
           className={cn(
             'h-full gap-5 rounded-3xl p-6',
-            plan.highlighted || selected ? 'shadow-lg ring-2 ring-primary' : 'ring-1 ring-foreground/10',
+            plan.highlighted
+              ? 'shadow-[0_18px_40px_-16px_color-mix(in_oklch,var(--secondary)_60%,transparent)] ring-2 ring-secondary'
+              : selected
+                ? 'shadow-lg ring-2 ring-primary'
+                : 'ring-1 ring-foreground/10',
           )}
         >
           {body}

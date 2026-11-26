@@ -175,7 +175,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     // D11 hrefs, no-JS default month; the highlighted plan gets the primary button.
     expect(href(t.chooseGrowth)).toBe('/register?plan=growth&interval=month')
     expect(href(t.choosePro)).toBe('/register?plan=pro&interval=month')
-    expect(screen.getByRole('link', { name: t.chooseGrowth }).getAttribute('data-variant')).toBe('default')
+    expect(screen.getByRole('link', { name: t.chooseGrowth }).getAttribute('data-variant')).toBe('secondary')
     expect(screen.getByRole('link', { name: t.choosePro }).getAttribute('data-variant')).toBe('outline')
   })
 

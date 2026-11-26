@@ -141,4 +141,6 @@ A selectable `inner` card (radio option) sets `data-selected={checked}` and styl
 - a primary outer glow under the card.
 - a 1px highlight on all four edges in `--glass-edge-top`. Put it on a child that fills the card (`rounded-[inherit] group-data-[selected=true]:inset-ring group-data-[selected=true]:inset-ring-(--glass-edge-top)`), because the glow layers paint over the card's own inset shadows.
 
+The popular plan card (the plan's `highlighted` flag, "Popular" in the admin editor) uses the same recipe in the secondary colour: add `glow-secondary` beside `glow-wave`, a secondary outer glow, and `Button variant="secondary"`. It glows at rest and stays pink when picked for checkout.
+
 No ring, outline or real border for selection (a border shifts layout); the ring is reserved for keyboard focus. Example: `client/src/components/moderation/ai-analysis-card.tsx`.

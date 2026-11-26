@@ -152,7 +152,7 @@ export function planAuditFieldLabel(field: string): string {
     case 'text':
       return TEXT_LABELS[field] ?? field
     case 'flag':
-      return 'Highlighted'
+      return 'Popular'
     case 'trial-days':
       return 'Trial length'
     case 'trial-limit':

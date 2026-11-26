@@ -42,7 +42,7 @@ describe('planAuditFieldLabel', () => {
     expect(planAuditFieldLabel('badgeBn')).toBe('Badge (Bangla)')
     expect(planAuditFieldLabel('descriptionEn')).toBe('Description (English)')
     expect(planAuditFieldLabel('descriptionBn')).toBe('Description (Bangla)')
-    expect(planAuditFieldLabel('isHighlighted')).toBe('Highlighted')
+    expect(planAuditFieldLabel('isHighlighted')).toBe('Popular')
     // Legacy (PR-T4 `LEGACY_PLAN_AUDIT_FIELDS`): old rows still read.
     expect(planAuditFieldLabel('originalPriceBdt')).toBe('Original price')
     expect(planAuditFieldLabel('offerBadge')).toBe('Offer badge')

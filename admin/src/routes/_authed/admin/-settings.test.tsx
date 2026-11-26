@@ -273,7 +273,7 @@ describe('/admin/settings', () => {
       expect(input(pro, label).value).toBe('')
     }
     expect(input(pro, 'Description (English)').tagName).toBe('TEXTAREA')
-    expect(within(pro).getByRole('switch', { name: 'Highlight this plan' }).getAttribute('aria-checked')).toBe('false')
+    expect(within(pro).getByRole('switch', { name: 'Mark as popular' }).getAttribute('aria-checked')).toBe('false')
     expect(input(pro, 'Connected FB & IG Pages').value).toBe('25')
     expect(input(pro, 'Monthly comments').value).toBe('75000')
     expect(input(pro, 'Workspaces').value).toBe('10')
@@ -290,8 +290,8 @@ describe('/admin/settings', () => {
     expect(input(pro, 'Monthly price').className).toContain('rounded-full')
 
     const growth = await card('Growth')
-    expect(within(growth).getByText('Highlighted')).toBeTruthy()
-    expect(within(growth).getByRole('switch', { name: 'Highlight this plan' }).getAttribute('aria-checked')).toBe('true')
+    expect(within(growth).getByText('Popular')).toBeTruthy()
+    expect(within(growth).getByRole('switch', { name: 'Mark as popular' }).getAttribute('aria-checked')).toBe('true')
     expect(within(growth).getByRole('switch', { name: 'White-Label CSV/PDF Agency Reports' }).getAttribute('aria-checked')).toBe('false')
     expect(saveButton(growth).disabled).toBe(true)
     expect(within(growth).getByRole('button', { name: 'Reset' })).toHaveProperty('disabled', true)
@@ -590,8 +590,8 @@ describe('/admin/settings highlighted plan (PR-D9)', () => {
       json({ items: seeded.map((p) => (saved ? { ...p, isHighlighted: p.id === pro.id } : p)) })
     renderSettings()
     const proCard = await card('Pro')
-    fireEvent.click(within(proCard).getByRole('switch', { name: 'Highlight this plan' }))
-    expect(within(proCard).getByText('One plan only: saving it removes the highlight from the others.')).toBeTruthy()
+    fireEvent.click(within(proCard).getByRole('switch', { name: 'Mark as popular' }))
+    expect(within(proCard).getByText('One plan only: saving it removes “popular” from the others. Clients see this plan with the pink button and glow.')).toBeTruthy()
     fireEvent.click(saveButton(proCard))
     await waitFor(() => expect(calls('PATCH')).toHaveLength(1))
     expect(JSON.parse(String(calls('PATCH')[0]?.[1]?.body))).toEqual({ isHighlighted: true })
@@ -599,10 +599,10 @@ describe('/admin/settings highlighted plan (PR-D9)', () => {
     await waitFor(() => expect(calls('GET', PLANS)).toHaveLength(2))
     const growth = await card('Growth')
     await waitFor(() =>
-      expect(within(growth).getByRole('switch', { name: 'Highlight this plan' }).getAttribute('aria-checked')).toBe('false'),
+      expect(within(growth).getByRole('switch', { name: 'Mark as popular' }).getAttribute('aria-checked')).toBe('false'),
     )
-    expect(within(growth).queryByText('Highlighted')).toBeNull()
-    expect(within(proCard).getByText('Highlighted')).toBeTruthy()
+    expect(within(growth).queryByText('Popular')).toBeNull()
+    expect(within(proCard).getByText('Popular')).toBeTruthy()
   })
 
   it('un-highlighting sends false', async () => {
@@ -611,7 +611,7 @@ describe('/admin/settings highlighted plan (PR-D9)', () => {
     patchHandler = (_id, body) => json({ plan: { ...starter, ...(body as Partial<AdminPlan>) } })
     renderSettings()
     const region = await card('Starter')
-    fireEvent.click(within(region).getByRole('switch', { name: 'Highlight this plan' }))
+    fireEvent.click(within(region).getByRole('switch', { name: 'Mark as popular' }))
     fireEvent.click(saveButton(region))
     await waitFor(() => expect(calls('PATCH')).toHaveLength(1))
     expect(JSON.parse(String(calls('PATCH')[0]?.[1]?.body))).toEqual({ isHighlighted: false })
@@ -830,7 +830,7 @@ describe('/admin/settings change history', () => {
       ['Monthly price', '৳1,199', '৳999'],
       ['Badge (English)', 'None', '“Popular”'],
       ['Description (Bangla)', '“পুরনো”', 'None'],
-      ['Highlighted', 'No', 'Yes'],
+      ['Popular', 'No', 'Yes'],
       ['Monthly AI credits', new Intl.NumberFormat('en-BD').format(2500), new Intl.NumberFormat('en-BD').format(5000)],
       ['Monthly comments', new Intl.NumberFormat('en-BD').format(5000), new Intl.NumberFormat('en-BD').format(6000)],
       ['Custom Keyword & BD Phone Blocklist', 'Off', 'On'],

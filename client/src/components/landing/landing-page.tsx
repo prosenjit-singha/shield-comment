@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/card'
 import { useLanguage } from '@/hooks/use-language'
 import type { SubscriptionInterval } from '@/lib/billing-summary'
 import { AD_SPEND, landingPlansQueryOptions, protectedSales, ROAS_ASSUMED, SALES_LOST_PERCENT } from '@/lib/landing'
-import { formatNumber, formatTaka, planButtonVariant, type PublicPlan } from '@/lib/plans'
+import { formatNumber, formatTaka, planButtonShimmer, planButtonVariant, type PublicPlan } from '@/lib/plans'
 import { LANDING_FAQ } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
@@ -417,7 +417,7 @@ function PlanAction({ plan, interval }: { plan: PublicPlan; interval: Subscripti
   if (plan.trial)
     return (
       <div className="flex flex-col gap-1.5">
-        <Button asChild variant={variant} size="lg" className={cn(CTA_CLASS, 'w-full')}>
+        <Button asChild variant={variant} size="lg" className={cn(CTA_CLASS, 'w-full', planButtonShimmer(plan))}>
           <Link to="/register">
             {content(`Start free ${plan.trial.days}-day trial`, `${formatNumber(plan.trial.days, 'bn')} দিনের ফ্রি ট্রায়াল শুরু করুন`)}
           </Link>
@@ -431,7 +431,7 @@ function PlanAction({ plan, interval }: { plan: PublicPlan; interval: Subscripti
       </div>
     )
   return (
-    <Button asChild variant={variant} size="lg" className={cn(CTA_CLASS, 'w-full')}>
+    <Button asChild variant={variant} size="lg" className={cn(CTA_CLASS, 'w-full', planButtonShimmer(plan))}>
       <Link to="/register" search={{ plan: plan.slug, interval }}>
         {content(`Choose ${plan.name}`, `${plan.name} বেছে নিন`)}
       </Link>

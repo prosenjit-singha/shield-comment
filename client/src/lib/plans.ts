@@ -64,7 +64,7 @@ export interface PublicPlan {
   name: string
   badge: PlanText | null
   description: PlanText | null
-  /** The one highlighted plan (PR-D9): strong card + primary button. */
+  /** The one popular plan (PR-D9; "Popular" in the admin editor): pink glow card + secondary button. */
   highlighted: boolean
   monthly: PlanPrice
   /** `null` = no yearly option. */
@@ -84,8 +84,10 @@ export interface PublicPlansResponse {
   contactWhatsapp: string | null
 }
 
-/** The highlighted plan gets the primary button (PR-D9), the others outline. */
-export const planButtonVariant = (plan: PublicPlan) => (plan.highlighted ? 'default' : 'outline')
+/** The popular plan gets the secondary (pink) button (PR-D9), the others outline. */
+export const planButtonVariant = (plan: PublicPlan) => (plan.highlighted ? 'secondary' : 'outline')
+/** The popular plan's button also gets the left-to-right shimmer. */
+export const planButtonShimmer = (plan: PublicPlan) => (plan.highlighted ? 'sheen-sweep' : undefined)
 
 export const plansQueryKey = ['plans'] as const
 

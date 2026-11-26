@@ -246,6 +246,51 @@
   box-decoration-break: clone;
 }
 
+/* A soft highlight sweeping left to right across a filled button (the popular plan's button). */
+@utility sheen-sweep {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+    translate: -100% 0;
+    animation: sheen-sweep-move 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+}
+@keyframes sheen-sweep-move {
+  0% {
+    translate: -100% 0;
+  }
+  55%,
+  100% {
+    translate: 100% 0;
+  }
+}
+
+/* Recolours glow-wave with the secondary (pink) brand colour: the popular plan card. Use beside glow-wave. */
+@utility glow-secondary {
+  --glow-core: color-mix(in srgb, var(--secondary) 12%, white);
+  --glow-core-soft: color-mix(in srgb, var(--secondary) 38%, white);
+  --glow-near: color-mix(in srgb, var(--secondary) 60%, white);
+  --glow-mid: color-mix(in srgb, var(--secondary) 35%, white);
+  --glow-far: color-mix(in srgb, var(--secondary) 14%, transparent);
+  @variant dark {
+    --glow-core: color-mix(in srgb, var(--secondary) 18%, white);
+    --glow-core-soft: color-mix(in srgb, var(--secondary) 70%, white);
+    --glow-near: var(--secondary);
+    --glow-mid: oklch(from var(--secondary) 0.5 0.22 h);
+    --glow-far: oklch(from var(--secondary) 0.38 0.2 h / 0.6);
+  }
+}
+
 /* Glow card: a U-shaped primary glow that hugs the bottom edge and climbs the left and right edges,
    with a near-white core along the very bottom. Two layers, each a bottom-up gradient cut by an elliptical
    mask centred on the top edge (the mask is what makes the U). Sits above the card's own background and

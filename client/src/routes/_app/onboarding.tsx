@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowRight, Check } from 'lucide-react'
+import { FacebookIcon } from '@/components/meta/brand-icons'
 import {
   ImpersonationConnectNotice,
   MetaConnectButton,
@@ -10,7 +11,7 @@ import { MetaNotice, MetaReturnNotices, PagesLoadErrorNotice } from '@/component
 import { PageLimitPill } from '@/components/meta/page-identity'
 import { PageToggleRow } from '@/components/meta/page-toggle-row'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import { useMetaConnect } from '@/hooks/use-meta-connect'
@@ -52,13 +53,15 @@ function OnboardingPage() {
   const impersonated = Boolean(session.session.impersonatedBy)
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 py-2 sm:py-6">
-      <header className="flex flex-col gap-2 text-center sm:text-left">
-        <p className="text-sm font-medium text-primary">{content('Get started', 'শুরু করুন')}</p>
-        <h1 className="text-2xl page-title text-balance sm:text-3xl">
+    <div className="flex w-full flex-col gap-6 py-2 sm:py-6">
+      <header className="flex flex-col items-center gap-2 text-center">
+        <p className="rounded-full bg-foreground/6 px-3 py-1 text-xs font-medium text-muted-foreground">
+          {content('Get started', 'শুরু করুন')}
+        </p>
+        <h1 className="mx-auto text-2xl page-title text-balance sm:text-3xl">
           {content('Connect your Facebook Page and Instagram', 'আপনার ফেসবুক পেজ ও ইনস্টাগ্রাম কানেক্ট করুন')}
         </h1>
-        <p className="text-sm text-pretty text-muted-foreground">
+        <p className="max-w-xl text-[15px] text-pretty text-muted-foreground">
           {content(
             'ShieldComment hides scam and abusive comments on the Pages and Instagram accounts you connect.',
             'আপনি যে পেজ ও ইনস্টাগ্রাম অ্যাকাউন্ট কানেক্ট করবেন, সেখানে ShieldComment স্ক্যাম ও আপত্তিকর কমেন্ট হাইড করবে।',
@@ -117,91 +120,93 @@ function OnboardingWizard({
 
       <MetaReturnNotices search={search} connection={pages.data?.connection} />
 
-      <Card className="gap-4 rounded-3xl">
-        <CardHeader className="gap-1.5">
-          <CardTitle>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <StepBadge step={1} done={connected} />
-              {connected
-                ? content('Facebook connected', 'ফেসবুক কানেক্ট হয়েছে')
-                : content('Connect Facebook', 'ফেসবুক কানেক্ট করুন')}
-            </h2>
-          </CardTitle>
-          <CardDescription className="text-pretty">
+      <Card className="gap-0 rounded-2xl p-2">
+        <div className="px-4 pt-3.5 pb-4">
+          <h2 className="flex items-center gap-2.5 text-xl font-medium">
+            <StepBadge step={1} done={connected} />
             {connected
-              ? content(
-                  'Added a Page or linked an Instagram account on Facebook? Reconnect to bring it in.',
-                  'ফেসবুকে নতুন পেজ যোগ করেছেন বা ইনস্টাগ্রাম অ্যাকাউন্ট যুক্ত করেছেন? সেটি আনতে আবার কানেক্ট করুন।',
-                )
-              : content(
-                  'Log in with Facebook and pick the Pages to protect. Instagram business accounts linked to those Pages come along automatically.',
-                  'ফেসবুক দিয়ে লগ ইন করে যে পেজগুলো সুরক্ষিত রাখতে চান সেগুলো বেছে নিন। ওই পেজগুলোর সাথে যুক্ত ইনস্টাগ্রাম বিজনেস অ্যাকাউন্টও স্বয়ংক্রিয়ভাবে যুক্ত হবে।',
-                )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {!connected && (
-            <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                {content('You are an admin of the Facebook Page.', 'আপনি ফেসবুক পেজটির অ্যাডমিন।')}
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                {content(
-                  'For Instagram: a Business or Creator account linked to that Page.',
-                  'ইনস্টাগ্রামের জন্য: ওই পেজের সাথে যুক্ত একটি বিজনেস বা ক্রিয়েটর অ্যাকাউন্ট।',
-                )}
-              </li>
-            </ul>
-          )}
+              ? content('Facebook connected', 'ফেসবুক কানেক্ট হয়েছে')
+              : content('Connect Facebook', 'ফেসবুক কানেক্ট করুন')}
+          </h2>
+        </div>
+        <Card variant="inner" className="gap-4 rounded-xl p-4">
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-foreground/6 text-foreground">
+              <FacebookIcon className="size-5" />
+            </span>
+            <div className="flex min-w-0 flex-col gap-3">
+              <p className="text-sm text-pretty text-muted-foreground">
+                {connected
+                  ? content(
+                      'Added a Page or linked an Instagram account on Facebook? Reconnect to bring it in.',
+                      'ফেসবুকে নতুন পেজ যোগ করেছেন বা ইনস্টাগ্রাম অ্যাকাউন্ট যুক্ত করেছেন? সেটি আনতে আবার কানেক্ট করুন।',
+                    )
+                  : content(
+                      'Log in with Facebook and pick the Pages to protect. Instagram business accounts linked to those Pages come along automatically.',
+                      'ফেসবুক দিয়ে লগ ইন করে যে পেজগুলো সুরক্ষিত রাখতে চান সেগুলো বেছে নিন। ওই পেজগুলোর সাথে যুক্ত ইনস্টাগ্রাম বিজনেস অ্যাকাউন্টও স্বয়ংক্রিয়ভাবে যুক্ত হবে।',
+                    )}
+              </p>
+              {!connected && (
+                <ul className="flex flex-col gap-2 text-sm text-foreground">
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    {content('You are an admin of the Facebook Page.', 'আপনি ফেসবুক পেজটির অ্যাডমিন।')}
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    {content(
+                      'For Instagram: a Business or Creator account linked to that Page.',
+                      'ইনস্টাগ্রামের জন্য: ওই পেজের সাথে যুক্ত একটি বিজনেস বা ক্রিয়েটর অ্যাকাউন্ট।',
+                    )}
+                  </li>
+                </ul>
+              )}
+            </div>
+          </div>
           {impersonated ? (
             <ImpersonationConnectNotice />
           ) : (
-            <div>
-              <MetaConnectButton
-                connect={connect}
-                variant={connected ? 'outline' : 'default'}
-                label={
-                  connected
-                    ? content('Reconnect Facebook', 'আবার ফেসবুক কানেক্ট করুন')
-                    : content('Continue with Facebook', 'ফেসবুক দিয়ে চালিয়ে যান')
-                }
-              />
-            </div>
+            <MetaConnectButton
+              connect={connect}
+              variant={connected ? 'outline' : 'default'}
+              className="w-full sm:w-fit"
+              label={
+                connected
+                  ? content('Reconnect Facebook', 'আবার ফেসবুক কানেক্ট করুন')
+                  : content('Continue with Facebook', 'ফেসবুক দিয়ে চালিয়ে যান')
+              }
+            />
           )}
           <MetaConnectError connect={connect} />
-        </CardContent>
+        </Card>
       </Card>
 
-      <Card className="gap-4 rounded-3xl">
-        <CardHeader className="gap-1.5">
-          <CardTitle>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
+      <Card className="gap-0 rounded-2xl p-2">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-4 pt-3.5 pb-4">
+          <div className="min-w-0 flex-1 basis-64">
+            <h2 className="flex items-center gap-2.5 text-xl font-medium">
               <StepBadge step={2} done={activeCount > 0} />
               {content('Choose Pages to protect', 'কোন পেজ সুরক্ষিত রাখবেন বেছে নিন')}
             </h2>
-          </CardTitle>
-          <CardDescription className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-pretty">
+            <p className="mt-1 text-sm text-pretty text-muted-foreground">
               {content(
                 'New Pages start switched off. Switch on the ones ShieldComment should watch.',
                 'নতুন পেজ বন্ধ অবস্থায় থাকে। যেগুলো ShieldComment নজরে রাখবে সেগুলো চালু করুন।',
               )}
-            </span>
-            {pageLimit ? <PageLimitPill pageLimit={pageLimit} /> : null}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {pages.isPending ? (
-            <div className="flex flex-col gap-3" aria-busy="true">
-              <Skeleton className="h-16 w-full rounded-2xl" />
-              <Skeleton className="h-16 w-full rounded-2xl" />
-            </div>
-          ) : pages.isError ? (
-            <PagesLoadErrorNotice error={pages.error} retrying={pages.isFetching} onRetry={() => void pages.refetch()} />
-          ) : items.length === 0 ? (
-            <p className="rounded-2xl border border-dashed px-4 py-6 text-center text-sm text-pretty text-muted-foreground">
+            </p>
+          </div>
+          {pageLimit ? <PageLimitPill pageLimit={pageLimit} className="border-transparent bg-foreground/6" /> : null}
+        </div>
+        {pages.isPending ? (
+          <div className="flex flex-col gap-2.5" aria-busy="true">
+            <Skeleton className="h-18 w-full rounded-xl bg-foreground/6" />
+            <Skeleton className="h-18 w-full rounded-xl bg-foreground/6" />
+          </div>
+        ) : pages.isError ? (
+          <PagesLoadErrorNotice error={pages.error} retrying={pages.isFetching} onRetry={() => void pages.refetch()} />
+        ) : items.length === 0 ? (
+          <Card variant="inner" className="rounded-xl px-6 py-8">
+            <p className="mx-auto max-w-md text-center text-sm text-pretty text-muted-foreground">
               {search.meta === 'connected'
                 ? content(
                     'Facebook didn’t share any Pages with us. Reconnect and select at least one Page in the Facebook window.',
@@ -212,25 +217,25 @@ function OnboardingWizard({
                     'ফেসবুক কানেক্ট করার পর আপনার পেজগুলো এখানে দেখাবে।',
                   )}
             </p>
-          ) : (
-            <ul className="flex flex-col gap-3" aria-label={content('Your Pages', 'আপনার পেজসমূহ')}>
-              {items.map((page) => (
-                <PageToggleRow
-                  key={page.id}
-                  page={page}
-                  disabled={toggle.isPending}
-                  pending={toggle.isPending && toggle.variables?.page.id === page.id}
-                  failure={
-                    !toggle.isPending && toggle.error && toggle.variables?.page.id === page.id
-                      ? { error: toggle.error, target: toggle.variables.isActive }
-                      : null
-                  }
-                  onToggle={(isActive) => toggle.mutate({ page, isActive })}
-                />
-              ))}
-            </ul>
-          )}
-        </CardContent>
+          </Card>
+        ) : (
+          <ul className="flex flex-col gap-2.5" aria-label={content('Your Pages', 'আপনার পেজসমূহ')}>
+            {items.map((page) => (
+              <PageToggleRow
+                key={page.id}
+                page={page}
+                disabled={toggle.isPending}
+                pending={toggle.isPending && toggle.variables?.page.id === page.id}
+                failure={
+                  !toggle.isPending && toggle.error && toggle.variables?.page.id === page.id
+                    ? { error: toggle.error, target: toggle.variables.isActive }
+                    : null
+                }
+                onToggle={(isActive) => toggle.mutate({ page, isActive })}
+              />
+            ))}
+          </ul>
+        )}
       </Card>
 
       <WizardFooter canFinish={activeCount > 0} />
@@ -243,7 +248,7 @@ function StepBadge({ step, done }: { step: number; done: boolean }) {
     <span
       className={cn(
         'flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-        done ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+        done ? 'bg-primary/10 text-primary' : 'bg-foreground/6 text-muted-foreground',
       )}
       aria-hidden
     >
@@ -260,7 +265,7 @@ function Stepper({ current }: { current: 1 | 2 | 3 }) {
     content('Finish', 'শেষ'),
   ]
   return (
-    <ol aria-label={content('Setup steps', 'সেটআপের ধাপ')} className="grid grid-cols-3 gap-2">
+    <ol aria-label={content('Setup steps', 'সেটআপের ধাপ')} className="mx-auto flex w-fit max-w-full gap-1 rounded-full bg-foreground/6 p-1 text-sm font-medium">
       {steps.map((label, index) => {
         const step = index + 1
         const state = step < current ? 'done' : step === current ? 'current' : 'upcoming'
@@ -269,14 +274,10 @@ function Stepper({ current }: { current: 1 | 2 | 3 }) {
             key={label}
             aria-current={state === 'current' ? 'step' : undefined}
             data-state={state}
-            className={cn(
-              'flex items-center justify-center gap-2 rounded-full border px-3 py-2 text-xs font-medium sm:text-sm',
-              state === 'current' && 'border-primary bg-primary text-primary-foreground',
-              state === 'done' && 'border-primary/30 bg-primary/10 text-primary',
-              state === 'upcoming' && 'bg-card text-muted-foreground',
-            )}
+            // Same segmented rail as the Monthly / Yearly switch: the current step is the raised pill.
+            className="flex h-10 min-w-0 items-center gap-1.5 rounded-full px-3 text-muted-foreground transition-colors data-[state=current]:bg-card data-[state=current]:text-foreground data-[state=current]:shadow-xs sm:px-4 dark:data-[state=current]:bg-muted dark:data-[state=current]:inset-shadow-[0_1px_0_0_var(--glass-soft-top)]"
           >
-            {state === 'done' ? <Check className="size-4" aria-hidden /> : null}
+            {state === 'done' ? <Check className="size-4 shrink-0" aria-hidden /> : null}
             <span className="truncate">{label}</span>
           </li>
         )

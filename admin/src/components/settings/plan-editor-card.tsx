@@ -37,7 +37,7 @@ import { ApiError } from '@/lib/api'
  * One plan's editor. The draft lives in the page (so leaving with unsaved changes can be
  * blocked); `undefined` = pristine, the card then shows the stored plan as it is.
  * Save sends only the changed fields (`planPatch`). PR-T5: prices, card text (badge +
- * description, en + bn) and "Highlight this plan" (saving `true` clears the others on the
+ * description, en + bn) and "Mark as popular" (saving `true` clears the others on the
  * server; the list refetch after every save shows that). Offers and trials are promotions.
  */
 export function PlanEditorCard({
@@ -155,7 +155,7 @@ export function PlanEditorCard({
                 )}
                 {plan.isHighlighted && (
                   <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                    Highlighted
+                    Popular
                   </span>
                 )}
               </div>
@@ -213,10 +213,10 @@ export function PlanEditorCard({
               />
               <div className="flex min-w-0 flex-col gap-0.5">
                 <Label htmlFor={`${id}-highlight`} className="leading-snug">
-                  Highlight this plan
+                  Mark as popular
                 </Label>
                 <span id={`${id}-highlight-hint`} className="text-xs text-muted-foreground">
-                  One plan only: saving it removes the highlight from the others.
+                  One plan only: saving it removes “popular” from the others. Clients see this plan with the pink button and glow.
                 </span>
               </div>
             </div>

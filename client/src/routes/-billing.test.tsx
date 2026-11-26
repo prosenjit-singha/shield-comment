@@ -166,6 +166,7 @@ const copy = {
     paused: 'Moderation is paused. Choose a plan and pay to turn it back on. Nothing was deleted.',
     scheduled: (d: string) => `Switches to Growth (Monthly) on ${d}. Already paid.`,
     pending: `A payment of ৳999 is in progress (transaction ${TRAN}). If you closed the payment page, it’s cancelled after 60 minutes.`,
+    currentPlan: 'Current Plan',
     choose: (name: string) => `Choose ${name}`,
     selected: 'Selected',
     current: 'Your current plan',
@@ -223,6 +224,7 @@ const copy = {
     paused: 'মডারেশন বন্ধ আছে। আবার চালু করতে একটি প্ল্যান বেছে পেমেন্ট করুন। কিছুই মুছে যায়নি।',
     scheduled: (d: string) => `${d} তারিখে Growth (মাসিক) প্ল্যানে বদলে যাবে। পেমেন্ট হয়ে গেছে।`,
     pending: `৳৯৯৯ এর একটি পেমেন্ট চলছে (ট্রানজেকশন ${TRAN})। পেমেন্ট পেজ বন্ধ করে থাকলে ৬০ মিনিট পরে এটি বাতিল হয়ে যাবে।`,
+    currentPlan: 'বর্তমান প্ল্যান',
     choose: (name: string) => `${name} বেছে নিন`,
     selected: 'বাছাই করা হয়েছে',
     current: 'আপনার বর্তমান প্ল্যান',
@@ -398,7 +400,7 @@ describe.each(['en', 'bn'] as const)('/billing (%s)', (language) => {
     let code = ''
     billingApi({ coupon: () => error(400, code) })
     renderAppRoute('/billing', language)
-    fireEvent.click(await within(await screen.findByRole('listitem', { name: 'Starter' })).findByRole('button', { name: t.choose('Starter') }))
+    fireEvent.click(await within(await screen.findByRole('listitem', { name: 'Starter' })).findByRole('button', { name: t.currentPlan }))
 
     for (const [next, message] of Object.entries(t.couponErrors)) {
       code = next
@@ -413,7 +415,7 @@ describe.each(['en', 'bn'] as const)('/billing (%s)', (language) => {
     let next: readonly [number, string, string] = t.checkoutErrors[0]
     billingApi({ checkout: () => error(next[0], next[1]) })
     renderAppRoute('/billing', language)
-    fireEvent.click(await within(await screen.findByRole('listitem', { name: 'Starter' })).findByRole('button', { name: t.choose('Starter') }))
+    fireEvent.click(await within(await screen.findByRole('listitem', { name: 'Starter' })).findByRole('button', { name: t.currentPlan }))
 
     for (const item of t.checkoutErrors) {
       next = item
