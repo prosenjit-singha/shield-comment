@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { LifeBuoy, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { DashboardError } from '@/components/dashboard/dashboard-charts'
-import { NewReplyBadge, NewTicketForm, ReadOnlyNotice, StatusPill, TicketThread } from '@/components/support/ticket-views'
+import { NewReplyBadge, NewTicketForm, ReadOnlyNotice, SECTION_TITLE, StatusPill, TicketThread } from '@/components/support/ticket-views'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import { toApiError } from '@/lib/api'
@@ -28,88 +29,111 @@ function SupportPage() {
   const impersonated = Boolean(session.session.impersonatedBy)
   const { ticket } = Route.useSearch()
   const navigate = Route.useNavigate()
-  const open = (id: string | undefined) => void navigate({ search: { ticket: id } })
+  // Lives here so the "New ticket" button can sit in the page header; closed again whenever a ticket opens.
+  const [creating, setCreating] = useState(false)
+  const open = (id: string | undefined) => {
+    setCreating(false)
+    void navigate({ search: { ticket: id } })
+  }
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl page-title">{content('Support', 'সাপোর্ট')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {content('Ask our team for help and follow the replies.', 'আমাদের টিমের কাছে সাহায্য চান এবং উত্তরগুলো দেখুন।')}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div>
+          <h1 className="text-[22px] leading-7 page-title">{content('Support', 'সাপোর্ট')}</h1>
+          <p className="mt-1 text-[15px] text-muted-foreground">
+            {content('Ask our team for help and follow the replies.', 'আমাদের টিমের কাছে সাহায্য চান এবং উত্তরগুলো দেখুন।')}
+          </p>
+        </div>
+        {workspaceId && !ticket && !impersonated && !creating ? (
+          <Button className="h-10 px-5" onClick={() => setCreating(true)}>
+            <Plus aria-hidden />
+            {content('New ticket', 'নতুন টিকিট')}
+          </Button>
+        ) : null}
       </div>
       {!workspaceId ? (
-        <p className="rounded-3xl border bg-card p-6 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {content('No workspace is selected for this account yet.', 'এই অ্যাকাউন্টে এখনো কোনো ওয়ার্কস্পেস বেছে নেওয়া হয়নি।')}
         </p>
       ) : ticket ? (
         <TicketThread workspaceId={workspaceId} ticketId={ticket} impersonated={impersonated} onBack={() => open(undefined)} />
       ) : (
-        <TicketList workspaceId={workspaceId} impersonated={impersonated} onOpen={open} />
+        <>
+          {impersonated ? (
+            <ReadOnlyNotice />
+          ) : creating ? (
+            <NewTicketForm workspaceId={workspaceId} onCancel={() => setCreating(false)} onCreated={open} />
+          ) : null}
+          <TicketList workspaceId={workspaceId} onOpen={open} />
+        </>
       )}
     </div>
   )
 }
 
-function TicketList({ workspaceId, impersonated, onOpen }: { workspaceId: string; impersonated: boolean; onOpen: (id: string) => void }) {
+function TicketList({ workspaceId, onOpen }: { workspaceId: string; onOpen: (id: string) => void }) {
   const { content, language } = useLanguage()
   const list = useQuery(ticketsQueryOptions(workspaceId))
-  const [creating, setCreating] = useState(false)
   const items = list.data?.items ?? []
 
-  return (
-    <>
-      {impersonated ? (
-        <ReadOnlyNotice />
-      ) : creating ? (
-        <NewTicketForm workspaceId={workspaceId} onCancel={() => setCreating(false)} onCreated={onOpen} />
-      ) : (
-        <Button className="h-10 self-start px-5" onClick={() => setCreating(true)}>
-          <Plus aria-hidden />
-          {content('New ticket', 'নতুন টিকিট')}
-        </Button>
-      )}
+  if (list.isError && !list.data)
+    return (
+      <DashboardError
+        title={content('Couldn’t load your tickets', 'আপনার টিকিট লোড করা যায়নি')}
+        message={loadErrorMessage(toApiError(list.error), content)}
+        onRetry={() => void list.refetch()}
+        retrying={list.isFetching}
+      />
+    )
 
-      {list.isError && !list.data ? (
-        <DashboardError
-          title={content('Couldn’t load your tickets', 'আপনার টিকিট লোড করা যায়নি')}
-          message={loadErrorMessage(toApiError(list.error), content)}
-          onRetry={() => void list.refetch()}
-          retrying={list.isFetching}
-        />
-      ) : list.isPending ? (
-        <div className="flex flex-col gap-3">
+  return (
+    // One glass section; each ticket is an inner card (rounded-2xl − p-2 = rounded-xl).
+    <Card className="gap-0 rounded-2xl p-2">
+      <div className="px-4 pt-3.5 pb-4">
+        <h2 className={SECTION_TITLE}>{content('Tickets', 'টিকিট')}</h2>
+      </div>
+      {list.isPending ? (
+        <div className="flex flex-col gap-2.5">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} data-testid="ticket-skeleton" className="h-20 w-full rounded-3xl" />
+            <Skeleton key={i} data-testid="ticket-skeleton" className="h-18 w-full rounded-xl bg-foreground/6" />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className="rounded-3xl border bg-card p-6 text-center text-sm text-muted-foreground">
-          {content('No tickets yet. Open one when you need help.', 'এখনো কোনো টিকিট নেই। সাহায্য দরকার হলে একটি টিকিট খুলুন।')}
-        </p>
+        <Card variant="inner" className="flex-row items-center gap-3 rounded-xl p-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-foreground/6">
+            <LifeBuoy className="size-4" aria-hidden />
+          </span>
+          <p className="text-sm text-pretty text-muted-foreground">
+            {content('No tickets yet. Open one when you need help.', 'এখনো কোনো টিকিট নেই। সাহায্য দরকার হলে একটি টিকিট খুলুন।')}
+          </p>
+        </Card>
       ) : (
-        <ul aria-label={content('Tickets', 'টিকিট')} className="flex flex-col gap-3">
+        <ul aria-label={content('Tickets', 'টিকিট')} className="flex flex-col gap-2.5">
           {items.map((item) => (
             <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => onOpen(item.id)}
-                className="flex w-full flex-col gap-2 rounded-3xl border bg-card p-4 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-5"
-              >
-                <span className="flex flex-wrap items-center gap-2">
-                  <StatusPill status={item.status} />
-                  {item.hasNewReply ? <NewReplyBadge /> : null}
-                  <span className="text-xs text-muted-foreground">{categoryLabel(item.category, content)}</span>
-                </span>
-                <span className="font-medium text-balance">{item.subject}</span>
-                <span className="text-xs text-muted-foreground">
-                  {item.requester.name} · {formatCommentTime(item.lastMessageAt ?? item.createdAt, language)}
-                </span>
-              </button>
+              <Card variant="inner" className="gap-0 rounded-xl py-0">
+                <button
+                  type="button"
+                  onClick={() => onOpen(item.id)}
+                  className="flex w-full flex-col gap-2.5 rounded-[inherit] p-4 text-left transition-colors outline-none hover:bg-foreground/4 focus-visible:bg-foreground/4 focus-visible:inset-ring-2 focus-visible:inset-ring-ring/60 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                >
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <span className="text-sm font-medium text-balance wrap-anywhere">{item.subject}</span>
+                    <span className="text-xs text-muted-foreground">
+                      <span>{categoryLabel(item.category, content)}</span> · {item.requester.name} · {formatCommentTime(item.lastMessageAt ?? item.createdAt, language)}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 flex-wrap items-center gap-2">
+                    {item.hasNewReply ? <NewReplyBadge /> : null}
+                    <StatusPill status={item.status} />
+                  </span>
+                </button>
+              </Card>
             </li>
           ))}
         </ul>
       )}
-    </>
+    </Card>
   )
 }

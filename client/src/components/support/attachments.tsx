@@ -6,7 +6,7 @@ import type { usePickedImages } from '@/components/support/use-picked-images'
 import { ATTACHMENT_TYPES, ATTACHMENTS_MAX, type TicketAttachment } from '@/lib/support-tickets'
 import { cn } from '@/lib/utils'
 
-const tile = 'size-24 overflow-hidden rounded-2xl border bg-muted'
+const tile = 'size-24 overflow-hidden rounded-md border border-border bg-foreground/6'
 
 /** A sent image: fixed-size tile (no layout shift), opens full size in a new tab. */
 export function AttachmentThumb({ attachment, index }: { attachment: TicketAttachment; index: number }) {
@@ -47,15 +47,18 @@ export function AttachmentPicker({ picked, disabled }: { picked: ReturnType<type
       {picked.images.length > 0 ? (
         <ul className="flex flex-wrap gap-2" aria-label={content('Screenshots to send', 'যে স্ক্রিনশট পাঠানো হবে')}>
           {picked.images.map((image, index) => (
-            <li key={image.url} className="relative">
-              <img src={image.url} alt={image.file.name} width={96} height={96} className={cn(tile, 'object-cover')} />
+            <li key={image.url} className="flex h-10 max-w-full items-center gap-2 rounded-full bg-foreground/6 pl-1">
+              <img src={image.url} alt={image.file.name} width={32} height={32} className="size-8 shrink-0 rounded-full border border-border object-cover" />
+              <span className="max-w-40 truncate text-xs font-medium" aria-hidden>
+                {image.file.name}
+              </span>
               <button
                 type="button"
                 onClick={() => picked.remove(image.url)}
                 aria-label={content(`Remove screenshot ${index + 1} (${image.file.name})`, `স্ক্রিনশট ${index + 1} সরান (${image.file.name})`)}
-                className="absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full border bg-background text-foreground shadow-sm"
+                className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-foreground/6 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <X className="size-3.5" aria-hidden />
+                <X className="size-4" aria-hidden />
               </button>
             </li>
           ))}
@@ -78,7 +81,7 @@ export function AttachmentPicker({ picked, disabled }: { picked: ReturnType<type
         <Button
           type="button"
           variant="outline"
-          size="sm"
+          className="h-10 px-4"
           disabled={disabled || picked.images.length >= ATTACHMENTS_MAX}
           onClick={() => input.current?.click()}
         >
