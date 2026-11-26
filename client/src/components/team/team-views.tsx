@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Crown, LoaderCircle, LogOut, Mail, RotateCw, UserPlus, X } from 'lucide-react'
+import { Crown, LoaderCircle, LogOut, Mail, MailCheck, RotateCw, UserPlus, X } from 'lucide-react'
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react'
 import { DashboardError } from '@/components/dashboard/dashboard-charts'
 import { MetaNotice } from '@/components/meta/meta-notice'
+import { PlanNote } from '@/components/rules/rules-form'
+import { SettingsSection as Section, TILE_CLASS } from '@/components/settings/settings-section'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -47,31 +50,16 @@ import { setActiveWorkspace, workspacesQueryOptions } from '@/lib/workspaces'
 
 const ROLE_CLASS: Record<TeamRole, string> = {
   owner: 'bg-primary/10 text-primary',
-  admin: 'bg-accent/40 text-accent-foreground',
-  moderator: 'bg-muted text-muted-foreground',
+  admin: 'bg-foreground/6 text-foreground',
+  moderator: 'bg-foreground/6 text-muted-foreground',
 }
 
 function RolePill({ role }: { role: TeamRole }) {
   const { content } = useLanguage()
   return (
-    <span data-role={role} className={cn('inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium', ROLE_CLASS[role])}>
+    <span data-role={role} className={cn('inline-flex h-6.5 shrink-0 items-center rounded-full px-2.5 text-xs font-medium', ROLE_CLASS[role])}>
       {roleLabel(role, content)}
     </span>
-  )
-}
-
-function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  const id = useId()
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-3xl border bg-card p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id={id} className="text-lg font-semibold">
-          {title}
-        </h2>
-        {action}
-      </div>
-      {children}
-    </section>
   )
 }
 
@@ -108,9 +96,9 @@ export function TeamScreen({ workspaceId, userId, impersonated }: { workspaceId:
     )
   if (team.isPending)
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} data-testid="team-skeleton" className="h-32 w-full rounded-3xl" />
+          <Skeleton key={i} data-testid="team-skeleton" className="h-32 w-full rounded-2xl bg-foreground/6" />
         ))}
       </div>
     )
@@ -242,123 +230,129 @@ function TeamManager({
           ) : null
         }
       >
-        <SeatMeter seats={team.seats} />
-        <p id={seatNoteId} data-testid="seat-note" data-state={seats} className={cn('text-sm text-pretty', inviteBlocked ? 'text-foreground' : 'text-muted-foreground')}>
-          {seatMessage(team.seats, content, language)}
-          {seats === 'no_plan' || seats === 'full' || seats === 'over' ? (
-            <>
-              {' '}
-              <Link to="/plans" className="font-medium text-primary underline-offset-4 hover:underline">
-                {content('See plans', 'প্ল্যান দেখুন')}
-              </Link>
-            </>
-          ) : null}
-        </p>
+        <Card variant="inner" className="gap-4 rounded-xl p-4">
+          <SeatMeter seats={team.seats} />
+          <div id={seatNoteId} data-state={seats}>
+            {inviteBlocked ? (
+              <PlanNote testId="seat-note" className="rounded-md">
+                {seatMessage(team.seats, content, language)}{' '}
+                <Link to="/plans" className="font-medium text-primary underline-offset-4 hover:underline">
+                  {content('See plans', 'প্ল্যান দেখুন')}
+                </Link>
+              </PlanNote>
+            ) : (
+              <p data-testid="seat-note" className="text-sm text-pretty text-muted-foreground">
+                {seatMessage(team.seats, content, language)}
+              </p>
+            )}
+          </div>
+        </Card>
       </Section>
 
       <Section title={content('Members', 'সদস্য')}>
-        <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-muted-foreground">
-              <tr>
-                <th scope="col" className="pb-2 font-medium">
-                  {content('Member', 'সদস্য')}
-                </th>
-                <th scope="col" className="pb-2 font-medium">
-                  {content('Role', 'রোল')}
-                </th>
-                <th scope="col" className="hidden pb-2 font-medium sm:table-cell">
-                  {content('Joined', 'যোগ দিয়েছেন')}
-                </th>
-                <th scope="col" className="pb-2 text-right font-medium">
-                  <span className="sr-only">{content('Actions', 'অ্যাকশন')}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {team.members.map((member) => {
-                const allowed = memberActions(viewer, member.role)
-                const self = member.userId === userId
-                const other: AssignableRole = member.role === 'admin' ? 'moderator' : 'admin'
-                return (
-                  <tr key={member.memberId} data-member={member.memberId}>
-                    <td className="py-3 pr-3">
-                      <span className="flex flex-col">
-                        <span className="font-medium">
-                          {member.name}
-                          {self ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">{content('(you)', '(আপনি)')}</span> : null}
-                        </span>
-                        <span className="text-xs break-all text-muted-foreground">{member.email}</span>
-                      </span>
-                    </td>
-                    <td className="py-3 pr-3">
-                      <RolePill role={member.role} />
-                    </td>
-                    <td className="hidden py-3 pr-3 text-muted-foreground sm:table-cell">{formatCommentTime(member.joinedAt, language)}</td>
-                    <td className="py-3">
-                      <span className="flex flex-wrap justify-end gap-2">
-                        {viewer === 'owner' && self && team.members.length > 1 ? (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-8 px-3"
-                            onClick={() => {
-                              setNotice(null)
-                              setTransfer((state) => ({ open: true, key: state.key + 1 }))
-                            }}
-                          >
-                            <Crown aria-hidden />
-                            {content('Transfer ownership', 'মালিকানা হস্তান্তর')}
-                          </Button>
-                        ) : null}
-                        {allowed.changeRole ? (
-                          <Button variant="outline" size="sm" className="h-8 px-3" onClick={() => openConfirm({ kind: 'role', member, role: other })}>
-                            {other === 'admin' ? content('Make admin', 'অ্যাডমিন করুন') : content('Make moderator', 'মডারেটর করুন')}
-                          </Button>
-                        ) : null}
-                        {allowed.remove ? (
-                          <Button variant="ghost" size="sm" className="h-8 px-3 text-destructive" onClick={() => openConfirm({ kind: 'remove', member })}>
-                            {content('Remove', 'সরান')}
-                          </Button>
-                        ) : null}
-                      </span>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+        {/* A table for assistive tech (explicit roles), laid out as inner-card rows so it wraps at phone width. */}
+        <div role="table" aria-label={content('Members', 'সদস্য')} className="flex flex-col gap-2.5">
+          <div role="row" className="sr-only">
+            <span role="columnheader">{content('Member', 'সদস্য')}</span>
+            <span role="columnheader">{content('Role', 'রোল')}</span>
+            <span role="columnheader">{content('Joined', 'যোগ দিয়েছেন')}</span>
+            <span role="columnheader">{content('Actions', 'অ্যাকশন')}</span>
+          </div>
+          {team.members.map((member) => {
+            const allowed = memberActions(viewer, member.role)
+            const self = member.userId === userId
+            const other: AssignableRole = member.role === 'admin' ? 'moderator' : 'admin'
+            return (
+              <Card key={member.memberId} variant="inner" role="row" data-member={member.memberId} className="flex-row flex-wrap items-center gap-x-4 gap-y-3 rounded-xl p-3 sm:p-4">
+                <span role="cell" className="flex min-w-0 flex-1 items-center gap-3">
+                  <span aria-hidden className={TILE_CLASS}>
+                    {member.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-sm font-medium">
+                      {member.name}
+                      {self ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">{content('(you)', '(আপনি)')}</span> : null}
+                    </span>
+                    <span className="text-xs break-all text-muted-foreground">{member.email}</span>
+                  </span>
+                </span>
+                <span role="cell" className="flex lg:w-28">
+                  <RolePill role={member.role} />
+                </span>
+                <span role="cell" className="hidden w-44 text-sm text-muted-foreground lg:block">
+                  {formatCommentTime(member.joinedAt, language)}
+                </span>
+                <span role="cell" className="flex flex-wrap gap-2 empty:hidden max-sm:w-full sm:justify-end lg:w-80 lg:empty:block">
+                  {viewer === 'owner' && self && team.members.length > 1 ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-10 px-4"
+                      onClick={() => {
+                        setNotice(null)
+                        setTransfer((state) => ({ open: true, key: state.key + 1 }))
+                      }}
+                    >
+                      <Crown aria-hidden />
+                      {content('Transfer ownership', 'মালিকানা হস্তান্তর')}
+                    </Button>
+                  ) : null}
+                  {allowed.changeRole ? (
+                    <Button variant="outline" size="sm" className="h-10 px-4" onClick={() => openConfirm({ kind: 'role', member, role: other })}>
+                      {other === 'admin' ? content('Make admin', 'অ্যাডমিন করুন') : content('Make moderator', 'মডারেটর করুন')}
+                    </Button>
+                  ) : null}
+                  {allowed.remove ? (
+                    <Button variant="destructive" size="sm" className="h-10 px-4" onClick={() => openConfirm({ kind: 'remove', member })}>
+                      {content('Remove', 'সরান')}
+                    </Button>
+                  ) : null}
+                </span>
+              </Card>
+            )
+          })}
         </div>
       </Section>
 
       <Section title={content('Pending invites', 'অপেক্ষমাণ আমন্ত্রণ')}>
         {inviteChange.isError ? <TeamError kind="invite-action-error" error={inviteChange.error} /> : null}
         {team.invitations.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{content('No pending invites.', 'কোনো অপেক্ষমাণ আমন্ত্রণ নেই।')}</p>
+          <Card variant="inner" className="flex-row items-center gap-3 rounded-xl p-4">
+            <span aria-hidden className={TILE_CLASS}>
+              <MailCheck />
+            </span>
+            <p className="text-sm text-muted-foreground">{content('No pending invites.', 'কোনো অপেক্ষমাণ আমন্ত্রণ নেই।')}</p>
+          </Card>
         ) : (
-          <ul aria-label={content('Pending invites', 'অপেক্ষমাণ আমন্ত্রণ')} className="flex flex-col divide-y">
+          <ul aria-label={content('Pending invites', 'অপেক্ষমাণ আমন্ত্রণ')} className="flex flex-col gap-2.5">
             {team.invitations.map((invite) => {
               const busy = inviteChange.isPending && inviteChange.variables.invite.id === invite.id
               return (
-                <li key={invite.id} data-invite={invite.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <span className="flex min-w-0 flex-col gap-1">
+                <li key={invite.id} data-invite={invite.id}>
+                 <Card variant="inner" className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-xl p-3 sm:p-4">
+                  <span className="flex min-w-0 items-center gap-3">
+                   <span aria-hidden className={TILE_CLASS}>
+                    <Mail />
+                   </span>
+                   <span className="flex min-w-0 flex-col gap-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium break-all">{invite.email}</span>
+                      <span className="text-sm font-medium break-all">{invite.email}</span>
                       <RolePill role={invite.role} />
                     </span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-pretty text-muted-foreground">
                       {content(
                         `Invited by ${invite.inviterName} · expires ${formatCommentTime(invite.expiresAt, language)}`,
                         `আমন্ত্রণ জানিয়েছেন ${invite.inviterName} · মেয়াদ শেষ ${formatCommentTime(invite.expiresAt, language)}`,
                       )}
                     </span>
+                   </span>
                   </span>
                   {canManageInvite(viewer, invite.role) ? (
-                    <span className="flex gap-2">
+                    <span className="flex flex-wrap gap-2 max-sm:w-full">
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 px-3"
+                        className="h-10 px-4"
                         disabled={inviteChange.isPending}
                         aria-busy={busy || undefined}
                         onClick={() => inviteChange.mutate({ kind: 'resend', invite })}
@@ -367,9 +361,9 @@ function TeamManager({
                         {content('Resend', 'আবার পাঠান')}
                       </Button>
                       <Button
-                        variant="ghost"
+                        variant="destructive"
                         size="sm"
-                        className="h-8 px-3 text-destructive"
+                        className="h-10 px-4"
                         disabled={inviteChange.isPending}
                         onClick={() => inviteChange.mutate({ kind: 'cancel', invite })}
                       >
@@ -378,6 +372,7 @@ function TeamManager({
                       </Button>
                     </span>
                   ) : null}
+                 </Card>
                 </li>
               )
             })}
@@ -387,16 +382,18 @@ function TeamManager({
 
       {viewer === 'admin' || viewer === 'moderator' ? (
         <Section title={content('Leave workspace', 'ওয়ার্কস্পেস ছেড়ে দিন')}>
-          <p className="text-sm text-pretty text-muted-foreground">
-            {content(
-              'You lose access to this workspace. The owner or an admin can invite you again.',
-              'আপনি এই ওয়ার্কস্পেসে আর ঢুকতে পারবেন না। মালিক বা অ্যাডমিন আপনাকে আবার আমন্ত্রণ জানাতে পারবেন।',
-            )}
-          </p>
-          <Button variant="outline" className="h-10 self-start px-5 text-destructive" onClick={() => openConfirm({ kind: 'leave' })}>
-            <LogOut aria-hidden />
-            {content('Leave workspace', 'ওয়ার্কস্পেস ছেড়ে দিন')}
-          </Button>
+          <Card variant="inner" className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-xl p-4">
+            <p className="min-w-0 flex-1 basis-64 text-sm text-pretty text-muted-foreground">
+              {content(
+                'You lose access to this workspace. The owner or an admin can invite you again.',
+                'আপনি এই ওয়ার্কস্পেসে আর ঢুকতে পারবেন না। মালিক বা অ্যাডমিন আপনাকে আবার আমন্ত্রণ জানাতে পারবেন।',
+              )}
+            </p>
+            <Button variant="destructive" className="h-10 px-5" onClick={() => openConfirm({ kind: 'leave' })}>
+              <LogOut aria-hidden />
+              {content('Leave workspace', 'ওয়ার্কস্পেস ছেড়ে দিন')}
+            </Button>
+          </Card>
         </Section>
       ) : null}
 
@@ -453,10 +450,10 @@ function SeatMeter({ seats }: { seats: Team['seats'] }) {
         aria-valuemin={0}
         aria-valuemax={limit ?? 0}
         aria-valuenow={used}
-        className="h-2 w-full overflow-hidden rounded-full bg-muted"
+        className="h-2 w-full overflow-hidden rounded-full bg-foreground/6"
       >
         <div
-          className={cn('h-full rounded-full', state === 'under' ? 'bg-primary' : state === 'full' ? 'bg-accent' : 'bg-destructive')}
+          className={cn('h-full rounded-full', state === 'under' ? 'bg-primary' : state === 'full' ? 'bg-warning' : 'bg-destructive')}
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -549,7 +546,7 @@ function InviteDialog({
               id={`${id}-role`}
               value={role}
               onChange={(event) => setRole(event.target.value as AssignableRole)}
-              className="h-10 w-full rounded-full border border-input bg-transparent px-4 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+              className={FIELD_CLASS}
             >
               {roles.map((value) => (
                 <option key={value} value={value}>
@@ -667,7 +664,7 @@ function useSecondsUntil(iso: string | null): number {
 }
 
 const FIELD_CLASS =
-  'h-10 w-full rounded-full border border-input bg-transparent px-4 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30'
+  'h-10 w-full rounded-full border border-input bg-card px-4 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30 dark:inset-shadow-[0_1px_0_0_var(--glass-soft-top)]'
 
 /**
  * M7-T13b (D11 b with verification, M7-D19 a): the owner picks a member and confirms with the current
@@ -798,14 +795,14 @@ function TransferDialog({
           </MetaNotice>
 
           {method.isPending ? (
-            <Skeleton data-testid="transfer-method-skeleton" className="h-24 w-full rounded-2xl" />
+            <Skeleton data-testid="transfer-method-skeleton" className="h-24 w-full rounded-xl bg-foreground/6" />
           ) : method.isError ? (
             <MetaNotice
               tone="error"
               kind="transfer-method-error"
               network={toApiError(method.error).isNetwork}
               action={
-                <Button type="button" variant="outline" size="sm" className="h-9 shrink-0 px-4" disabled={method.isFetching} onClick={() => void method.refetch()}>
+                <Button type="button" variant="outline" size="sm" className="h-10 shrink-0 px-4" disabled={method.isFetching} onClick={() => void method.refetch()}>
                   <RotateCw aria-hidden />
                   {content('Try again', 'আবার চেষ্টা করুন')}
                 </Button>

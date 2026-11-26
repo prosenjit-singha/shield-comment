@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Bell, Check, ExternalLink, LoaderCircle, Mail, MessageCircle, RotateCw, Send, Trash2 } from 'lucide-react'
+import { Check, CircleCheck, CircleDashed, Clock, ExternalLink, LoaderCircle, RotateCw, Send, Trash2, TriangleAlert } from 'lucide-react'
 import { useId, useState } from 'react'
 import { DashboardError } from '@/components/dashboard/dashboard-charts'
 import { MetaNotice } from '@/components/meta/meta-notice'
-import { PlanNote, Section, SwitchRow } from '@/components/rules/rules-form'
+import { PlanNote, SwitchRow } from '@/components/rules/rules-form'
+import { SettingsSection as Section, TILE_CLASS } from '@/components/settings/settings-section'
+import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -65,9 +68,9 @@ export function AlertSettingsScreen({ workspaceId, userId, impersonated }: { wor
     )
   if (!settings.data || !team.data)
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} data-testid="alerts-skeleton" className="h-32 w-full rounded-3xl" />
+          <Skeleton key={i} data-testid="alerts-skeleton" className="h-32 w-full rounded-2xl bg-foreground/6" />
         ))}
       </div>
     )
@@ -174,7 +177,8 @@ function AlertSettingsForm({
         </MetaNotice>
       ) : null}
 
-      <Section icon={Bell} title={content('Scam-spike alerts', 'স্ক্যাম-স্পাইক অ্যালার্ট')} testId="alerts-threshold">
+      <Section title={content('Scam-spike alerts', 'স্ক্যাম-স্পাইক অ্যালার্ট')} testId="alerts-threshold">
+       <Card variant="inner" className="gap-4 rounded-xl p-4">
         <p className="text-sm text-pretty text-muted-foreground">
           {content(
             'We alert you when scam comments pile up within 60 minutes. After an alert, the next one waits at least 60 minutes. Times are Bangladesh time.',
@@ -203,9 +207,11 @@ function AlertSettingsForm({
             </p>
           ) : null}
         </div>
+       </Card>
       </Section>
 
-      <Section icon={Mail} title={content('Email', 'ইমেইল')} testId="alerts-email">
+      <Section title={content('Email', 'ইমেইল')} testId="alerts-email">
+       <Card variant="inner" className="rounded-xl p-4">
         <SwitchRow
           label={content('Email alerts', 'ইমেইল অ্যালার্ট')}
           description={content('Included in every plan. Sent to the people you choose below.', 'সব প্ল্যানে আছে। নিচে বেছে নেওয়া মানুষদের কাছে পাঠানো হয়।')}
@@ -213,11 +219,13 @@ function AlertSettingsForm({
           disabled={disabled}
           onChange={(emailEnabled) => edit({ emailEnabled })}
         />
+       </Card>
         {current.emailEnabled ? (
-          <fieldset className="flex flex-col gap-2" aria-describedby={errors.recipients ? 'alert-recipients-error' : undefined}>
-            <legend className="mb-2 flex w-full items-center justify-between gap-3 text-sm font-medium">
+         <Card variant="inner" className="rounded-xl p-2">
+          <fieldset className="flex min-w-0 flex-col gap-1" aria-describedby={errors.recipients ? 'alert-recipients-error' : undefined}>
+            <legend className="mb-1 flex w-full items-center justify-between gap-3 px-2 pt-2 pb-1 text-sm font-medium">
               <span>{content('Who gets the email', 'কে ইমেইল পাবেন')}</span>
-              <span data-testid="recipient-count" className="rounded-full bg-muted px-3 py-0.5 text-xs text-muted-foreground tabular-nums">
+              <span data-testid="recipient-count" className="rounded-full bg-foreground/6 px-3 py-0.5 text-xs text-muted-foreground tabular-nums">
                 {`${formatCount(current.recipientIds.length, language)} / ${formatCount(MAX_EMAIL_RECIPIENTS, language)}`}
               </span>
             </legend>
@@ -226,7 +234,7 @@ function AlertSettingsForm({
                 key={member.memberId}
                 data-recipient={member.memberId}
                 className={cn(
-                  'flex cursor-pointer items-center gap-3 rounded-2xl border p-3 text-sm transition-colors hover:bg-muted/60',
+                  'flex min-h-14 cursor-pointer items-center gap-3 rounded-lg p-2 text-sm transition-colors hover:bg-foreground/4',
                   'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-70 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50',
                 )}
               >
@@ -239,22 +247,45 @@ function AlertSettingsForm({
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-medium">{member.name}</span>
-                  <span className="truncate text-muted-foreground">{member.email}</span>
+                  <span className="truncate text-xs text-muted-foreground">{member.email}</span>
                 </span>
-                <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{roleLabel(member.role, content)}</span>
+                <span className="shrink-0 rounded-full bg-foreground/6 px-2.5 py-1 text-xs font-medium text-muted-foreground">{roleLabel(member.role, content)}</span>
               </label>
             ))}
             {errors.recipients ? (
-              <p id="alert-recipients-error" className="text-sm text-destructive">
+              <p id="alert-recipients-error" className="px-2 pb-1 text-sm text-destructive">
                 {errors.recipients}
               </p>
             ) : null}
           </fieldset>
+         </Card>
         ) : null}
         <LastAlert alert={lastAlert('EMAIL')} />
       </Section>
 
-      <Section icon={Send} title={content('Telegram', 'টেলিগ্রাম')} testId="alerts-telegram">
+      <Section
+        title={content('Telegram', 'টেলিগ্রাম')}
+        testId="alerts-telegram"
+        action={
+          chats.length > 0 ? (
+            <Badge variant="success">
+              <CircleCheck aria-hidden />
+              {content('Connected', 'যুক্ত আছে')}
+            </Badge>
+          ) : current.telegramEnabled ? (
+            <Badge variant="warning">
+              <TriangleAlert aria-hidden />
+              {content('Not connected', 'যুক্ত নেই')}
+            </Badge>
+          ) : (
+            <Badge variant="pending">
+              <CircleDashed aria-hidden />
+              {content('Not connected', 'যুক্ত নেই')}
+            </Badge>
+          )
+        }
+      >
+       <Card variant="inner" className="rounded-xl p-4">
         <SwitchRow
           label={content('Telegram alerts', 'টেলিগ্রাম অ্যালার্ট')}
           description={content(
@@ -266,8 +297,9 @@ function AlertSettingsForm({
           disabled={disabled || (!settings.telegram.available && !current.telegramEnabled)}
           onChange={(telegramEnabled) => edit({ telegramEnabled })}
         />
+       </Card>
         {!settings.telegram.available ? (
-          <PlanNote testId="telegram-plan-note">
+          <PlanNote testId="telegram-plan-note" className="rounded-xl">
             {content(
               'Telegram alerts are part of the Growth and Pro plans. Your plan sends email alerts only.',
               'টেলিগ্রাম অ্যালার্ট গ্রোথ ও প্রো প্ল্যানে আছে। আপনার প্ল্যানে শুধু ইমেইল অ্যালার্ট পাঠানো হয়।',
@@ -275,31 +307,42 @@ function AlertSettingsForm({
             {plansLink}
           </PlanNote>
         ) : !settings.telegram.configured ? (
-          <PlanNote testId="telegram-not-configured">
+          <PlanNote testId="telegram-not-configured" className="rounded-xl">
             {content('Telegram alerts aren’t available right now. Try again later.', 'টেলিগ্রাম অ্যালার্ট এই মুহূর্তে পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।')}
           </PlanNote>
         ) : null}
 
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">{content('Linked chats', 'যুক্ত চ্যাট')}</h3>
+        <div className="flex flex-col gap-2.5">
+          <h3 className="px-4 pt-1.5 text-sm font-medium">{content('Linked chats', 'যুক্ত চ্যাট')}</h3>
           {chats.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{content('No chat linked yet.', 'এখনো কোনো চ্যাট যুক্ত হয়নি।')}</p>
+            <Card variant="inner" className="flex-row items-center gap-3 rounded-xl p-4">
+              <span aria-hidden className={TILE_CLASS}>
+                <Send />
+              </span>
+              <p className="text-sm text-muted-foreground">{content('No chat linked yet.', 'এখনো কোনো চ্যাট যুক্ত হয়নি।')}</p>
+            </Card>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2.5">
               {chats.map((chat) => (
-                <li key={chat.id} data-chat={chat.id} className="flex items-center justify-between gap-3 rounded-2xl border p-3 text-sm">
-                  <span className="flex min-w-0 flex-col">
-                    <span className="truncate font-medium">{chat.title}</span>
-                    <span className="text-muted-foreground">
+                <li key={chat.id} data-chat={chat.id}>
+                 <Card variant="inner" className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-xl p-3 sm:p-4">
+                  <span className="flex min-w-0 items-center gap-3">
+                   <span aria-hidden className={TILE_CLASS}>
+                    <Send />
+                   </span>
+                   <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-medium">{chat.title}</span>
+                    <span className="text-xs text-muted-foreground">
                       {chat.type === 'private' ? content('Private chat', 'ব্যক্তিগত চ্যাট') : content('Group', 'গ্রুপ')} ·{' '}
                       {content(`linked ${formatCommentTime(chat.linkedAt, language)}`, `যুক্ত ${formatCommentTime(chat.linkedAt, language)}`)}
                     </span>
+                   </span>
                   </span>
                   {canEdit ? (
                     <Button
-                      variant="outline"
+                      variant="destructive"
                       size="sm"
-                      className="h-9 px-4"
+                      className="h-10 px-4"
                       disabled={remove.isPending}
                       aria-label={content(`Remove ${chat.title}`, `${chat.title} সরান`)}
                       onClick={() => remove.mutate(chat.id)}
@@ -308,6 +351,7 @@ function AlertSettingsForm({
                       {content('Remove', 'সরান')}
                     </Button>
                   ) : null}
+                 </Card>
                 </li>
               ))}
             </ul>
@@ -321,7 +365,7 @@ function AlertSettingsForm({
 
         {canEdit && settings.telegram.available && settings.telegram.configured ? (
           chats.length >= MAX_TELEGRAM_CHATS ? (
-            <PlanNote testId="telegram-chat-limit">
+            <PlanNote testId="telegram-chat-limit" className="rounded-xl">
               {content(
                 `${MAX_TELEGRAM_CHATS} chats are linked, the most allowed. Remove one to link another.`,
                 `${formatCount(MAX_TELEGRAM_CHATS, language)}টি চ্যাট যুক্ত আছে, এটাই সর্বোচ্চ। আরেকটি যুক্ত করতে একটি সরান।`,
@@ -339,15 +383,16 @@ function AlertSettingsForm({
         <LastAlert alert={lastAlert('TELEGRAM')} />
       </Section>
 
-      <Section icon={MessageCircle} title={content('WhatsApp', 'হোয়াটসঅ্যাপ')} testId="alerts-whatsapp">
-        <div className="flex items-center justify-between gap-3">
+      <Section title={content('WhatsApp', 'হোয়াটসঅ্যাপ')} testId="alerts-whatsapp">
+        <Card variant="inner" className="flex-row items-center justify-between gap-3 rounded-xl p-4">
           <p className="text-sm text-pretty text-muted-foreground">
             {content('WhatsApp alerts are on the way.', 'হোয়াটসঅ্যাপ অ্যালার্ট আসছে।')}
           </p>
-          <span data-testid="whatsapp-soon" className="shrink-0 rounded-full border px-3 py-0.5 text-xs font-medium text-muted-foreground">
+          <Badge variant="pending" data-testid="whatsapp-soon" className="shrink-0">
+            <Clock aria-hidden />
             {content('Coming soon', 'শিগগিরই আসছে')}
-          </span>
-        </div>
+          </Badge>
+        </Card>
       </Section>
 
       {canEdit ? (
@@ -383,7 +428,8 @@ function AlertSettingsForm({
       ) : null}
 
       {canEdit ? (
-        <Section icon={Send} title={content('Test alert', 'টেস্ট অ্যালার্ট')} testId="alerts-test">
+        <Section title={content('Test alert', 'টেস্ট অ্যালার্ট')} testId="alerts-test">
+         <Card variant="inner" className="gap-4 rounded-xl p-4">
           <p className="text-sm text-pretty text-muted-foreground">
             {dirty
               ? content('Save your changes first. A test uses your saved settings.', 'আগে পরিবর্তন সেভ করুন। টেস্ট আপনার সেভ করা সেটিংস ব্যবহার করে।')
@@ -399,7 +445,7 @@ function AlertSettingsForm({
                   key={delivery.channel}
                   data-channel={delivery.channel}
                   data-status={delivery.status}
-                  className="flex items-start gap-2 rounded-2xl border px-4 py-3 text-sm"
+                  className="flex items-start gap-2 rounded-lg bg-foreground/6 px-4 py-3 text-sm"
                 >
                   <span className="font-medium">{`${channelLabel(delivery.channel, content)}:`}</span>{' '}
                   <span className={delivery.status === 'SENT' ? 'text-primary' : 'text-destructive'}>
@@ -425,6 +471,7 @@ function AlertSettingsForm({
               {content('Send test alert', 'টেস্ট অ্যালার্ট পাঠান')}
             </Button>
           </div>
+         </Card>
         </Section>
       ) : null}
     </div>
@@ -445,9 +492,9 @@ function TelegramConnect({
   const { content, language } = useLanguage()
   const anchor = cn(buttonVariants({ variant: 'outline' }), 'h-10 px-4')
   return (
-    <div className="flex flex-col gap-3" data-testid="telegram-connect">
+    <Card variant="inner" className="gap-4 rounded-xl p-4" data-testid="telegram-connect">
       {link ? (
-        <div className="flex flex-col gap-3 rounded-2xl bg-muted p-4 text-sm" data-testid="telegram-link">
+        <div className="flex flex-col gap-3 text-sm" data-testid="telegram-link">
           <p className="text-pretty">
             {content(
               'Open the link in Telegram and press Start. To alert a group, choose the group to add the bot to.',
@@ -470,7 +517,7 @@ function TelegramConnect({
               `লিংকটি একবারই কাজ করে, মেয়াদ শেষ হবে ${formatCommentTime(link.expiresAt, language)}-এ।`,
             )}
           </p>
-          <Button variant="ghost" className="h-9 w-fit px-4" onClick={onRefresh}>
+          <Button variant="ghost" className="-ml-4 h-10 w-fit px-4" onClick={onRefresh}>
             <RotateCw aria-hidden />
             {content('I’ve linked it, refresh chats', 'যুক্ত করেছি, চ্যাট রিফ্রেশ করুন')}
           </Button>
@@ -480,7 +527,7 @@ function TelegramConnect({
         {pending ? <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden /> : <Send aria-hidden />}
         {link ? content('Get a new link', 'নতুন লিংক নিন') : content('Connect Telegram', 'টেলিগ্রাম যুক্ত করুন')}
       </Button>
-    </div>
+    </Card>
   )
 }
 
@@ -488,7 +535,7 @@ function LastAlert({ alert }: { alert: AlertSettings['lastAlerts'][number] | und
   const { content, language } = useLanguage()
   const scams = (n: number) => `${formatCount(n, 'en')} scam comment${n === 1 ? '' : 's'}`
   return (
-    <p data-testid="last-alert" className="border-t pt-4 text-sm text-muted-foreground">
+    <p data-testid="last-alert" className="px-4 pt-1.5 pb-2 text-xs text-pretty text-muted-foreground">
       {!alert
         ? content('No alert sent yet.', 'এখনো কোনো অ্যালার্ট পাঠানো হয়নি।')
         : alert.status === 'SENT'
