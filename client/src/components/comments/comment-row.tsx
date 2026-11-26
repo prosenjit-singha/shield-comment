@@ -66,7 +66,8 @@ function actionLabel(action: OverrideAction, content: ContentFn): string {
 
 // Status pills: the system's solid success / warning / pending where the meaning fits, tinted token pills for the rest.
 const tintPill = 'h-6.5 gap-1.5 pr-2.5 pl-1.5 text-[11px] font-semibold [&>svg]:size-3.5!'
-const STATUS_PILLS: Record<CommentStatus, { variant: 'success' | 'warning' | 'pending' | 'destructive' | 'outline'; icon: LucideIcon; className?: string }> = {
+/** Also used by the `/playground` verdict card. */
+export const STATUS_PILLS: Record<CommentStatus, { variant: 'success' | 'warning' | 'pending' | 'destructive' | 'outline'; icon: LucideIcon; className?: string }> = {
   PENDING: { variant: 'pending', icon: CircleDashed },
   VISIBLE: { variant: 'success', icon: CircleCheck },
   NEEDS_REVIEW: { variant: 'warning', icon: CircleAlert },
