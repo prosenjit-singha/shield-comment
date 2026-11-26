@@ -167,9 +167,10 @@ describe.each(['en', 'bn'] as const)('/plans (%s)', (language) => {
 
     const growth = card('Growth')
     expect(growth.dataset.highlighted).toBe('true')
-    expect(growth.querySelector('[data-slot="card"]')!.className).toContain('ring-primary')
+    expect(growth.querySelector<HTMLElement>('[data-slot="card"]')!.dataset.selected).toBe('true')
     expect(checkout('Growth', language).dataset.variant).toBe('default')
     expect(card('Starter').dataset.highlighted).toBeUndefined()
+    expect(card('Starter').querySelector<HTMLElement>('[data-slot="card"]')!.dataset.selected).toBeUndefined()
     expect(checkout('Starter', language).dataset.variant).toBe('outline')
     expect(checkout('Pro', language).dataset.variant).toBe('outline')
   })

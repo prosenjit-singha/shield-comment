@@ -15,14 +15,49 @@ export function IntervalSwitch({
   onChange,
   savePercent,
   className,
+  variant,
 }: {
   interval: SubscriptionInterval
   onChange: (interval: SubscriptionInterval) => void
   savePercent: number
   className?: string
+  /** `rail` (logged-in `/plans`, glass system): one segmented switch, the chosen side a raised pill. */
+  variant?: 'rail'
 }) {
   const { content } = useLanguage()
   const switchId = useId()
+  if (variant === 'rail')
+    return (
+      <div className={cn('flex flex-wrap items-center justify-center gap-3 text-sm font-medium', className)}>
+        {/* Still one switch ("Bill yearly"): a tap anywhere on the rail flips it. */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={interval === 'year'}
+          aria-label={content('Bill yearly', 'বার্ষিক বিল')}
+          onClick={() => onChange(interval === 'year' ? 'month' : 'year')}
+          className="flex cursor-pointer gap-1 rounded-full bg-foreground/6 p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {(['month', 'year'] as const).map((value) => (
+            <span
+              key={value}
+              data-active={interval === value}
+              className="flex h-10 items-center rounded-full px-4 whitespace-nowrap text-muted-foreground transition-colors data-[active=true]:bg-card data-[active=true]:text-foreground data-[active=true]:shadow-xs dark:data-[active=true]:bg-muted dark:data-[active=true]:inset-shadow-[0_1px_0_0_var(--glass-soft-top)]"
+            >
+              {value === 'month' ? content('Monthly', 'মাসিক') : content('Yearly', 'বার্ষিক')}
+            </span>
+          ))}
+        </button>
+        {savePercent > 0 ? (
+          <span
+            className="flex h-6 items-center rounded-full bg-primary/10 px-2.5 text-xs font-semibold text-primary"
+            data-testid="save-up-to"
+          >
+            {content(`Save up to ${savePercent}%`, `${formatNumber(savePercent, 'bn')}% পর্যন্ত সাশ্রয়`)}
+          </span>
+        ) : null}
+      </div>
+    )
   return (
     <div className={cn('flex flex-wrap items-center justify-center gap-3 text-sm font-medium', className)}>
       <label htmlFor={switchId} className={cn(interval === 'month' ? 'text-foreground' : 'text-muted-foreground')}>
@@ -56,6 +91,7 @@ export function PlanCard({
   selected = false,
   titleAs: Title = 'h2',
   showOtherInterval = false,
+  surface,
   children,
 }: {
   plan: PublicPlan
@@ -67,6 +103,8 @@ export function PlanCard({
   titleAs?: 'h2' | 'h3'
   /** Landing: also print the other interval's per-month price, so the page shows both without JS. */
   showOtherInterval?: boolean
+  /** `inner` (logged-in `/plans`, glass system): an opaque item card; the highlighted plan gets the selected glow (design.md §12). */
+  surface?: 'inner'
   /** The card's button(s), under the price. */
   children?: ReactNode
 }) {
@@ -78,90 +116,120 @@ export function PlanCard({
   const pick = (text: { en: string; bn: string } | null) => (text ? (language === 'bn' ? text.bn : text.en) : null)
   const badge = pick(plan.badge)
   const description = pick(plan.description)
+  const inner = surface === 'inner'
+
+  const body = (
+    <>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center gap-2">
+          <Title id={titleId} className="text-lg font-semibold">
+            {plan.name}
+          </Title>
+          {badge ? <Badge variant={plan.highlighted ? 'default' : 'outline'}>{badge}</Badge> : null}
+        </div>
+        {description ? <p className="text-sm text-pretty text-muted-foreground">{description}</p> : null}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span className={cn('tabular-nums', inner ? 'text-4xl font-bold tracking-tight' : 'text-3xl font-semibold')}>
+            {formatTaka(price.perMonthBdt, language)}
+          </span>
+          <span className="text-sm text-muted-foreground">{content('/month', '/মাস')}</span>
+          {discounted ? (
+            <s className="text-sm text-muted-foreground tabular-nums" data-testid="list-price">
+              {formatTaka(price.listPerMonthBdt, language)}
+            </s>
+          ) : null}
+        </p>
+        {price.saving ? <p className="text-sm font-medium text-primary">{content(price.saving.label, price.saving.labelBn)}</p> : null}
+        {yearly ? (
+          <p className="text-xs text-muted-foreground">
+            {content(`Billed ${formatTaka(price.chargedBdt, 'en')} yearly`, `বছরে ${formatTaka(price.chargedBdt, 'bn')} বিল`)}
+          </p>
+        ) : interval === 'year' ? (
+          <p className="text-xs text-muted-foreground">{content('Monthly billing only', 'শুধু মাসিক বিল')}</p>
+        ) : null}
+        {showOtherInterval && plan.yearly ? (
+          <p className="text-xs text-muted-foreground" data-testid="other-interval-price">
+            {yearly
+              ? content(
+                  `or ${formatTaka(plan.monthly.perMonthBdt, 'en')}/month billed monthly`,
+                  `অথবা মাসিক বিলে ${formatTaka(plan.monthly.perMonthBdt, 'bn')}/মাস`,
+                )
+              : content(
+                  `or ${formatTaka(plan.yearly.perMonthBdt, 'en')}/month billed yearly (${formatTaka(plan.yearly.chargedBdt, 'en')})`,
+                  `অথবা বার্ষিক বিলে ${formatTaka(plan.yearly.perMonthBdt, 'bn')}/মাস (${formatTaka(plan.yearly.chargedBdt, 'bn')})`,
+                )}
+          </p>
+        ) : null}
+      </div>
+
+      {children}
+
+      <ul className="flex flex-col gap-2 border-t pt-4 text-sm">
+        {PLAN_LIMIT_KEYS.map((key) => (
+          <li key={key} className="flex items-start gap-2">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            {limitLabel(key, plan.limits[key], content, language)}
+          </li>
+        ))}
+        {PLAN_FEATURE_KEYS.map((key) => {
+          const included = plan.features[key]
+          return (
+            <li
+              key={key}
+              className={cn(
+                'flex items-start gap-2',
+                !included && 'text-muted-foreground',
+              )}
+            >
+              {included ? (
+                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              ) : (
+                <Minus className="mt-0.5 size-4 shrink-0" aria-hidden />
+              )}
+              <span>
+                {featureLabel(key, content)}
+                {included ? null : <span className="sr-only"> {content('(not included)', '(নেই)')}</span>}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
 
   return (
-    <li aria-labelledby={titleId} data-testid="plan-card" data-highlighted={plan.highlighted || undefined} data-selected={selected || undefined}>
-      <Card
-        className={cn(
-          'h-full gap-5 rounded-3xl p-6',
-          plan.highlighted || selected ? 'shadow-lg ring-2 ring-primary' : 'ring-1 ring-foreground/10',
-        )}
-      >
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2">
-            <Title id={titleId} className="text-lg font-semibold">
-              {plan.name}
-            </Title>
-            {badge ? <Badge variant={plan.highlighted ? 'default' : 'outline'}>{badge}</Badge> : null}
+    <li
+      aria-labelledby={titleId}
+      data-testid="plan-card"
+      data-highlighted={plan.highlighted || undefined}
+      data-selected={selected || undefined}
+    >
+      {inner ? (
+        // Item card on the glass section. The highlighted plan: glow-wave + primary outer glow, no ring.
+        // Its 1px edge highlight is on the filling child, because the glow layers paint over the card's own inset shadows.
+        <Card
+          variant="inner"
+          data-selected={plan.highlighted || undefined}
+          className="group h-full rounded-xl py-0 data-[selected=true]:glow-wave data-[selected=true]:shadow-[0_14px_32px_-12px_color-mix(in_oklch,var(--primary)_60%,transparent)]"
+        >
+          {/* Extra bottom padding on the glowing card keeps the feature list above the bright part of the glow. */}
+          <div className="flex h-full flex-col gap-5 rounded-[inherit] p-6 group-data-[selected=true]:inset-ring group-data-[selected=true]:inset-ring-(--glass-edge-top)">
+            {body}
           </div>
-          {description ? <p className="text-sm text-pretty text-muted-foreground">{description}</p> : null}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-3xl font-semibold tabular-nums">{formatTaka(price.perMonthBdt, language)}</span>
-            <span className="text-sm text-muted-foreground">{content('/month', '/মাস')}</span>
-            {discounted ? (
-              <s className="text-sm text-muted-foreground tabular-nums" data-testid="list-price">
-                {formatTaka(price.listPerMonthBdt, language)}
-              </s>
-            ) : null}
-          </p>
-          {price.saving ? (
-            <p className="text-sm font-medium text-primary">{content(price.saving.label, price.saving.labelBn)}</p>
-          ) : null}
-          {yearly ? (
-            <p className="text-xs text-muted-foreground">
-              {content(
-                `Billed ${formatTaka(price.chargedBdt, 'en')} yearly`,
-                `বছরে ${formatTaka(price.chargedBdt, 'bn')} বিল`,
-              )}
-            </p>
-          ) : interval === 'year' ? (
-            <p className="text-xs text-muted-foreground">{content('Monthly billing only', 'শুধু মাসিক বিল')}</p>
-          ) : null}
-          {showOtherInterval && plan.yearly ? (
-            <p className="text-xs text-muted-foreground" data-testid="other-interval-price">
-              {yearly
-                ? content(
-                    `or ${formatTaka(plan.monthly.perMonthBdt, 'en')}/month billed monthly`,
-                    `অথবা মাসিক বিলে ${formatTaka(plan.monthly.perMonthBdt, 'bn')}/মাস`,
-                  )
-                : content(
-                    `or ${formatTaka(plan.yearly.perMonthBdt, 'en')}/month billed yearly (${formatTaka(plan.yearly.chargedBdt, 'en')})`,
-                    `অথবা বার্ষিক বিলে ${formatTaka(plan.yearly.perMonthBdt, 'bn')}/মাস (${formatTaka(plan.yearly.chargedBdt, 'bn')})`,
-                  )}
-            </p>
-          ) : null}
-        </div>
-
-        {children}
-
-        <ul className="flex flex-col gap-2 border-t pt-4 text-sm">
-          {PLAN_LIMIT_KEYS.map((key) => (
-            <li key={key} className="flex items-start gap-2">
-              <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-              {limitLabel(key, plan.limits[key], content, language)}
-            </li>
-          ))}
-          {PLAN_FEATURE_KEYS.map((key) => {
-            const included = plan.features[key]
-            return (
-              <li key={key} className={cn('flex items-start gap-2', !included && 'text-muted-foreground')}>
-                {included ? (
-                  <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                ) : (
-                  <Minus className="mt-0.5 size-4 shrink-0" aria-hidden />
-                )}
-                <span>
-                  {featureLabel(key, content)}
-                  {included ? null : <span className="sr-only"> {content('(not included)', '(নেই)')}</span>}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      </Card>
+        </Card>
+      ) : (
+        <Card
+          className={cn(
+            'h-full gap-5 rounded-3xl p-6',
+            plan.highlighted || selected ? 'shadow-lg ring-2 ring-primary' : 'ring-1 ring-foreground/10',
+          )}
+        >
+          {body}
+        </Card>
+      )}
     </li>
   )
 }

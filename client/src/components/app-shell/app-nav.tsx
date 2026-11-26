@@ -25,8 +25,8 @@ import { useUiStore } from '@/stores/ui-store'
 /**
  * `_app` navigation (M6-T8, D16 c): a sidebar from `md` up, a fixed bottom bar below it. Both are in
  * the DOM and CSS picks one (no JS breakpoint, no flash of the wrong one).
- * The sidebar is a rail of round 48px glass buttons (active = opaque pill); its first button expands it
- * to icon + label rows (`sidebarCollapsed` in the UI store, persisted).
+ * The sidebar is a glass card of 48px rows (active = opaque pill); a separate round glass button under the card
+ * expands it to icon + label rows (`sidebarCollapsed` in the UI store, persisted).
  * Order: Dashboard, Comments, Pages, Rules, Playground, Analytics, Plans, Billing (M8-T10), Support, Settings (M7-T11, D16 a).
  * The bottom bar shows `BOTTOM_BAR` + a "More" sheet with the rest. Only routes that exist are listed
  * (a `<Link>` to a missing route breaks the router types). Settings links `/settings` (→ `/settings/team`)
@@ -68,40 +68,39 @@ export function AppSidebar() {
   const toggleLabel = collapsed ? content('Expand menu', 'মেনু বড় করুন') : content('Collapse menu', 'মেনু ছোট করুন')
 
   return (
-    <nav
-      aria-label={content('Main', 'প্রধান মেনু')}
-      data-testid="app-sidebar"
+    <div
       className={cn(
-        'glass sticky top-6 hidden shrink-0 flex-col gap-1.5 self-start rounded-[2rem] p-2 transition-[width] duration-300 ease-out motion-reduce:transition-none md:flex',
+        'sticky top-6 hidden shrink-0 flex-col gap-2 self-start transition-[width] duration-300 ease-out motion-reduce:transition-none md:flex',
         collapsed ? 'w-16' : 'w-56',
       )}
     >
+      <nav aria-label={content('Main', 'প্রধান মেনু')} data-testid="app-sidebar" className="glass flex flex-col gap-1.5 rounded-[2rem] p-2">
+        {NAV_ITEMS.map(({ to, icon: Icon, label }) => {
+          const active = isActive(pathname, to)
+          return (
+            <Button key={to} asChild variant={active ? 'outline' : 'ghost'} className={cn(row, active ? 'border-transparent' : 'text-(--glass-icon)')}>
+              {/* ponytail: native title as the rail tooltip; swap for ui/tooltip if the delay bothers anyone */}
+              <Link to={to} activeOptions={{ includeSearch: false }} title={collapsed ? label(content) : undefined}>
+                <Icon strokeWidth={2.2} aria-hidden />
+                <span className={text}>{label(content)}</span>
+              </Link>
+            </Button>
+          )
+        })}
+      </nav>
+      {/* Sits under the card, in line with the icon column, so it does not move when the card changes width. */}
       <Button
-        variant="ghost"
-        className={cn(row, 'text-(--glass-icon)')}
+        variant="glass"
+        size="icon"
+        className="ml-2 size-12 [&_svg]:size-5!"
         aria-expanded={!collapsed}
         aria-label={toggleLabel}
-        title={collapsed ? toggleLabel : undefined}
+        title={toggleLabel}
         onClick={toggleSidebar}
       >
         <ToggleIcon strokeWidth={2.2} aria-hidden />
-        <span aria-hidden className={text}>
-          {content('Collapse', 'ছোট করুন')}
-        </span>
       </Button>
-      {NAV_ITEMS.map(({ to, icon: Icon, label }) => {
-        const active = isActive(pathname, to)
-        return (
-          <Button key={to} asChild variant={active ? 'outline' : 'ghost'} className={cn(row, active ? 'border-transparent' : 'text-(--glass-icon)')}>
-            {/* ponytail: native title as the rail tooltip; swap for ui/tooltip if the delay bothers anyone */}
-            <Link to={to} activeOptions={{ includeSearch: false }} title={collapsed ? label(content) : undefined}>
-              <Icon strokeWidth={2.2} aria-hidden />
-              <span className={text}>{label(content)}</span>
-            </Link>
-          </Button>
-        )
-      })}
-    </nav>
+    </div>
   )
 }
 

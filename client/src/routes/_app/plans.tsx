@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { IntervalSwitch, PlanCard } from '@/components/plans/plan-card'
+import { MetaNotice } from '@/components/meta/meta-notice'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import type { ApiError } from '@/lib/api'
@@ -75,53 +76,62 @@ function PlansPage() {
         <h1 className="text-2xl page-title text-balance sm:text-3xl">
           {content('Choose the plan for your business', 'আপনার ব্যবসার জন্য প্ল্যান বেছে নিন')}
         </h1>
-        <p className="max-w-xl text-sm text-pretty text-muted-foreground">
+        <p className="max-w-xl text-[15px] text-pretty text-muted-foreground">
           {content(
             'Every plan hides scam, poaching and abusive comments in Bangla, Banglish and English.',
             'প্রতিটি প্ল্যানে বাংলা, বাংলিশ ও ইংরেজিতে স্ক্যাম, কাস্টমার টানা ও আপত্তিকর কমেন্ট হাইড হয়।',
           )}
         </p>
-        {hasYearly ? <IntervalSwitch interval={interval} onChange={setBillingInterval} savePercent={savePercent} className="mt-2" /> : null}
+        {hasYearly ? (
+          <IntervalSwitch interval={interval} onChange={setBillingInterval} savePercent={savePercent} variant="rail" className="mt-2" />
+        ) : null}
       </header>
 
       {trial.error ? (
-        <div
-          role="alert"
-          className="mx-auto flex w-full max-w-2xl items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-foreground"
-        >
-          <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
-          <p>{trialErrorMessage(trial.error, content, impersonated)}</p>
-        </div>
+        <MetaNotice tone="error" kind="trial-error" className="mx-auto w-full max-w-2xl">
+          {trialErrorMessage(trial.error, content, impersonated)}
+        </MetaNotice>
       ) : null}
 
       {plans.isPending ? (
-        <div className="grid gap-4 md:grid-cols-3" aria-hidden>
-          {[0, 1, 2].map((key) => (
-            <Skeleton key={key} className="h-96 rounded-3xl" />
-          ))}
-        </div>
+        <Card className="gap-0 rounded-2xl p-2" aria-hidden>
+          <div className="grid gap-2.5 md:grid-cols-3">
+            {[0, 1, 2].map((key) => (
+              <Skeleton key={key} className="h-96 rounded-xl bg-foreground/6" />
+            ))}
+          </div>
+        </Card>
       ) : plans.isError ? (
-        <div role="alert" className="mx-auto flex flex-col items-center gap-3 rounded-2xl border bg-card px-6 py-5 text-center text-sm">
-          <p>{content('Couldn’t load the plans.', 'প্ল্যানগুলো লোড করা যায়নি।')}</p>
-          <Button variant="outline" onClick={() => void plans.refetch()}>
-            {content('Try again', 'আবার চেষ্টা করুন')}
-          </Button>
-        </div>
+        <MetaNotice
+          tone="error"
+          kind="plans-load-error"
+          className="mx-auto w-full max-w-2xl"
+          action={
+            <Button variant="outline" className="h-10 shrink-0 px-4" onClick={() => void plans.refetch()}>
+              {content('Try again', 'আবার চেষ্টা করুন')}
+            </Button>
+          }
+        >
+          {content('Couldn’t load the plans.', 'প্ল্যানগুলো লোড করা যায়নি।')}
+        </MetaNotice>
       ) : data && data.items.length > 0 ? (
-        <ul className="grid gap-4 md:grid-cols-3">
-          {data.items.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} interval={interval} language={language}>
-              <PlanAction
-                plan={plan}
-                showTrial={plan.trial !== null && trialEligible}
-                interval={plan.yearly && interval === 'year' ? 'year' : 'month'}
-                trialPending={trial.isPending && trial.variables === plan.id}
-                trialDisabled={trial.isPending}
-                onStartTrial={() => trial.mutate(plan.id)}
-              />
-            </PlanCard>
-          ))}
-        </ul>
+        // One glass section; each plan is an inner card (rounded-2xl − p-2 = rounded-xl).
+        <Card className="gap-0 rounded-2xl p-2">
+          <ul className="grid gap-2.5 md:grid-cols-3">
+            {data.items.map((plan) => (
+              <PlanCard key={plan.id} plan={plan} interval={interval} language={language} surface="inner">
+                <PlanAction
+                  plan={plan}
+                  showTrial={plan.trial !== null && trialEligible}
+                  interval={plan.yearly && interval === 'year' ? 'year' : 'month'}
+                  trialPending={trial.isPending && trial.variables === plan.id}
+                  trialDisabled={trial.isPending}
+                  onStartTrial={() => trial.mutate(plan.id)}
+                />
+              </PlanCard>
+            ))}
+          </ul>
+        </Card>
       ) : (
         <p className="text-center text-sm text-muted-foreground">
           {content('No plans are available right now.', 'এই মুহূর্তে কোনো প্ল্যান নেই।')}
@@ -152,7 +162,7 @@ function PlanAction({
   if (showTrial && plan.trial)
     return (
       <div className="flex flex-col gap-1.5">
-        <Button variant={variant} size="lg" className="w-full" disabled={trialDisabled} onClick={onStartTrial}>
+        <Button variant={variant} size="lg" className="h-10 w-full" disabled={trialDisabled} onClick={onStartTrial}>
           {trialPending
             ? content('Starting trial…', 'ট্রায়াল শুরু হচ্ছে…')
             : content(`Start free ${plan.trial.days}-day trial`, `${formatNumber(plan.trial.days, 'bn')} দিনের ফ্রি ট্রায়াল শুরু করুন`)}
@@ -166,7 +176,7 @@ function PlanAction({
       </div>
     )
   return (
-    <Button asChild variant={variant} size="lg" className="w-full">
+    <Button asChild variant={variant} size="lg" className="h-10 w-full">
       <Link to="/billing" search={{ plan: plan.slug, interval }}>
         {content(`Choose ${plan.name}`, `${plan.name} বেছে নিন`)}
       </Link>

@@ -137,7 +137,7 @@ Plus Jakarta Sans (Latin) + Noto Sans Bengali. Section titles 20px medium; hero 
 ## 12. Selected option cards
 
 A selectable `inner` card (radio option) sets `data-selected={checked}` and styles the chosen state with `data-[selected=true]:` only, the same in both themes:
-- the `glow-wave` utility: a U-shaped glow on the plain inner-card colour (near-white along the bottom edge, climbing the left and right edges, with uneven swells in the middle). Colours are the `--glow-*` tokens (light: soft brand blue on white; dark: primary into deep blue).
+- the `glow-wave` utility: a U-shaped glow on the plain inner-card colour (near-white along the bottom edge, climbing the left and right edges, with uneven swells in the middle). The glow is capped at 11rem tall, so on tall cards (plan cards) it stays near the bottom edge. Colours are the `--glow-*` tokens (light: soft brand blue on white; dark: primary into deep blue).
 - a primary outer glow under the card.
 - a 1px highlight on all four edges in `--glass-edge-top`. Put it on a child that fills the card (`rounded-[inherit] group-data-[selected=true]:inset-ring group-data-[selected=true]:inset-ring-(--glass-edge-top)`), because the glow layers paint over the card's own inset shadows.
 

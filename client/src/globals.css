@@ -264,7 +264,7 @@
   /* Wide layer: deep blue to primary. Bleeds past the card so the blur does not dim at the edges. */
   &::before {
     inset: auto -14px -14px -14px;
-    height: 100%;
+    height: min(100%, 11rem); /* capped so tall cards keep the glow at the bottom */
     background: linear-gradient(to top, var(--glow-near) 0%, var(--glow-mid) 28%, var(--glow-far) 60%, transparent 100%);
     /* The U, plus three uneven soft swells rising from the bottom edge so the middle reads as a wave. */
     mask-image:
@@ -277,7 +277,7 @@
   /* Core: near-white along the bottom edge, a little taller in the corners. */
   &::after {
     inset: auto -8px -8px -8px;
-    height: 42%;
+    height: min(42%, 4.75rem);
     background: linear-gradient(to top, var(--glow-core) 0%, var(--glow-core-soft) 30%, transparent 100%);
     mask-image: radial-gradient(ellipse 62% 100% at 50% 0%, transparent 76%, #000 100%);
     filter: blur(6px);
