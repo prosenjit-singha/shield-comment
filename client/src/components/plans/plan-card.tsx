@@ -88,7 +88,7 @@ export function PlanCard({
   plan,
   interval,
   language,
-  selected = false,
+  selected,
   titleAs: Title = 'h2',
   showOtherInterval = false,
   surface,
@@ -97,7 +97,7 @@ export function PlanCard({
   plan: PublicPlan
   interval: SubscriptionInterval
   language: Language
-  /** `/billing`: the plan picked for checkout (primary ring). */
+  /** `/billing`: the plan picked for checkout (primary ring; with `surface="inner"` it takes the glow instead of the highlighted plan). */
   selected?: boolean
   /** Landing (M8-T12): `h3` under the section's `h2`. */
   titleAs?: 'h2' | 'h3'
@@ -212,7 +212,7 @@ export function PlanCard({
         // Its 1px edge highlight is on the filling child, because the glow layers paint over the card's own inset shadows.
         <Card
           variant="inner"
-          data-selected={plan.highlighted || undefined}
+          data-selected={(selected ?? plan.highlighted) || undefined}
           className="group h-full rounded-xl py-0 data-[selected=true]:glow-wave data-[selected=true]:shadow-[0_14px_32px_-12px_color-mix(in_oklch,var(--primary)_60%,transparent)]"
         >
           {/* Extra bottom padding on the glowing card keeps the feature list above the bright part of the glow. */}

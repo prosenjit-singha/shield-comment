@@ -1,16 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BillingSummary } from '@/lib/billing-summary'
-import {
-  billingSummary,
-  IMPERSONATED,
-  PAGES,
-  pagesApi,
-  renderAppRoute,
-  SESSION,
-  stubAppGlobals,
-  SUMMARY,
-} from '@/test/app-routes'
+import { billingSummary, PAGES, pagesApi, renderAppRoute, SESSION, stubAppGlobals, SUMMARY, teamApi } from '@/test/app-routes'
 import { callsTo, fetchMock, json, mockApi } from '@/test/auth-routes'
 import { plansResponse } from '@/test/plans-fixtures'
 
@@ -19,6 +10,7 @@ vi.mock('@/server/session', () => ({ getServerSession: vi.fn() }))
 
 const PLANS = '/api/plans'
 const TRIAL = '/api/workspaces/w1/billing/trial'
+const INVOICES = '/api/workspaces/w1/billing/invoices'
 
 const NO_PLAN = billingSummary({
   plan: null,
@@ -38,12 +30,14 @@ interface ApiOptions {
   session?: unknown
 }
 
-/** `_app` shell + `/plans` (+ `/onboarding` after a trial); every other request fails the test. */
+/** `_app` shell + `/billing` as the owner (+ `/onboarding` after a trial); every other request fails the test. */
 function plansApi({ plans = () => json(200, plansResponse()), summary = NO_PLAN, trial, session = SESSION }: ApiOptions = {}) {
   let current = summary
   mockApi({
     '/api/auth/get-session': () => json(200, session),
     ...pagesApi([]),
+    ...teamApi(),
+    [INVOICES]: () => json(200, { items: [], total: 0, skip: 0, take: 10 }),
     [PLANS]: plans,
     [SUMMARY]: (init) => {
       if ((init?.method ?? 'GET') !== 'GET') throw new Error('Unexpected summary method')
@@ -117,126 +111,55 @@ const copy = {
 } as const
 
 const card = (name: string) => screen.getByRole('listitem', { name })
-const checkout = (name: string, language: 'en' | 'bn') => within(card(name)).getByRole('link', { name: copy[language].choose(name) })
 
 beforeEach(() => {
   fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
   stubAppGlobals()
+  // jsdom has no scrollIntoView; the router calls it for the `#plans` hash.
+  Element.prototype.scrollIntoView = vi.fn()
 })
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
 
-describe.each(['en', 'bn'] as const)('/plans (%s)', (language) => {
+// `/plans` is now the last section of `/billing`; card prices, the interval rail and checkout are covered in `-billing.test.tsx`.
+describe.each(['en', 'bn'] as const)('plans section on /billing (%s)', (language) => {
   const t = copy[language]
 
-  it('shows the cards in API order with prices, struck list price, plain saving text, limits and features', async () => {
-    plansApi({ summary: { ...NO_PLAN, trialEligible: false } })
-    renderAppRoute('/plans', language)
-
-    expect(await screen.findByRole('heading', { level: 1, name: t.title })).toBeTruthy()
-    const cards = await screen.findAllByTestId('plan-card')
-    expect(cards.map((item) => within(item).getByRole('heading', { level: 2 }).textContent)).toEqual(['Starter', 'Growth', 'Pro'])
-
-    const starter = card('Starter')
-    expect(within(starter).getByText(t.starterPrice)).toBeTruthy()
-    expect(within(starter).getByText(t.perMonth)).toBeTruthy()
-    expect(within(starter).getByTestId('list-price').tagName).toBe('S')
-    expect(within(starter).getByTestId('list-price').textContent).toBe(t.starterList)
-    const saving = within(starter).getByText(t.starterSaving)
-    expect(saving.tagName).toBe('P') // PR-D7: plain text, not a badge
-    expect(saving.closest('[data-slot="badge"]')).toBeNull()
-    expect(within(starter).getByText(t.pages)).toBeTruthy()
-    expect(within(starter).getByText(t.comments)).toBeTruthy()
-
-    const growth = card('Growth')
-    expect(within(growth).getByText(t.badge).dataset.slot).toBe('badge')
-    expect(within(growth).getByText(t.description)).toBeTruthy()
-    expect(within(growth).getByText(t.growthSaving)).toBeTruthy()
-
-    // No discount → no struck price, no saving line.
-    expect(within(card('Pro')).queryByTestId('list-price')).toBeNull()
-  })
-
-  it('gives the highlighted plan the strong card and the primary button, the others outline', async () => {
-    plansApi({ summary: { ...NO_PLAN, trialEligible: false } })
-    renderAppRoute('/plans', language)
-    await screen.findAllByTestId('plan-card')
-
-    const growth = card('Growth')
-    expect(growth.dataset.highlighted).toBe('true')
-    expect(growth.querySelector<HTMLElement>('[data-slot="card"]')!.dataset.selected).toBe('true')
-    expect(checkout('Growth', language).dataset.variant).toBe('default')
-    expect(card('Starter').dataset.highlighted).toBeUndefined()
-    expect(card('Starter').querySelector<HTMLElement>('[data-slot="card"]')!.dataset.selected).toBeUndefined()
-    expect(checkout('Starter', language).dataset.variant).toBe('outline')
-    expect(checkout('Pro', language).dataset.variant).toBe('outline')
-  })
-
-  it('switches Monthly/Yearly: "Save up to", yearly prices, billed yearly, checkout links carry the interval (D11)', async () => {
-    plansApi({ summary: { ...NO_PLAN, trialEligible: false } })
-    renderAppRoute('/plans', language)
-    await screen.findAllByTestId('plan-card')
-
-    expect(screen.getByText(t.monthly)).toBeTruthy()
-    expect(screen.getByText(t.yearly)).toBeTruthy()
-    expect(screen.getByTestId('save-up-to').textContent).toBe(t.saveUpTo)
-    expect(checkout('Growth', language).getAttribute('href')).toBe('/billing?plan=growth&interval=month')
-    expect(checkout('Growth', language).getAttribute('target')).toBeNull()
-
-    const toggle = screen.getByRole('switch', { name: t.switchLabel })
-    expect(toggle.getAttribute('aria-checked')).toBe('false')
-    fireEvent.click(toggle)
-
-    await waitFor(() => expect(within(card('Starter')).getByText(t.starterYearly)).toBeTruthy())
-    expect(toggle.getAttribute('aria-checked')).toBe('true')
-    expect(within(card('Starter')).getByTestId('list-price').textContent).toBe(t.starterYearlyList)
-    expect(within(card('Starter')).getByText(t.billedYearly)).toBeTruthy()
-    // Growth's yearly has no discount: no struck price; Pro has no yearly option.
-    expect(within(card('Growth')).queryByTestId('list-price')).toBeNull()
-    expect(within(card('Pro')).getByText(t.monthlyOnly)).toBeTruthy()
-    expect(checkout('Growth', language).getAttribute('href')).toBe('/billing?plan=growth&interval=year')
-    // No yearly option: Pro's checkout stays monthly.
-    expect(checkout('Pro', language).getAttribute('href')).toBe('/billing?plan=pro&interval=month')
-  })
-
-  it('hides "Save up to" at 0%; checkout links need no WhatsApp number (PR-D13 superseded)', async () => {
-    plansApi({ plans: () => json(200, plansResponse({ yearlySaveUpToPercent: 0, contactWhatsapp: null })), summary: { ...NO_PLAN, trialEligible: false } })
-    renderAppRoute('/plans', language)
-    await screen.findAllByTestId('plan-card')
-
-    expect(screen.queryByTestId('save-up-to')).toBeNull()
-    expect(screen.getByRole('switch', { name: t.switchLabel })).toBeTruthy()
-    expect(checkout('Starter', language).getAttribute('href')).toBe('/billing?plan=starter&interval=month')
-    expect(screen.queryByRole('link', { name: /wa\.me|WhatsApp/ })).toBeNull()
-    expect(document.querySelector('a[href^="https://wa.me"]')).toBeNull()
+  it('/plans redirects to /billing#plans, which shows the heading and every plan', async () => {
+    plansApi()
+    const { history } = renderAppRoute('/plans', language)
+    expect(await screen.findByRole('heading', { level: 2, name: t.title })).toBeTruthy()
+    expect(history.location.pathname).toBe('/billing')
+    expect(history.location.hash).toBe('#plans')
+    expect(await screen.findAllByTestId('plan-card')).toHaveLength(3)
   })
 
   it('shows the trial button only while the account is trial-eligible', async () => {
     plansApi()
-    renderAppRoute('/plans', language)
+    renderAppRoute('/billing', language)
     await screen.findAllByTestId('plan-card')
 
     const starter = card('Starter')
     const button = await within(starter).findByRole('button', { name: t.trial })
     expect(button.dataset.variant).toBe('outline') // Starter isn't the highlighted plan
     expect(within(starter).getByText(t.trialNote)).toBeTruthy()
-    expect(within(starter).queryByRole('link', { name: t.choose('Starter') })).toBeNull()
-    expect(checkout('Growth', language)).toBeTruthy()
+    expect(within(starter).queryByRole('button', { name: t.choose('Starter') })).toBeNull()
+    expect(within(card('Growth')).getByRole('button', { name: t.choose('Growth') })).toBeTruthy()
     cleanup()
 
     plansApi({ summary: { ...NO_PLAN, trialEligible: false } })
-    renderAppRoute('/plans', language)
+    renderAppRoute('/billing', language)
     await screen.findAllByTestId('plan-card')
+    expect(await within(card('Starter')).findByRole('button', { name: t.choose('Starter') })).toBeTruthy()
     expect(screen.queryByRole('button', { name: t.trial })).toBeNull()
-    expect(checkout('Starter', language).getAttribute('href')).toBe('/billing?plan=starter&interval=month')
   })
 
   it('starts the trial: POST { planId }, summary updated, then /onboarding', async () => {
     plansApi({ trial: () => json(201, billingSummary({ status: 'TRIALING', trialEligible: false })) })
-    const { history, queryClient } = renderAppRoute('/plans', language)
+    const { history, queryClient } = renderAppRoute('/billing', language)
 
     fireEvent.click(await within(await screen.findByRole('listitem', { name: 'Starter' })).findByRole('button', { name: t.trial }))
 
@@ -248,29 +171,19 @@ describe.each(['en', 'bn'] as const)('/plans (%s)', (language) => {
 
   it('explains a failed trial (409 TRIAL_ALREADY_USED) and refreshes the cards', async () => {
     plansApi({ trial: () => json(409, { statusCode: 409, message: 'used', code: 'TRIAL_ALREADY_USED' }) })
-    const { history } = renderAppRoute('/plans', language)
+    const { history } = renderAppRoute('/billing', language)
 
     fireEvent.click(await within(await screen.findByRole('listitem', { name: 'Starter' })).findByRole('button', { name: t.trial }))
 
     expect((await screen.findByRole('alert')).textContent).toContain(t.trialUsed)
-    expect(history.location.pathname).toBe('/plans')
+    expect(history.location.pathname).toBe('/billing')
     await waitFor(() => expect(callsTo(PLANS).length).toBe(2))
-  })
-
-  it('explains a 403 for an impersonated session', async () => {
-    plansApi({ session: IMPERSONATED, trial: () => json(403, { statusCode: 403, message: 'Forbidden' }) })
-    renderAppRoute('/plans', language)
-
-    fireEvent.click(await within(await screen.findByRole('listitem', { name: 'Starter' })).findByRole('button', { name: t.trial }))
-
-    // The impersonation banner is a status; the trial error is the only alert.
-    expect((await screen.findByRole('alert')).textContent).toContain(t.trialImpersonated)
   })
 
   it('offers a retry when the plans fail to load', async () => {
     let fail = true
     plansApi({ plans: () => (fail ? json(503, { statusCode: 503, message: 'down' }) : json(200, plansResponse())) })
-    renderAppRoute('/plans', language)
+    renderAppRoute('/billing', language)
 
     expect((await screen.findByRole('alert')).textContent).toContain(t.loadFailed)
     fail = false

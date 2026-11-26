@@ -4,7 +4,6 @@ import {
   CreditCard,
   Ellipsis,
   FlaskConical,
-  Gem,
   LayoutDashboard,
   LifeBuoy,
   ListChecks,
@@ -27,13 +26,13 @@ import { useUiStore } from '@/stores/ui-store'
  * the DOM and CSS picks one (no JS breakpoint, no flash of the wrong one).
  * The sidebar is a glass card of 48px rows (active = opaque pill); a separate glass card under it holds the button that
  * expands it to icon + label rows (`sidebarCollapsed` in the UI store, persisted).
- * Order: Dashboard, Comments, Pages, Rules, Playground, Analytics, Plans, Billing (M8-T10), Support, Settings (M7-T11, D16 a).
+ * Order: Dashboard, Comments, Pages, Rules, Playground, Analytics, Billing (M8-T10, plans included), Support, Settings (M7-T11, D16 a).
  * The bottom bar shows `BOTTOM_BAR` + a "More" sheet with the rest. Only routes that exist are listed
  * (a `<Link>` to a missing route breaks the router types). Settings links `/settings` (→ `/settings/team`)
  * so it stays active on every settings tab.
  */
 interface NavItem {
-  to: '/dashboard' | '/comments' | '/pages' | '/rules' | '/playground' | '/analytics' | '/plans' | '/billing' | '/support' | '/settings'
+  to: '/dashboard' | '/comments' | '/pages' | '/rules' | '/playground' | '/analytics' | '/billing' | '/support' | '/settings'
   icon: LucideIcon
   label: (content: ContentFn) => string
 }
@@ -45,7 +44,6 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/rules', icon: ListChecks, label: (c) => c('Rules', 'নিয়ম') },
   { to: '/playground', icon: FlaskConical, label: (c) => c('Playground', 'প্লেগ্রাউন্ড') },
   { to: '/analytics', icon: ChartLine, label: (c) => c('Analytics', 'অ্যানালিটিক্স') },
-  { to: '/plans', icon: Gem, label: (c) => c('Plans', 'প্ল্যান') },
   { to: '/billing', icon: CreditCard, label: (c) => c('Billing', 'বিলিং') },
   { to: '/support', icon: LifeBuoy, label: (c) => c('Support', 'সাপোর্ট') },
   { to: '/settings', icon: Settings, label: (c) => c('Settings', 'সেটিংস') },
@@ -69,12 +67,13 @@ export function AppSidebar() {
 
   return (
     <div
+      data-testid="app-sidebar"
       className={cn(
         'sticky top-6 hidden shrink-0 flex-col gap-2 self-start transition-[width] duration-300 ease-out motion-reduce:transition-none md:flex',
         collapsed ? 'w-16' : 'w-56',
       )}
     >
-      <nav aria-label={content('Main', 'প্রধান মেনু')} data-testid="app-sidebar" className="glass flex flex-col gap-1.5 rounded-[2rem] p-2">
+      <nav aria-label={content('Main', 'প্রধান মেনু')} className="glass flex flex-col gap-1.5 rounded-[2rem] p-2">
         {NAV_ITEMS.map(({ to, icon: Icon, label }) => {
           const active = isActive(pathname, to)
           return (

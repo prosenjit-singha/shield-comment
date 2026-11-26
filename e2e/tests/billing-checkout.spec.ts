@@ -41,14 +41,14 @@ async function forwardPaymentCalls(page: Page): Promise<void> {
   });
 }
 
-/** Owner signs in on /plans and starts the Starter trial there (→ /onboarding). */
+/** Owner signs in on /billing and starts the Starter trial there (→ /onboarding). */
 async function signInWithTrial(page: Page): Promise<void> {
   await forwardPaymentCalls(page);
   await page.goto(`${env.clientUrl}/login?redirect=/plans`);
   await page.getByLabel('Email').fill(identity.owner.email);
   await page.getByLabel('Password').fill(env.ownerPassword);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await expect(page).toHaveURL(`${env.clientUrl}/plans`);
+  await expect(page).toHaveURL(`${env.clientUrl}/billing`);
   const started = page.waitForResponse(
     (res) => res.url().endsWith('/billing/trial') && res.request().method() === 'POST',
   );
