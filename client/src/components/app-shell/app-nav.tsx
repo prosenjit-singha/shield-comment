@@ -25,7 +25,7 @@ import { useUiStore } from '@/stores/ui-store'
 /**
  * `_app` navigation (M6-T8, D16 c): a sidebar from `md` up, a fixed bottom bar below it. Both are in
  * the DOM and CSS picks one (no JS breakpoint, no flash of the wrong one).
- * The sidebar is a glass card of 48px rows (active = opaque pill); a separate round glass button under the card
+ * The sidebar is a glass card of 48px rows (active = opaque pill); a separate glass card under it holds the button that
  * expands it to icon + label rows (`sidebarCollapsed` in the UI store, persisted).
  * Order: Dashboard, Comments, Pages, Rules, Playground, Analytics, Plans, Billing (M8-T10), Support, Settings (M7-T11, D16 a).
  * The bottom bar shows `BOTTOM_BAR` + a "More" sheet with the rest. Only routes that exist are listed
@@ -88,18 +88,22 @@ export function AppSidebar() {
           )
         })}
       </nav>
-      {/* Sits under the card, in line with the icon column, so it does not move when the card changes width. */}
-      <Button
-        variant="glass"
-        size="icon"
-        className="ml-2 size-12 [&_svg]:size-5!"
-        aria-expanded={!collapsed}
-        aria-label={toggleLabel}
-        title={toggleLabel}
-        onClick={toggleSidebar}
-      >
-        <ToggleIcon strokeWidth={2.2} aria-hidden />
-      </Button>
+      {/* Its own glass card under the nav card; same row layout, so it widens and narrows with it. */}
+      <div className="glass rounded-[2rem] p-2">
+        <Button
+          variant="ghost"
+          className={cn(row, 'text-(--glass-icon)')}
+          aria-expanded={!collapsed}
+          aria-label={toggleLabel}
+          title={collapsed ? toggleLabel : undefined}
+          onClick={toggleSidebar}
+        >
+          <ToggleIcon strokeWidth={2.2} aria-hidden />
+          <span aria-hidden className={text}>
+            {content('Collapse', 'ছোট করুন')}
+          </span>
+        </Button>
+      </div>
     </div>
   )
 }
