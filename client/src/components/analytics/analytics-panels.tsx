@@ -1,9 +1,12 @@
 import { useMutation } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Download, LoaderCircle, ShieldCheck } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { axisProps, CATEGORY_COLORS, CHART_HEIGHT } from '@/components/dashboard/chart-theme'
 import { ChartCard, ChartSkeleton, ChartTooltip, EmptyOverlay, LegendItem } from '@/components/dashboard/dashboard-charts'
+import { buttonVariants } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import {
@@ -112,31 +115,57 @@ export function TotalsTable({ totals }: { totals: AnalyticsCounts | undefined })
   const { content, language } = useLanguage()
   const title = content('Totals', 'মোট হিসাব')
   return (
-    <ChartCard title={title} description={content('Automatic moderation in this range.', 'এই সময়ের স্বয়ংক্রিয় মডারেশন।')}>
-      {totals ? (
-        <table className="w-full text-sm" data-testid="analytics-totals">
-          <caption className="sr-only">{title}</caption>
-          <tbody>
-            {TOTAL_ROWS.map(({ key, label }) => (
-              <tr key={key} className="border-b last:border-0">
-                <th scope="row" className="py-2 pr-4 text-left font-normal text-muted-foreground">
-                  {label(content)}
+    <Section title={title} description={content('Automatic moderation in this range.', 'এই সময়ের স্বয়ংক্রিয় মডারেশন।')}>
+      {/* Table in a section: opaque shell that scrolls sideways on its own, never the page. */}
+      <Card variant="solid" className="flex-1 gap-0 overflow-x-auto rounded-xl py-0">
+        {totals ? (
+          <table className="w-full text-sm" data-testid="analytics-totals">
+            <caption className="sr-only">{title}</caption>
+            <thead className="bg-muted text-muted-foreground">
+              <tr className="h-11 *:px-4 *:font-normal">
+                <th scope="col" className="text-left">
+                  {content('Metric', 'হিসাব')}
                 </th>
-                <td className="py-2 text-right font-medium tabular-nums" data-testid={`total-${key}`}>
-                  {formatCount(totals[key], language)}
-                </td>
+                <th scope="col" className="text-right">
+                  {content('Count', 'সংখ্যা')}
+                </th>
               </tr>
+            </thead>
+            <tbody>
+              {TOTAL_ROWS.map(({ key, label }) => (
+                <tr key={key} className="h-11 border-t border-border *:px-4 *:py-2">
+                  <th scope="row" className="text-left font-normal">
+                    {label(content)}
+                  </th>
+                  <td className="text-right font-medium tabular-nums" data-testid={`total-${key}`}>
+                    {formatCount(totals[key], language)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="flex flex-col gap-3 p-4" aria-hidden data-testid="totals-skeleton">
+            {TOTAL_ROWS.map(({ key }) => (
+              <Skeleton key={key} className="h-5 w-full rounded-full" />
             ))}
-          </tbody>
-        </table>
-      ) : (
-        <div className="flex flex-col gap-3" aria-hidden data-testid="totals-skeleton">
-          {TOTAL_ROWS.map(({ key }) => (
-            <Skeleton key={key} className="h-5 w-full rounded-full" />
-          ))}
-        </div>
-      )}
-    </ChartCard>
+          </div>
+        )}
+      </Card>
+    </Section>
+  )
+}
+
+/** Glass section with its title on the glass (the `ChartCard` shell without the single inner card). */
+function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+  return (
+    <Card role="region" aria-label={title} className="min-w-0 gap-0 rounded-2xl p-2">
+      <div className="flex flex-col gap-0.5 px-4 pt-3.5 pb-4">
+        <h2 className="text-xl font-medium text-foreground">{title}</h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      {children}
+    </Card>
   )
 }
 
@@ -144,14 +173,14 @@ export function TotalsTable({ totals }: { totals: AnalyticsCounts | undefined })
 export function CsvDownloads({ workspaceId, search }: { workspaceId: string; search: AnalyticsSearch }) {
   const { content } = useLanguage()
   return (
-    <ChartCard
+    <Section
       title={content('Download CSV', 'CSV ডাউনলোড')}
       description={content(
         'Same range and Page as above. Opens in Excel or Google Sheets.',
         'উপরের একই সময়সীমা ও পেজ। Excel বা Google Sheets-এ খোলা যায়।',
       )}
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-2.5 md:grid-cols-2">
         <CsvLink
           workspaceId={workspaceId}
           search={search}
@@ -171,12 +200,14 @@ export function CsvDownloads({ workspaceId, search }: { workspaceId: string; sea
           pro
         />
       </div>
-    </ChartCard>
+    </Section>
   )
 }
 
-const linkClass =
-  'inline-flex h-9 items-center gap-1.5 self-start rounded-full border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-50'
+const linkClass = buttonVariants({
+  variant: 'outline',
+  className: 'h-10 self-start px-4 aria-disabled:pointer-events-none aria-disabled:opacity-50',
+})
 
 function CsvLink({
   workspaceId,
@@ -200,12 +231,12 @@ function CsvLink({
   const failure = download.error ? csvErrorMessage(toApiError(download.error), kind, Boolean(search.pageId), content) : null
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border p-4" data-testid={`csv-${kind}`}>
+    <Card variant="inner" className="gap-2 rounded-xl p-4" data-testid={`csv-${kind}`}>
       <div className="flex items-center gap-2">
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <h3 className="text-sm font-medium">{title}</h3>
         {pro ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Pro</span> : null}
       </div>
-      <p className="text-sm text-muted-foreground">{body}</p>
+      <p className="text-xs text-muted-foreground">{body}</p>
       {tooLong ? (
         <>
           <span role="link" aria-disabled="true" className={linkClass}>
@@ -244,6 +275,6 @@ function CsvLink({
           ) : null}
         </p>
       ) : null}
-    </div>
+    </Card>
   )
 }

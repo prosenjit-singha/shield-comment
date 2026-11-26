@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
+import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { CsvDownloads, FlaggedHistoryChart, TotalsTable } from '@/components/analytics/analytics-panels'
 import { ActivityChart, DashboardError, IntentsChart } from '@/components/dashboard/dashboard-charts'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useLanguage } from '@/hooks/use-language'
 import {
@@ -36,8 +38,8 @@ function AnalyticsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl page-title">{content('Analytics', 'অ্যানালিটিক্স')}</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-[22px] leading-7 page-title">{content('Analytics', 'অ্যানালিটিক্স')}</h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">
           {content(
             'Your moderation history by day or month, with CSV downloads.',
             'দিন বা মাস অনুযায়ী আপনার মডারেশনের ইতিহাস, CSV ডাউনলোডসহ।',
@@ -47,13 +49,16 @@ function AnalyticsPage() {
       {workspaceId ? (
         <AnalyticsView workspaceId={workspaceId} />
       ) : (
-        <p className="rounded-3xl border bg-card p-6 text-sm text-muted-foreground">
+        <Card className="rounded-2xl p-6 text-sm text-muted-foreground">
           {content('No workspace is selected for this account yet.', 'এই অ্যাকাউন্টে এখনো কোনো ওয়ার্কস্পেস বেছে নেওয়া হয়নি।')}
-        </p>
+        </Card>
       )}
     </div>
   )
 }
+
+// Glass-soft field on the page; `scheme-dark` keeps the native date picker icon and select list readable in dark.
+const fieldClass = 'glass-soft h-12 px-4 dark:scheme-dark'
 
 function AnalyticsView({ workspaceId }: { workspaceId: string }) {
   const { content, language } = useLanguage()
@@ -74,31 +79,35 @@ function AnalyticsView({ workspaceId }: { workspaceId: string }) {
 
   return (
     <>
-      <div className="flex flex-col gap-3 rounded-3xl border bg-card p-4 md:p-6">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end">
+      {/* Filters sit on the page as glass-soft controls (same as `/comments`). */}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 md:flex-row md:items-start">
           <RangeForm
             key={`${search.from ?? data?.from ?? ''}|${search.to ?? data?.to ?? ''}`}
             initialFrom={search.from ?? data?.from ?? ''}
             initialTo={search.to ?? data?.to ?? ''}
             onApply={(from, to) => setFilters({ from, to })}
           />
-          <label className="flex flex-col gap-1 text-sm font-medium md:ml-auto">
+          <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium md:ml-auto md:max-w-72">
             {content('Page', 'পেজ')}
-            <select
-              value={search.pageId ?? ''}
-              onChange={(event) => setFilters({ pageId: event.target.value || undefined })}
-              className="h-10 rounded-full border border-input bg-transparent px-4 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <option value="">{content('All Pages', 'সব পেজ')}</option>
-              {pages.data?.items.map((page) => (
-                <option key={page.id} value={page.id}>
-                  {page.igUsername ? `${page.pageName} · @${page.igUsername}` : page.pageName}
-                </option>
-              ))}
-            </select>
+            <span className="relative">
+              <select
+                value={search.pageId ?? ''}
+                onChange={(event) => setFilters({ pageId: event.target.value || undefined })}
+                className={`${fieldClass} w-full appearance-none rounded-full pr-10 text-sm text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&>option]:bg-popover [&>option]:text-popover-foreground`}
+              >
+                <option value="">{content('All Pages', 'সব পেজ')}</option>
+                {pages.data?.items.map((page) => (
+                  <option key={page.id} value={page.id}>
+                    {page.igUsername ? `${page.pageName} · @${page.igUsername}` : page.pageName}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-(--glass-icon)" aria-hidden />
+            </span>
           </label>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <div className="flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           {data ? (
             <span data-testid="range-summary">
               {`${formatDate(data.from, language)} – ${formatDate(data.to, language)} · `}
@@ -107,7 +116,7 @@ function AnalyticsView({ workspaceId }: { workspaceId: string }) {
             </span>
           ) : null}
           {search.from ? (
-            <Button variant="ghost" size="sm" onClick={() => setFilters({ from: undefined, to: undefined })}>
+            <Button variant="ghost" className="h-10 px-4" onClick={() => setFilters({ from: undefined, to: undefined })}>
               {content('Back to the last 30 days', 'শেষ ৩০ দিনে ফিরুন')}
             </Button>
           ) : null}
@@ -123,7 +132,7 @@ function AnalyticsView({ workspaceId }: { workspaceId: string }) {
         />
       ) : (
         <div
-          className="flex flex-col gap-4 transition-opacity aria-busy:opacity-60"
+          className="flex flex-col gap-6 transition-opacity aria-busy:opacity-60"
           aria-busy={query.isFetching && query.isPlaceholderData ? true : undefined}
         >
           <ActivityChart
@@ -132,7 +141,7 @@ function AnalyticsView({ workspaceId }: { workspaceId: string }) {
             description={bucketText}
           />
           <FlaggedHistoryChart data={data?.series} formatKey={formatKey} description={bucketText} />
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-2">
             <TotalsTable totals={data?.totals} />
             <IntentsChart data={data?.intents} />
           </div>
@@ -143,6 +152,8 @@ function AnalyticsView({ workspaceId }: { workspaceId: string }) {
     </>
   )
 }
+
+const dateClass = `${fieldClass} border-transparent bg-transparent shadow-none dark:bg-transparent`
 
 function RangeForm({ initialFrom, initialTo, onApply }: { initialFrom: string; initialTo: string; onApply: (from: string, to: string) => void }) {
   const { content } = useLanguage()
@@ -160,16 +171,16 @@ function RangeForm({ initialFrom, initialTo, onApply }: { initialFrom: string; i
         if (ok) onApply(from, to)
       }}
     >
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-1 text-sm font-medium">
+      <div className="grid grid-cols-2 items-end gap-2 sm:flex">
+        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
           {content('From', 'শুরু')}
-          <Input type="date" value={from} min={MIN_ANALYTICS_DAY} max={today} onChange={(e) => setFrom(e.target.value)} className="h-10 px-4" />
+          <Input type="date" value={from} min={MIN_ANALYTICS_DAY} max={today} onChange={(e) => setFrom(e.target.value)} className={dateClass} />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
+        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
           {content('To', 'শেষ')}
-          <Input type="date" value={to} min={MIN_ANALYTICS_DAY} max={today} onChange={(e) => setTo(e.target.value)} className="h-10 px-4" />
+          <Input type="date" value={to} min={MIN_ANALYTICS_DAY} max={today} onChange={(e) => setTo(e.target.value)} className={dateClass} />
         </label>
-        <Button type="submit" variant="outline" className="h-10 px-4">
+        <Button type="submit" variant="outline" className="col-span-2 h-12 px-5">
           {content('Apply', 'প্রয়োগ করুন')}
         </Button>
       </div>
