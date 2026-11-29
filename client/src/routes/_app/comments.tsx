@@ -88,7 +88,7 @@ function FilterSelect<T extends string>({
         {label}
       </Label>
       <Select value={value ?? ALL} onValueChange={(next) => onChange(next === ALL ? undefined : (next as T))}>
-        <SelectTrigger id={id} className="glass-soft h-12 border-transparent bg-transparent px-5 shadow-none dark:bg-transparent">
+        <SelectTrigger id={id} className="glass-soft h-12 w-full rounded-full border-transparent bg-transparent px-5 shadow-none dark:bg-transparent">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
