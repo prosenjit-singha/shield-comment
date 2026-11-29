@@ -87,18 +87,19 @@ export function PlanStatusBanner({ workspaceId }: { workspaceId: string }) {
   const neverPaid = summary.data?.status === 'NONE' || summary.data?.status === 'TRIALING'
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-6">
-      <div
-        role="status"
-        aria-labelledby={titleId}
-        data-testid="plan-banner"
-        data-kind={state.kind}
-        className={cn(
-          'flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm text-foreground',
-          urgent ? 'border-destructive/30 bg-destructive/10' : 'border-primary/20 bg-primary/5',
-        )}
-      >
-        <Icon className={cn('mt-0.5 size-4 shrink-0', urgent ? 'text-destructive' : 'text-primary')} aria-hidden />
+    // Full-width slim announcement bar above the top bar, content centred (same shape as the impersonation bar).
+    <div
+      role="status"
+      aria-labelledby={titleId}
+      data-testid="plan-banner"
+      data-kind={state.kind}
+      className={cn(
+        'w-full border-b text-sm text-foreground',
+        urgent ? 'border-destructive/30 bg-destructive/10' : 'border-primary/20 bg-primary/10',
+      )}
+    >
+      <div className="mx-auto flex min-h-11 w-full max-w-[1440px] items-center justify-center gap-2.5 px-4 py-2 text-center sm:px-6">
+        <Icon className={cn('size-4 shrink-0', urgent ? 'text-destructive' : 'text-primary')} aria-hidden />
         <p className="min-w-0 text-pretty">
           <strong id={titleId} className="font-semibold">
             {title}

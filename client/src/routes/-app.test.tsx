@@ -363,7 +363,7 @@ describe('plan status banner (PW-T8)', () => {
       const status = await screen.findByRole('status', { name: t.trial5 })
       expect(status.dataset.kind).toBe('trial')
       expect(status.textContent).toContain(t.trialBody)
-      expect(status.className).toContain('rounded-2xl')
+      expect(status.className).toContain('w-full')
       expect(within(status).getByRole('link', { name: t.seePlans }).getAttribute('href')).toBe('/plans')
       expect(screen.getByText('Dashboard stub')).toBeTruthy()
       expect(callsTo(SUMMARY)).toHaveLength(1)

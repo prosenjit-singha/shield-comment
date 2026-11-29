@@ -97,6 +97,8 @@ function AppLayout() {
             error={exitImpersonation.error}
           />
         ) : null}
+        {/* PW-T8: trial / paused / limit banner from the billing summary (none while loading or on failure). */}
+        {workspaceId ? <PlanStatusBanner workspaceId={workspaceId} /> : null}
         <AppTopBar
           email={session.user.email}
           onSignOut={impersonated ? undefined : () => signOut.mutate()}
@@ -112,8 +114,6 @@ function AppLayout() {
             )
           }
         />
-        {/* PW-T8: trial / paused / limit banner from the billing summary (none while loading or on failure). */}
-        {workspaceId ? <PlanStatusBanner workspaceId={workspaceId} /> : null}
         {signOut.error && !signOut.isPending ? (
           <ShellAlert kind={signOut.error.kind}>
             {content('Couldn’t log you out.', 'লগ আউট করা যায়নি।')} {authErrorMessage(signOut.error, content)}
