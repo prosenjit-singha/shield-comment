@@ -23,7 +23,7 @@ const bn = (_: string, bangla: string) => bangla
 
 const fetchMock = vi.fn<typeof fetch>()
 
-const rule = { action: 'HIDE', autoReply: false, replyEn: null, replyBn: null } as const
+const rule = { action: 'HIDE' } as const
 function policy(overrides: Partial<ModerationPolicy> = {}): ModerationPolicy {
   return {
     workspaceId: 'w1',
@@ -37,7 +37,6 @@ function policy(overrides: Partial<ModerationPolicy> = {}): ModerationPolicy {
       SPAM_IRRELEVANT: rule,
       ABUSIVE_TOXIC: rule,
     },
-    autoReplyAvailable: false,
     rules: { blockedKeywords: [], blockUrls: false, blockPhoneNumbers: false, allowedDomains: [], actions: { keyword: 'HIDE', url: 'HIDE', phone: 'HIDE' } },
     keywordRulesAvailable: false,
     urlPhoneRulesAvailable: true,
@@ -139,12 +138,12 @@ describe('messages', () => {
 })
 
 describe('/rules helpers (M6-T10)', () => {
-  it('policyPatch is null until something changes, and maps blank texts to null', () => {
-    const saved = policy({ categories: { ...policy().categories, SAFE_INQUIRY: { action: 'NONE', autoReply: false, replyEn: 'Hi', replyBn: null } } })
+  it('policyPatch is null until something changes, then holds only the change', () => {
+    const saved = policy()
     const draft = policyDraft(saved)
     expect(policyPatch(saved, draft)).toBeNull()
-    draft.categories.SAFE_INQUIRY = { ...draft.categories.SAFE_INQUIRY, replyEn: '   ', replyBn: ' নমস্কার ' }
-    expect(policyPatch(saved, draft)).toEqual({ categories: { SAFE_INQUIRY: { replyEn: null, replyBn: 'নমস্কার' } } })
+    draft.categories = { ...draft.categories, SAFE_INQUIRY: { action: 'HIDE' } }
+    expect(policyPatch(saved, draft)).toEqual({ categories: { SAFE_INQUIRY: { action: 'HIDE' } } })
   })
 
   it('normalises keywords and domains like the backend', () => {

@@ -59,12 +59,11 @@ function plan(
     isHighlighted: false,
     yearlyMonthlyPriceBdt: yearly,
     featureConfig: {
-      limits: { connectedPages: limits[0], monthlyComments: limits[1], teamSeats: limits[2], workspaces: limits[2] },
+      limits: { connectedPages: limits[0], monthlyComments: limits[1], teamSeats: limits[2], workspaces: limits[2], autoReplyTemplates: limits[2] },
       features: {
         banglaAiFilter: true,
         autoHideScams: true,
         customBlocklist: tier >= 1,
-        autoReplyTemplates: tier >= 1,
         messengerAlerts: tier >= 1,
         whiteLabelReports: tier >= 2,
         prioritySupportApi: tier >= 2,
@@ -284,8 +283,8 @@ describe('/admin/settings', () => {
     expect(hintOf(comments)).toBe('Use a whole number (digits only).')
     type(comments, '75000')
     expect(input(pro, 'Team / Moderator Seats').value).toBe('10')
-    // 7 features + the highlight switch.
-    expect(within(pro).getAllByRole('switch')).toHaveLength(8)
+    // 6 features + the highlight switch (auto-reply is a limit since AR-T1).
+    expect(within(pro).getAllByRole('switch')).toHaveLength(7)
     expect(within(pro).getByRole('switch', { name: 'Priority Support & API Webhook Access' }).getAttribute('aria-checked')).toBe('true')
     expect(input(pro, 'Monthly price').className).toContain('rounded-full')
 

@@ -36,14 +36,13 @@ export interface PlanPrice {
   saving: PriceSaving | null
 }
 
-export const PLAN_LIMIT_KEYS = ['connectedPages', 'monthlyComments', 'teamSeats', 'workspaces'] as const
+export const PLAN_LIMIT_KEYS = ['connectedPages', 'monthlyComments', 'teamSeats', 'workspaces', 'autoReplyTemplates'] as const
 export type PlanLimitKey = (typeof PLAN_LIMIT_KEYS)[number]
 
 export const PLAN_FEATURE_KEYS = [
   'banglaAiFilter',
   'autoHideScams',
   'customBlocklist',
-  'autoReplyTemplates',
   'messengerAlerts',
   'whiteLabelReports',
   'prioritySupportApi',
@@ -158,6 +157,8 @@ export function limitLabel(key: PlanLimitKey, value: number, content: ContentFn,
       return content(`${n} team ${value === 1 ? 'seat' : 'seats'}`, `${n}টি টিম সিট`)
     case 'workspaces':
       return content(`${n} ${value === 1 ? 'workspace' : 'workspaces'}`, `${n}টি ওয়ার্কস্পেস`)
+    case 'autoReplyTemplates':
+      return content(`${n} auto-reply ${value === 1 ? 'template' : 'templates'}`, `${n}টি অটো-রিপ্লাই টেমপ্লেট`)
   }
 }
 
@@ -169,8 +170,6 @@ export function featureLabel(key: PlanFeatureKey, content: ContentFn): string {
       return content('Auto-hide scam & poaching links', 'স্ক্যাম ও কাস্টমার টানার লিংক অটো-হাইড')
     case 'customBlocklist':
       return content('Custom keyword & BD phone blocklist', 'নিজস্ব কিওয়ার্ড ও ফোন নম্বর ব্লকলিস্ট')
-    case 'autoReplyTemplates':
-      return content('Brand-voice auto-reply templates', 'ব্র্যান্ডের ভাষায় অটো-রিপ্লাই টেমপ্লেট')
     case 'messengerAlerts':
       return content('WhatsApp & Telegram alerts', 'হোয়াটসঅ্যাপ ও টেলিগ্রাম অ্যালার্ট')
     case 'whiteLabelReports':

@@ -87,6 +87,7 @@ describe('Renewals + reminders (e2e)', () => {
             monthlyComments: comments,
             teamSeats: 1,
             workspaces: 1,
+            autoReplyTemplates: 0,
           },
           features: Object.fromEntries(
             PLAN_FEATURE_KEYS.map((key) => [key, false]),

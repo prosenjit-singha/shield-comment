@@ -36,8 +36,9 @@ import {
  *   PW-D1. The M5-T11 name `monthlyAiCredits` → 400 as an unknown key)
  * - `limits.teamSeats` (0–1,000): 1 | 1 | 3 | 10
  * - `limits.workspaces` (0–1,000): 1 | 1 | 3 | 10 (PW-D10)
+ * - `limits.autoReplyTemplates` (0–1,000): 0 | 5 | 10 | 30 (AR-T1; was a Growth/Pro feature flag)
  * - `features.banglaAiFilter`, `features.autoHideScams`: all plans
- * - `features.customBlocklist`, `features.autoReplyTemplates`, `features.messengerAlerts`: Growth, Pro
+ * - `features.customBlocklist`, `features.messengerAlerts`: Growth, Pro
  * - `features.whiteLabelReports`, `features.prioritySupportApi`: Pro only
  */
 
@@ -104,6 +105,12 @@ export class PlanLimitsPatchDto {
   @Min(0)
   @Max(PLAN_LIMIT_MAX.workspaces)
   workspaces?: number;
+
+  @unlessAbsent<PlanLimitsPatchDto>('autoReplyTemplates')
+  @IsInt()
+  @Min(0)
+  @Max(PLAN_LIMIT_MAX.autoReplyTemplates)
+  autoReplyTemplates?: number;
 }
 
 export class PlanFeaturesPatchDto {
@@ -118,10 +125,6 @@ export class PlanFeaturesPatchDto {
   @unlessAbsent<PlanFeaturesPatchDto>('customBlocklist')
   @IsBoolean()
   customBlocklist?: boolean;
-
-  @unlessAbsent<PlanFeaturesPatchDto>('autoReplyTemplates')
-  @IsBoolean()
-  autoReplyTemplates?: boolean;
 
   @unlessAbsent<PlanFeaturesPatchDto>('messengerAlerts')
   @IsBoolean()

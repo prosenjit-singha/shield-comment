@@ -22,6 +22,8 @@ import {
   metaDataDeletionRequests,
   moderationActions,
   moderationPolicies,
+  autoReplySettings,
+  autoReplyTemplates,
   planAuditLogs,
   plans,
   postContexts,
@@ -549,6 +551,13 @@ export function createAuthActors(app: INestApplication<App>) {
       await db
         .delete(moderationPolicies)
         .where(inArray(moderationPolicies.workspaceId, workspaceIds));
+      // Auto-reply (AR-T1): both tables reference the workspace (restrict).
+      await db
+        .delete(autoReplyTemplates)
+        .where(inArray(autoReplyTemplates.workspaceId, workspaceIds));
+      await db
+        .delete(autoReplySettings)
+        .where(inArray(autoReplySettings.workspaceId, workspaceIds));
       // Webhook rows (M4-T2) reference workspaces (restrict) and Pages (comments: set null).
       await db
         .delete(webhookEvents)

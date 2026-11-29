@@ -1,3 +1,4 @@
+import type { AutoReplyService } from '../auto-reply/auto-reply.service.js';
 import type { MockInstance } from 'vitest';
 import { Logger } from '@nestjs/common';
 import type { Database } from '../db/database.js';
@@ -51,7 +52,6 @@ vi.mock('./moderation.queries.js', async (importOriginal) => ({
 vi.mock('./moderation-policy.service.js', () => ({
   ModerationPolicyService: class {},
   workspacePlanFeatures: vi.fn(async () => ({
-    autoReplyTemplates: false,
     customBlocklist: true,
     autoHideScams: true,
   })),
@@ -121,6 +121,10 @@ const noAnswer: ClassificationFailure = {
  * AI call, skip on `limit_reached` / `no_active_plan`, free re-checks, refund on the no-LLM paths.
  * The DB queries are mocked; the e2e spec runs the same flows against Postgres.
  */
+const noAutoReply = {
+  replyFor: async () => null,
+} as unknown as AutoReplyService;
+
 describe('CommentModerationService usage counting (PW-T4)', () => {
   let wallet: {
     consume: ReturnType<typeof vi.fn<WalletService['consume']>>;
@@ -150,6 +154,7 @@ describe('CommentModerationService usage counting (PW-T4)', () => {
       wallet as unknown as WalletService,
       { classify } as unknown as CommentClassifier,
       {} as ModerationActionExecutor,
+      noAutoReply,
     );
     vi.mocked(lockModerationComment).mockResolvedValue(comment());
     vi.mocked(updateModerationState).mockResolvedValue(true);
@@ -335,6 +340,7 @@ describe('CommentModerationService static rules (M6-T2)', () => {
       { consume, refund: vi.fn() } as unknown as WalletService,
       { classify } as unknown as CommentClassifier,
       { execute } as unknown as ModerationActionExecutor,
+      noAutoReply,
     );
     vi.mocked(updateModerationState).mockResolvedValue(true);
     vi.mocked(markCommentCounted).mockResolvedValue(true);
@@ -403,7 +409,6 @@ describe('CommentModerationService static rules (M6-T2)', () => {
     'saved %s rule on a plan without its feature → not applied, the AI decides',
     async (_kind, message, missing) => {
       vi.mocked(workspacePlanFeatures).mockResolvedValueOnce({
-        autoReplyTemplates: false,
         customBlocklist: true,
         autoHideScams: true,
         ...missing,

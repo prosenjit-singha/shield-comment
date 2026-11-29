@@ -16,7 +16,6 @@ import {
 } from 'drizzle-orm/pg-core';
 import { AI_PROVIDERS, type AiProvider } from '../../ai-gateway/ai-provider.js';
 import {
-  AUTO_REPLY_TEXT_MAX_CHARS,
   CONTEXT_LEVELS,
   type ContextLevel,
   DEFAULT_CATEGORY_ACTIONS,
@@ -68,7 +67,7 @@ import { workspaces } from './workspaces.js';
  *   rows **first** (before comments). The acting user is `set null` (a log never blocks deleting
  *   an account; `source` still says it was a human).
  * - `moderation_policies`: one row per workspace (D5), created lazily with the D3/D4/D6/D8
- *   defaults; per category an action, an auto-reply switch and its en + bn texts (D6).
+ *   defaults; per category an action (auto-replies: `auto-reply.ts`, AR-T1).
  * - `daily_ai_usage`: platform-wide AI aggregate per Asia/Dhaka day + provider + model (D14, for
  *   the admin "AI moderation" card). No workspace, no personal data, never purged.
  */
@@ -147,25 +146,13 @@ export const moderationActions = pgTable(
   ],
 );
 
-/** Policy columns of one category (`<key>Action`, `<key>AutoReply`, `<key>ReplyEn`, `<key>ReplyBn`). */
-const categoryChecks = MODERATION_CATEGORIES.flatMap((category) => {
-  const key = MODERATION_CATEGORY_KEYS[category];
-  const action = snakeCase(`${key}Action`);
-  const autoReply = snakeCase(`${key}AutoReply`);
-  const replyEn = snakeCase(`${key}ReplyEn`);
-  const replyBn = snakeCase(`${key}ReplyBn`);
-  return [
-    check(
-      `moderation_policies_${action}_check`,
-      sql.raw(inListSql(action, POLICY_ACTIONS)),
-    ),
-    check(
-      `moderation_policies_${snakeCase(key)}_reply_check`,
-      sql.raw(
-        `(not ${autoReply} or (${replyEn} is not null and ${replyBn} is not null)) and (${lengthSql(replyEn, 1, AUTO_REPLY_TEXT_MAX_CHARS, true)}) and (${lengthSql(replyBn, 1, AUTO_REPLY_TEXT_MAX_CHARS, true)})`,
-      ),
-    ),
-  ];
+/** Policy column of one category (`<key>Action`); auto-replies moved to `auto_reply_templates` (AR-T1). */
+const categoryChecks = MODERATION_CATEGORIES.map((category) => {
+  const action = snakeCase(`${MODERATION_CATEGORY_KEYS[category]}Action`);
+  return check(
+    `moderation_policies_${action}_check`,
+    sql.raw(inListSql(action, POLICY_ACTIONS)),
+  );
 });
 
 const actionColumn = (category: keyof typeof DEFAULT_CATEGORY_ACTIONS) =>
@@ -173,7 +160,6 @@ const actionColumn = (category: keyof typeof DEFAULT_CATEGORY_ACTIONS) =>
     .$type<PolicyAction>()
     .notNull()
     .default(DEFAULT_CATEGORY_ACTIONS[category]);
-const autoReplyColumn = () => boolean().notNull().default(false);
 const ruleActionColumn = () =>
   text().$type<RuleAction>().notNull().default(DEFAULT_RULE_ACTION);
 
@@ -209,28 +195,12 @@ export const moderationPolicies = pgTable(
       .$type<ContextLevel>()
       .notNull()
       .default(DEFAULT_CONTEXT_LEVEL),
-    // Per category (D3 action, D6 auto-reply off + its en/bn texts). Texts are kept when the
-    // switch is turned off, so turning it back on needs no retyping.
+    // Per category: the D3 action.
     safeInquiryAction: actionColumn('SAFE_INQUIRY'),
-    safeInquiryAutoReply: autoReplyColumn(),
-    safeInquiryReplyEn: text(),
-    safeInquiryReplyBn: text(),
     competitorPoachAction: actionColumn('COMPETITOR_POACH'),
-    competitorPoachAutoReply: autoReplyColumn(),
-    competitorPoachReplyEn: text(),
-    competitorPoachReplyBn: text(),
     scamPhishingAction: actionColumn('SCAM_PHISHING'),
-    scamPhishingAutoReply: autoReplyColumn(),
-    scamPhishingReplyEn: text(),
-    scamPhishingReplyBn: text(),
     spamIrrelevantAction: actionColumn('SPAM_IRRELEVANT'),
-    spamIrrelevantAutoReply: autoReplyColumn(),
-    spamIrrelevantReplyEn: text(),
-    spamIrrelevantReplyBn: text(),
     abusiveToxicAction: actionColumn('ABUSIVE_TOXIC'),
-    abusiveToxicAutoReply: autoReplyColumn(),
-    abusiveToxicReplyEn: text(),
-    abusiveToxicReplyBn: text(),
     // Static rules (Module 6, M6-T1; D2/D4/D5/D6 answered 2026-11-20). Keywords are stored
     // normalised (NFKC, lower-case, whitespace collapsed) and de-duplicated; domains are lower-case
     // ASCII hostnames. URL + phone rules are off by default (D6); each kind has its action (D2 b).

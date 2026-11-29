@@ -42,6 +42,8 @@ export const PLAN_LIMIT_KEYS = [
   'teamSeats',
   /** Workspaces a client (billing) account may own (PW-D10; seed 1 / 3 / 10). */
   'workspaces',
+  /** Auto-reply templates per workspace (AR-T1; Starter 5 · Growth 10 · Pro 30; 0 = no auto-reply). */
+  'autoReplyTemplates',
 ] as const;
 export type PlanLimitKey = (typeof PLAN_LIMIT_KEYS)[number];
 
@@ -51,6 +53,7 @@ export const PLAN_LIMIT_MAX: Record<PlanLimitKey, number> = {
   monthlyComments: 10_000_000,
   teamSeats: 1_000,
   workspaces: 1_000,
+  autoReplyTemplates: 1_000,
 };
 
 /**
@@ -72,8 +75,6 @@ export const PLAN_FEATURE_KEYS = [
   'autoHideScams',
   /** Custom keyword + BD phone number blocklist. */
   'customBlocklist',
-  /** Brand-voice auto-reply templates. */
-  'autoReplyTemplates',
   /** WhatsApp and Telegram alerts. */
   'messengerAlerts',
   /** White-label CSV/PDF agency reports. */

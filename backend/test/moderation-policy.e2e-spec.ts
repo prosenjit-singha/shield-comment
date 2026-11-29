@@ -6,9 +6,6 @@ import { moderationPolicies } from '../src/db/schema/index.js';
 import { type Actor, createAuthActors } from './utils/auth-actors.js';
 import { createTestApp } from './utils/create-test-app.js';
 
-const EN = 'Thanks for asking! Please message our Page.';
-const BN = 'জিজ্ঞাসার জন্য ধন্যবাদ! আমাদের পেজে মেসেজ দিন।';
-
 /**
  * M5-T8: workspace moderation policy API (D3/D4/D5/D6/D8 answered 2026-11-19). Real Postgres;
  * no Meta or LLM call is involved (the app has no fakes for them, so any call would fail).
@@ -80,36 +77,20 @@ describe('Moderation policy API (e2e)', () => {
         categories: {
           SAFE_INQUIRY: {
             action: 'NONE',
-            autoReply: false,
-            replyEn: null,
-            replyBn: null,
           },
           COMPETITOR_POACH: {
             action: 'HIDE',
-            autoReply: false,
-            replyEn: null,
-            replyBn: null,
           },
           SCAM_PHISHING: {
             action: 'HIDE',
-            autoReply: false,
-            replyEn: null,
-            replyBn: null,
           },
           SPAM_IRRELEVANT: {
             action: 'HIDE',
-            autoReply: false,
-            replyEn: null,
-            replyBn: null,
           },
           ABUSIVE_TOXIC: {
             action: 'HIDE',
-            autoReply: false,
-            replyEn: null,
-            replyBn: null,
           },
         },
-        autoReplyAvailable: false,
         rules: {
           blockedKeywords: [],
           blockUrls: false,
@@ -128,42 +109,24 @@ describe('Moderation policy API (e2e)', () => {
       expect(again.body.updatedAt).toBe(res.body.updatedAt);
     });
 
-    it('autoReplyAvailable follows the live plan (Growth on, Starter trial off)', async () => {
+    it('the rule flags follow the live plan (Growth on, ended term or no billing off)', async () => {
       expect(
         (await get(growth.cookie, growth.workspaceId).expect(200)).body
-          .autoReplyAvailable,
+          .keywordRulesAvailable,
       ).toBe(true);
-      expect(
-        (await get(other.cookie, other.workspaceId).expect(200)).body
-          .autoReplyAvailable,
-      ).toBe(false);
-    });
-
-    it('no live plan (Growth term ended, or no billing account) → flags off, PATCH on → 409', async () => {
       const ended = await actors.signUp('pwt5-flags-ended');
       await actors.activatePlan(ended, 'growth');
-      expect(
-        (await get(ended.cookie, ended.workspaceId).expect(200)).body
-          .autoReplyAvailable,
-      ).toBe(true);
       await actors.expirePlan(ended);
       expect(
         (await get(ended.cookie, ended.workspaceId).expect(200)).body
-          .autoReplyAvailable,
+          .keywordRulesAvailable,
       ).toBe(false);
-      const res = await patch(ended.cookie, ended.workspaceId, {
-        categories: {
-          SCAM_PHISHING: { autoReply: true, replyEn: EN, replyBn: BN },
-        },
-      }).expect(409);
-      expect(res.body.code).toBe('PLAN_FEATURE_UNAVAILABLE');
-
       const orphan = await actors.signUp('pwt5-flags-orphan');
       await actors.activatePlan(orphan, 'growth');
       await actors.removeBilling(orphan);
       expect(
         (await get(orphan.cookie, orphan.workspaceId).expect(200)).body
-          .autoReplyAvailable,
+          .keywordRulesAvailable,
       ).toBe(false);
     });
   });
@@ -177,7 +140,6 @@ describe('Moderation policy API (e2e)', () => {
         confidenceThreshold: 0.875,
         aiContextLevel: 'post_caption',
         categories: {
-          SAFE_INQUIRY: { autoReply: true, replyEn: `  ${EN} `, replyBn: BN },
           SCAM_PHISHING: { action: 'DELETE' },
         },
       }).expect(200);
@@ -186,15 +148,9 @@ describe('Moderation policy API (e2e)', () => {
         mode: 'REVIEW',
         confidenceThreshold: 0.875,
         aiContextLevel: 'post_caption',
-        autoReplyAvailable: true,
         categories: {
-          SAFE_INQUIRY: {
-            action: 'NONE',
-            autoReply: true,
-            replyEn: EN,
-            replyBn: BN,
-          },
-          SCAM_PHISHING: { action: 'DELETE', autoReply: false },
+          SAFE_INQUIRY: { action: 'NONE' },
+          SCAM_PHISHING: { action: 'DELETE' },
           ABUSIVE_TOXIC: { action: 'HIDE' },
         },
       });
@@ -205,7 +161,6 @@ describe('Moderation policy API (e2e)', () => {
       expect(row).toMatchObject({
         mode: 'REVIEW',
         confidenceThreshold: 0.875,
-        safeInquiryReplyEn: EN,
         scamPhishingAction: 'DELETE',
       });
     });
@@ -216,7 +171,7 @@ describe('Moderation policy API (e2e)', () => {
         mode: 'REVIEW',
         categories: {
           SCAM_PHISHING: { action: 'DELETE' },
-          SAFE_INQUIRY: { replyEn: EN },
+          SAFE_INQUIRY: { action: 'NONE' },
         },
       }).expect(200);
       expect(res.body.changed).toBe(false);
@@ -226,18 +181,13 @@ describe('Moderation policy API (e2e)', () => {
       );
     });
 
-    it('a real change bumps updated_at; switching off keeps the texts', async () => {
+    it('a real change bumps updated_at', async () => {
       const before = await storedRow(growth.workspaceId);
       const res = await patch(growth.cookie, growth.workspaceId, {
-        categories: { SAFE_INQUIRY: { autoReply: false } },
+        categories: { SAFE_INQUIRY: { action: 'HIDE' } },
       }).expect(200);
       expect(res.body.changed).toBe(true);
-      expect(res.body.categories.SAFE_INQUIRY).toEqual({
-        action: 'NONE',
-        autoReply: false,
-        replyEn: EN,
-        replyBn: BN,
-      });
+      expect(res.body.categories.SAFE_INQUIRY).toEqual({ action: 'HIDE' });
       expect(new Date(res.body.updatedAt).getTime()).toBeGreaterThan(
         before!.updatedAt.getTime(),
       );
@@ -273,12 +223,11 @@ describe('Moderation policy API (e2e)', () => {
       ['bad context level', { aiContextLevel: 'all' }],
       ['unknown category', { categories: { OTHER: { action: 'HIDE' } } }],
       ['bad action', { categories: { SCAM_PHISHING: { action: 'BAN' } } }],
-      ['blank text', { categories: { SCAM_PHISHING: { replyEn: '   ' } } }],
+      // Auto-replies moved to `…/auto-reply` (AR-T1): the old fields are unknown.
       [
-        'text too long',
-        { categories: { SCAM_PHISHING: { replyBn: 'x'.repeat(501) } } },
+        'old auto-reply field',
+        { categories: { SCAM_PHISHING: { autoReply: true } } },
       ],
-      ['null switch', { categories: { SCAM_PHISHING: { autoReply: null } } }],
     ])('%s', async (_name, body) => {
       const before = await storedRow(growth.workspaceId);
       const res = await patch(growth.cookie, growth.workspaceId, body).expect(
@@ -288,65 +237,14 @@ describe('Moderation policy API (e2e)', () => {
       expect(await storedRow(growth.workspaceId)).toEqual(before);
     });
 
-    it('auto-reply on without both texts → 400 AUTO_REPLY_TEXTS_REQUIRED', async () => {
-      const res = await patch(growth.cookie, growth.workspaceId, {
-        categories: { COMPETITOR_POACH: { autoReply: true, replyEn: EN } },
-      }).expect(400);
-      expect(res.body).toMatchObject({
-        code: 'AUTO_REPLY_TEXTS_REQUIRED',
-        details: { category: 'COMPETITOR_POACH' },
-      });
-      expect(
-        (await storedRow(growth.workspaceId))?.competitorPoachAutoReply ??
-          false,
-      ).toBe(false);
-    });
-
-    it('accepts 500-char texts and the range ends', async () => {
+    it('accepts the range ends', async () => {
       await patch(growth.cookie, growth.workspaceId, {
         confidenceThreshold: 0.5,
-        categories: {
-          SPAM_IRRELEVANT: {
-            replyEn: 'x'.repeat(500),
-            replyBn: 'ক'.repeat(500),
-          },
-        },
       }).expect(200);
       await patch(growth.cookie, growth.workspaceId, {
         confidenceThreshold: 1,
       }).expect(200);
       await resetPolicy(growth.workspaceId);
-    });
-  });
-
-  describe('plan feature (D6)', () => {
-    it('409 PLAN_FEATURE_UNAVAILABLE on a plan without autoReplyTemplates (Starter trial)', async () => {
-      const res = await patch(owner.cookie, owner.workspaceId, {
-        categories: {
-          SAFE_INQUIRY: { autoReply: true, replyEn: EN, replyBn: BN },
-        },
-      }).expect(409);
-      expect(res.body).toMatchObject({
-        statusCode: 409,
-        code: 'PLAN_FEATURE_UNAVAILABLE',
-        details: { feature: 'autoReplyTemplates' },
-      });
-      expect((await storedRow(owner.workspaceId))!.safeInquiryAutoReply).toBe(
-        false,
-      );
-    });
-
-    it('texts may still be saved with the switch off on Starter', async () => {
-      const res = await patch(owner.cookie, owner.workspaceId, {
-        categories: { SAFE_INQUIRY: { replyEn: EN, replyBn: BN } },
-      }).expect(200);
-      expect(res.body.categories.SAFE_INQUIRY).toEqual({
-        action: 'NONE',
-        autoReply: false,
-        replyEn: EN,
-        replyBn: BN,
-      });
-      await resetPolicy(owner.workspaceId);
     });
   });
 

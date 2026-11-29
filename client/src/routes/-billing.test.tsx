@@ -27,7 +27,6 @@ const features: PublicPlan['features'] = {
   banglaAiFilter: true,
   autoHideScams: true,
   customBlocklist: false,
-  autoReplyTemplates: false,
   messengerAlerts: false,
   whiteLabelReports: false,
   prioritySupportApi: false,
@@ -42,7 +41,7 @@ const STARTER: PublicPlan = {
   highlighted: false,
   monthly: { listPerMonthBdt: 999, listChargedBdt: 999, perMonthBdt: 999, chargedBdt: 999, saving: null },
   yearly: { listPerMonthBdt: 949, listChargedBdt: 11388, perMonthBdt: 949, chargedBdt: 11388, saving: null },
-  limits: { connectedPages: 1, monthlyComments: 2500, teamSeats: 1, workspaces: 1 },
+  limits: { connectedPages: 1, monthlyComments: 2500, teamSeats: 1, workspaces: 1, autoReplyTemplates: 5 },
   features,
   trial: null,
 }
@@ -55,7 +54,7 @@ const GROWTH: PublicPlan = {
   highlighted: true,
   monthly: { listPerMonthBdt: 2499, listChargedBdt: 2499, perMonthBdt: 2499, chargedBdt: 2499, saving: null },
   yearly: null,
-  limits: { connectedPages: 5, monthlyComments: 15000, teamSeats: 3, workspaces: 3 },
+  limits: { connectedPages: 5, monthlyComments: 15000, teamSeats: 3, workspaces: 3, autoReplyTemplates: 10 },
 }
 
 const PLANS_RESPONSE: PublicPlansResponse = { items: [STARTER, GROWTH], yearlySaveUpToPercent: 5, contactWhatsapp: null }

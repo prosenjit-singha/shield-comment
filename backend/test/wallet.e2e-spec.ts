@@ -28,7 +28,7 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
 const featureConfig = (monthlyComments: number) => ({
-  limits: { connectedPages: 1, monthlyComments, teamSeats: 1, workspaces: 1 },
+  limits: { connectedPages: 1, monthlyComments, teamSeats: 1, workspaces: 1, autoReplyTemplates: 0 },
   features: {},
 });
 

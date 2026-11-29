@@ -32,7 +32,7 @@ const copy = {
     d7: '7 days',
     d30: '30 days',
     d90: '90 days',
-    nav: ['Dashboard', 'Comments', 'Pages', 'Rules', 'Playground', 'Analytics', 'Billing', 'Support', 'Settings'],
+    nav: ['Dashboard', 'Comments', 'Pages', 'Rules', 'Auto reply', 'Playground', 'Analytics', 'Billing', 'Support', 'Settings'],
     more: 'More',
     total: '1,500',
   },
@@ -57,7 +57,7 @@ const copy = {
     d7: '৭ দিন',
     d30: '৩০ দিন',
     d90: '৯০ দিন',
-    nav: ['ড্যাশবোর্ড', 'কমেন্ট', 'পেজ', 'নিয়ম', 'প্লেগ্রাউন্ড', 'অ্যানালিটিক্স', 'বিলিং', 'সাপোর্ট', 'সেটিংস'],
+    nav: ['ড্যাশবোর্ড', 'কমেন্ট', 'পেজ', 'নিয়ম', 'অটো-রিপ্লাই', 'প্লেগ্রাউন্ড', 'অ্যানালিটিক্স', 'বিলিং', 'সাপোর্ট', 'সেটিংস'],
     more: 'আরও',
     total: '১,৫০০',
   },
@@ -214,11 +214,11 @@ describe.each(['en', 'bn'] as const)('/dashboard (%s)', (language: Language) => 
     expect(requestedRanges()).toEqual(['30d'])
   })
 
-  // M7-T11 (D16 a): 9 sidebar items; the bottom bar = 4 + "More" (sheet tests in `-nav.test.tsx`).
+  // M7-T11 (D16 a): 10 sidebar items; the bottom bar = 4 + "More" (sheet tests in `-nav.test.tsx`).
   describe('navigation (D16)', () => {
     const navLinks = (testId: string) => within(screen.getByTestId(testId)).getAllByRole('link')
-    const ALL = ['/dashboard', '/comments', '/pages', '/rules', '/playground', '/analytics', '/billing', '/support', '/settings']
-    const BOTTOM = [0, 1, 3, 5] // Dashboard, Comments, Rules, Analytics
+    const ALL = ['/dashboard', '/comments', '/pages', '/rules', '/auto-reply', '/playground', '/analytics', '/billing', '/support', '/settings']
+    const BOTTOM = [0, 1, 3, 6] // Dashboard, Comments, Rules, Analytics
 
     it('lists every item in the desktop sidebar and four in the mobile bottom bar, with the active one marked', async () => {
       mockApi({ '/api/auth/get-session': () => json(200, SESSION), ...summaryApi(), ...dashboardApi() })
@@ -237,7 +237,7 @@ describe.each(['en', 'bn'] as const)('/dashboard (%s)', (language: Language) => 
       expect(side.map((link) => link.textContent)).toEqual([...t.nav])
       expect(side.map((link) => link.getAttribute('href'))).toEqual(ALL)
       // Active even with a range in the URL.
-      expect(side.map((link) => link.getAttribute('aria-current'))).toEqual(['page', null, null, null, null, null, null, null, null])
+      expect(side.map((link) => link.getAttribute('aria-current'))).toEqual(['page', null, null, null, null, null, null, null, null, null])
 
       const bottom = navLinks('app-bottom-bar')
       expect(bottom.map((link) => link.textContent)).toEqual(BOTTOM.map((i) => t.nav[i]))
@@ -257,10 +257,10 @@ describe.each(['en', 'bn'] as const)('/dashboard (%s)', (language: Language) => 
       const { history } = renderAppRoute('/dashboard', language)
       await screen.findByTestId('activity-chart')
 
-      fireEvent.click(navLinks('app-sidebar')[7]!)
+      fireEvent.click(navLinks('app-sidebar')[8]!)
       await waitFor(() => expect(history.location.pathname).toBe('/support'))
       await waitFor(() =>
-        expect(navLinks('app-sidebar').map((link) => link.getAttribute('aria-current'))).toEqual([null, null, null, null, null, null, null, 'page', null]),
+        expect(navLinks('app-sidebar').map((link) => link.getAttribute('aria-current'))).toEqual([null, null, null, null, null, null, null, null, 'page', null]),
       )
       // Support lives in "More" on mobile: the More button is the active one there.
       expect(navLinks('app-bottom-bar').map((link) => link.getAttribute('aria-current'))).toEqual([null, null, null, null])

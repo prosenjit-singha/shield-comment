@@ -124,12 +124,12 @@ describe('Promotions schema (e2e)', () => {
         monthlyComments: 100,
         teamSeats: 1,
         workspaces: 1,
+        autoReplyTemplates: 0,
       },
       features: {
         banglaAiFilter: true,
         autoHideScams: true,
         customBlocklist: false,
-        autoReplyTemplates: false,
         messengerAlerts: false,
         whiteLabelReports: false,
         prioritySupportApi: false,

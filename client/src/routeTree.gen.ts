@@ -27,6 +27,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThemePreviewRouteImport } from './routes/theme-preview'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppAnalyticsRouteImport } from './routes/_app/analytics'
+import { Route as AppAutoReplyRouteImport } from './routes/_app/auto-reply'
 import { Route as AppBillingRouteImport } from './routes/_app/billing'
 import { Route as AppCommentsRouteImport } from './routes/_app/comments'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
@@ -133,6 +134,11 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
 const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAutoReplyRoute = AppAutoReplyRouteImport.update({
+  id: '/auto-reply',
+  path: '/auto-reply',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBillingRoute = AppBillingRouteImport.update({
@@ -244,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/theme-preview': typeof ThemePreviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/analytics': typeof AppAnalyticsRoute
+  '/auto-reply': typeof AppAutoReplyRoute
   '/billing': typeof AppBillingRoute
   '/comments': typeof AppCommentsRoute
   '/dashboard': typeof AppDashboardRoute
@@ -281,6 +288,7 @@ export interface FileRoutesByTo {
   '/theme-preview': typeof ThemePreviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/analytics': typeof AppAnalyticsRoute
+  '/auto-reply': typeof AppAutoReplyRoute
   '/billing': typeof AppBillingRoute
   '/comments': typeof AppCommentsRoute
   '/dashboard': typeof AppDashboardRoute
@@ -319,6 +327,7 @@ export interface FileRoutesById {
   '/theme-preview': typeof ThemePreviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_app/analytics': typeof AppAnalyticsRoute
+  '/_app/auto-reply': typeof AppAutoReplyRoute
   '/_app/billing': typeof AppBillingRoute
   '/_app/comments': typeof AppCommentsRoute
   '/_app/dashboard': typeof AppDashboardRoute
@@ -358,6 +367,7 @@ export interface FileRouteTypes {
     | '/theme-preview'
     | '/verify-email'
     | '/analytics'
+    | '/auto-reply'
     | '/billing'
     | '/comments'
     | '/dashboard'
@@ -395,6 +405,7 @@ export interface FileRouteTypes {
     | '/theme-preview'
     | '/verify-email'
     | '/analytics'
+    | '/auto-reply'
     | '/billing'
     | '/comments'
     | '/dashboard'
@@ -432,6 +443,7 @@ export interface FileRouteTypes {
     | '/theme-preview'
     | '/verify-email'
     | '/_app/analytics'
+    | '/_app/auto-reply'
     | '/_app/billing'
     | '/_app/comments'
     | '/_app/dashboard'
@@ -605,6 +617,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAnalyticsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/auto-reply': {
+      id: '/_app/auto-reply'
+      path: '/auto-reply'
+      fullPath: '/auto-reply'
+      preLoaderRoute: typeof AppAutoReplyRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/billing': {
       id: '/_app/billing'
       path: '/billing'
@@ -752,6 +771,7 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAnalyticsRoute: typeof AppAnalyticsRoute
+  AppAutoReplyRoute: typeof AppAutoReplyRoute
   AppBillingRoute: typeof AppBillingRoute
   AppCommentsRoute: typeof AppCommentsRoute
   AppDashboardRoute: typeof AppDashboardRoute
@@ -766,6 +786,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAnalyticsRoute: AppAnalyticsRoute,
+  AppAutoReplyRoute: AppAutoReplyRoute,
   AppBillingRoute: AppBillingRoute,
   AppCommentsRoute: AppCommentsRoute,
   AppDashboardRoute: AppDashboardRoute,

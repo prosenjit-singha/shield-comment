@@ -33,7 +33,7 @@ export interface PlaygroundResult {
     action: 'NONE' | 'HIDE' | 'UNHIDE' | 'DELETE'
     status: CommentStatus
     reason: string
-    reply?: { language: 'en' | 'bn'; text: string }
+    reply?: { text: string }
   }
   latencyMs: number
   testsLeft: number

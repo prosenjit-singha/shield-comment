@@ -1,8 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { apiFetch, type ApiError } from '@/lib/api'
 import type { ContentFn } from '@/lib/auth-errors'
-import { MODERATION_CATEGORIES } from '@/lib/comments-feed'
-import { categoryLabel } from '@/lib/dashboard-summary'
 import { bnNumber, type Language } from '@/lib/language'
 import { genericFailure } from '@/lib/meta-messages'
 
@@ -35,7 +33,6 @@ export type RuleAction = (typeof RULE_ACTIONS)[number]
 export const MAX_BLOCKED_KEYWORDS = 200
 export const MAX_KEYWORD_CHARS = 50
 export const MAX_ALLOWED_DOMAINS = 20
-export const AUTO_REPLY_TEXT_MAX_CHARS = 500
 export const MIN_CONFIDENCE_THRESHOLD = 0.5
 
 export interface StaticRules {
@@ -46,11 +43,9 @@ export interface StaticRules {
   actions: Record<RuleKind, RuleAction>
 }
 
+/** One category's action (auto-replies live in the auto-reply module, `lib/auto-reply.ts`). */
 export interface CategoryRule {
   action: PolicyAction
-  autoReply: boolean
-  replyEn: string | null
-  replyBn: string | null
 }
 
 /** `ModerationPolicyResponse`. */
@@ -60,7 +55,6 @@ export interface ModerationPolicy {
   confidenceThreshold: number
   aiContextLevel: AiContextLevel
   categories: Record<ModerationCategory, CategoryRule>
-  autoReplyAvailable: boolean
   rules: StaticRules
   /** Plan has `customBlocklist` (D4): keywords may be added. */
   keywordRulesAvailable: boolean
@@ -123,13 +117,8 @@ export function aiContextLevelSaveErrorMessage(error: ApiError, content: Content
   return `${prefix} ${genericFailure(error, content)}`
 }
 
-/** `/rules` edit state: texts as typed (`''` = none). */
-export interface CategoryDraft {
-  action: PolicyAction
-  autoReply: boolean
-  replyEn: string
-  replyBn: string
-}
+/** `/rules` edit state of one category. */
+export type CategoryDraft = CategoryRule
 
 export interface PolicyDraft {
   mode: ModerationMode
@@ -149,16 +138,9 @@ export interface PolicyPatch {
 const entries = <K extends string, V>(record: Record<K, V>) => Object.entries(record) as [K, V][]
 
 export function policyDraft(policy: ModerationPolicy): PolicyDraft {
-  const categories = Object.fromEntries(
-    entries(policy.categories).map(([category, rule]) => [
-      category,
-      { ...rule, replyEn: rule.replyEn ?? '', replyBn: rule.replyBn ?? '' },
-    ]),
-  ) as Record<ModerationCategory, CategoryDraft>
-  return { mode: policy.mode, confidenceThreshold: policy.confidenceThreshold, categories, rules: policy.rules }
+  return { mode: policy.mode, confidenceThreshold: policy.confidenceThreshold, categories: policy.categories, rules: policy.rules }
 }
 
-const replyText = (text: string): string | null => text.trim() || null
 const sameList = (a: string[], b: string[]) => a.length === b.length && a.every((item, i) => item === b[i])
 
 /** The fields of `draft` that differ from `saved`, or `null` when nothing changed. */
@@ -172,9 +154,6 @@ export function policyPatch(saved: ModerationPolicy, draft: PolicyDraft): Policy
     const before = saved.categories[category]
     const change: Partial<CategoryRule> = {}
     if (next.action !== before.action) change.action = next.action
-    if (next.autoReply !== before.autoReply) change.autoReply = next.autoReply
-    if (replyText(next.replyEn) !== before.replyEn) change.replyEn = replyText(next.replyEn)
-    if (replyText(next.replyBn) !== before.replyBn) change.replyBn = replyText(next.replyBn)
     if (Object.keys(change).length > 0) categories[category] = change
   }
   if (Object.keys(categories).length > 0) patch.categories = categories
@@ -191,13 +170,6 @@ export function policyPatch(saved: ModerationPolicy, draft: PolicyDraft): Policy
   if (Object.keys(rules).length > 0) patch.rules = rules
 
   return Object.keys(patch).length > 0 ? patch : null
-}
-
-/** Categories whose auto-reply is on without both texts (the API would 400 `AUTO_REPLY_TEXTS_REQUIRED`). */
-export function missingReplyTexts(draft: PolicyDraft): ModerationCategory[] {
-  return entries(draft.categories)
-    .filter(([, rule]) => rule.autoReply && (!rule.replyEn.trim() || !rule.replyBn.trim()))
-    .map(([category]) => category)
 }
 
 export function updatePolicy(workspaceId: string, patch: PolicyPatch): Promise<ModerationPolicyUpdate> {
@@ -256,15 +228,6 @@ export function policySaveErrorMessage(
           `You can allow up to ${count(detail('max'), language)} domains.`,
           `সর্বোচ্চ ${count(detail('max'), language)}টি ডোমেইন অনুমতি দেওয়া যায়।`,
         )}`
-      case 'AUTO_REPLY_TEXTS_REQUIRED': {
-        const category = detail('category')
-        const known = MODERATION_CATEGORIES.find((item) => item === category)
-        const name = known ? categoryLabel(known, content) : ''
-        return `${prefix} ${content(
-          `Write both an English and a Bangla reply before switching on the auto-reply${name ? ` for “${name}”` : ''}.`,
-          `${name ? `“${name}” এর ` : ''}অটো-রিপ্লাই চালুর আগে ইংরেজি ও বাংলা দুটো উত্তরই লিখুন।`,
-        )}`
-      }
       default:
         return `${prefix} ${content('Some settings aren’t valid. Check them and try again.', 'কিছু সেটিং সঠিক নয়। দেখে আবার চেষ্টা করুন।')}`
     }
@@ -273,8 +236,6 @@ export function policySaveErrorMessage(
     switch (detail('feature')) {
       case 'customBlocklist':
         return `${prefix} ${content('Custom keywords are on the Growth and Pro plans.', 'কাস্টম কিওয়ার্ড গ্রোথ ও প্রো প্ল্যানে আছে।')}`
-      case 'autoReplyTemplates':
-        return `${prefix} ${content('Auto-replies are on the Growth and Pro plans.', 'অটো-রিপ্লাই গ্রোথ ও প্রো প্ল্যানে আছে।')}`
       case 'autoHideScams':
         return `${prefix} ${content('Link and phone number blocking needs an active plan.', 'লিংক ও ফোন নম্বর ব্লক করতে একটি চালু প্ল্যান লাগবে।')}`
       default:

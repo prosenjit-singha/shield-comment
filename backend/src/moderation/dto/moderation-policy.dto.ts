@@ -1,21 +1,17 @@
-import { Transform, Type } from 'class-transformer';
+import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
   IsIn,
   IsNumber,
   IsObject,
-  IsOptional,
   IsString,
   Max,
-  MaxLength,
   Min,
-  MinLength,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import {
-  AUTO_REPLY_TEXT_MAX_CHARS,
   CONTEXT_LEVELS,
   type ContextLevel,
   MODERATION_MODES,
@@ -35,10 +31,7 @@ import type { CategoryRule, StaticRules } from '../moderation.queries.js';
  * - `GET` → `ModerationPolicyResponse` (the row is created with the D3/D4/D6/D8 defaults on first
  *   read).
  * - `PATCH` (partial, see `UpdateModerationPolicyDto`) → `ModerationPolicyUpdateResponse`.
- *   400 invalid body / nothing to update / an auto-reply switched on without both texts
- *   (`code: AUTO_REPLY_TEXTS_REQUIRED`, `details { category }`); 409
- *   `code: PLAN_FEATURE_UNAVAILABLE` (`details { feature: 'autoReplyTemplates' }`) when the body
- *   sends `autoReply: true` on a plan without auto-reply templates (no plan = Free plan).
+ *   400 invalid body / nothing to update. Auto-replies moved to the auto-reply module (AR-T1).
  *
  * Static rules (M6-T1; D2/D4/D5/D6 answered 2026-11-20): `rules` in both. `blockedKeywords` /
  * `allowedDomains` replace the whole list; entries are normalised and de-duplicated. 400 codes:
@@ -54,10 +47,8 @@ export const MIN_CONFIDENCE_THRESHOLD = 0.5;
 export const MAX_CONFIDENCE_THRESHOLD = 1;
 
 export const MODERATION_POLICY_ERROR_CODES = {
-  /** 409: the plan has no `autoReplyTemplates` (D6); `details { feature }`. */
+  /** 409: a rule the plan doesn't include (D4); `details { feature }`. */
   planFeatureUnavailable: 'PLAN_FEATURE_UNAVAILABLE',
-  /** 400: an auto-reply would be on without both an en and a bn text; `details { category }`. */
-  autoReplyTextsRequired: 'AUTO_REPLY_TEXTS_REQUIRED',
   /** 400: a keyword is blank or longer than 50 chars once normalised; `details { keyword }`. */
   blockedKeywordInvalid: 'BLOCKED_KEYWORD_INVALID',
   /** 400: more than 200 distinct keywords; `details { max }`. */
@@ -75,8 +66,6 @@ export interface ModerationPolicyResponse {
   confidenceThreshold: number;
   aiContextLevel: ContextLevel;
   categories: Record<ModerationCategory, CategoryRule>;
-  /** The workspace's plan has `autoReplyTemplates` (D6): the UI enables the auto-reply switches. */
-  autoReplyAvailable: boolean;
   /** Static rules (M6-T1). */
   rules: StaticRules;
   /** Plan has `customBlocklist` (D4): keywords may be added. */
@@ -95,32 +84,11 @@ export interface ModerationPolicyUpdateResponse extends ModerationPolicyResponse
 const unlessAbsent = <T extends object>(key: keyof T) =>
   ValidateIf((o: T) => o[key] !== undefined);
 
-const trimString = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
-
-/** One category's changes. Texts are trimmed, 1–500 chars; `null` clears a text. */
+/** One category's changes. */
 export class CategoryRulePatchDto {
   @unlessAbsent<CategoryRulePatchDto>('action')
   @IsIn(POLICY_ACTIONS)
   action?: PolicyAction;
-
-  @unlessAbsent<CategoryRulePatchDto>('autoReply')
-  @IsBoolean()
-  autoReply?: boolean;
-
-  @Transform(trimString)
-  @IsOptional()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(AUTO_REPLY_TEXT_MAX_CHARS)
-  replyEn?: string | null;
-
-  @Transform(trimString)
-  @IsOptional()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(AUTO_REPLY_TEXT_MAX_CHARS)
-  replyBn?: string | null;
 }
 
 /** Per-category changes; an unknown category key → 400. */

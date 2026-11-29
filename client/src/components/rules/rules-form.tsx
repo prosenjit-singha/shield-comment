@@ -15,12 +15,10 @@ import type { ContentFn } from '@/lib/auth-errors'
 import { MODERATION_CATEGORIES } from '@/lib/comments-feed'
 import { categoryLabel, formatCount } from '@/lib/dashboard-summary'
 import {
-  AUTO_REPLY_TEXT_MAX_CHARS,
   MAX_ALLOWED_DOMAINS,
   MAX_BLOCKED_KEYWORDS,
   MAX_KEYWORD_CHARS,
   MIN_CONFIDENCE_THRESHOLD,
-  missingReplyTexts,
   moderationPolicyQueryKey,
   normalizeAllowedDomain,
   normalizeKeyword,
@@ -97,21 +95,18 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
   const { content, language } = useLanguage()
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState<PolicyDraft | null>(null)
-  const [attempted, setAttempted] = useState(false)
   const save = useMutation<ModerationPolicyUpdate, ApiError, PolicyPatch>({
     mutationKey: policyMutationKey(workspaceId),
     mutationFn: (patch) => updatePolicy(workspaceId, patch),
     onSuccess: (update) => {
       queryClient.setQueryData<ModerationPolicy>(moderationPolicyQueryKey(workspaceId), policyFromUpdate(update))
       setDraft(null)
-      setAttempted(false)
     },
   })
 
   const current = draft ?? policyDraft(policy)
   const patch = draft ? policyPatch(policy, draft) : null
   const dirty = patch !== null
-  const missing = attempted ? missingReplyTexts(current) : []
 
   useBlocker({
     shouldBlockFn: () =>
@@ -167,16 +162,11 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
   }
 
   const submit = () => {
-    if (missingReplyTexts(current).length > 0) {
-      setAttempted(true)
-      return
-    }
     if (patch) save.mutate(patch)
   }
 
   const discard = () => {
     setDraft(null)
-    setAttempted(false)
     save.reset()
   }
 
@@ -227,9 +217,6 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
           key={category}
           category={category}
           rule={current.categories[category]}
-          autoReplyAvailable={policy.autoReplyAvailable}
-          missingTexts={missing.includes(category)}
-          plansLink={plansLink}
           onChange={(change) => editCategory(category, change)}
         />
       ))}
@@ -340,14 +327,7 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
             </span>
           ) : null}
         </p>
-        {missing.length > 0 ? (
-          <MetaNotice className="rounded-xl" tone="error" kind="rules-missing-replies">
-            {content(
-              'Write both an English and a Bangla reply for every auto-reply you switch on.',
-              'যে অটো-রিপ্লাই চালু করবেন তার জন্য ইংরেজি ও বাংলা দুটো উত্তরই লিখুন।',
-            )}
-          </MetaNotice>
-        ) : save.isError ? (
+        {save.isError ? (
           <MetaNotice className="rounded-xl" tone="error" kind="rules-save" network={save.error.isNetwork}>
             {policySaveErrorMessage(save.error, content, language)}
           </MetaNotice>
@@ -370,10 +350,11 @@ export function RulesForm({ workspaceId, policy }: { workspaceId: string; policy
 }
 
 // Item card inside a glass section (rounded-2xl + p-2 → rounded-xl).
-const itemClass = 'gap-3 rounded-xl p-4 sm:p-5'
+export const itemClass = 'gap-3 rounded-xl p-4 sm:p-5'
 
 /** Glass section of `/rules`: the title sits on the glass, the children are `inner` item cards. */
-function RuleSection({
+/** Glass section card (also used by `/auto-reply`). */
+export function RuleSection({
   icon: Icon,
   title,
   description,
@@ -453,16 +434,10 @@ function ThresholdInput({ percent, onChange }: { percent: number; onChange: (per
 function CategoryCard({
   category,
   rule,
-  autoReplyAvailable,
-  missingTexts,
-  plansLink,
   onChange,
 }: {
   category: ModerationCategory
   rule: CategoryDraft
-  autoReplyAvailable: boolean
-  missingTexts: boolean
-  plansLink: ReactNode
   onChange: (change: Partial<CategoryDraft>) => void
 }) {
   const { content } = useLanguage()
@@ -480,7 +455,7 @@ function CategoryCard({
           <q className="italic">{example}</q>
         </p>
       </div>
-      <div className="grid gap-2.5 lg:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="grid gap-2.5">
       <Card variant="inner" className={itemClass}>
       <ChoiceGroup<PolicyAction>
         legend={content('Action', 'অ্যাকশন')}
@@ -489,71 +464,8 @@ function CategoryCard({
         onChange={(action) => onChange({ action })}
       />
       </Card>
-      <Card variant="inner" className={itemClass}>
-        <SwitchRow
-          label={content('Auto-reply', 'অটো-রিপ্লাই')}
-          description={content(
-            'Replies once in the comment’s language (English or Bangla).',
-            'কমেন্টের ভাষায় (ইংরেজি বা বাংলা) একবার উত্তর দেয়।',
-          )}
-          checked={rule.autoReply}
-          disabled={!autoReplyAvailable && !rule.autoReply}
-          onChange={(autoReply) => onChange({ autoReply })}
-        />
-        {autoReplyAvailable ? null : (
-          <PlanNote testId={`auto-reply-plan-note-${category}`} className="rounded-md">
-            {content('Auto-replies are on the Growth and Pro plans.', 'অটো-রিপ্লাই গ্রোথ ও প্রো প্ল্যানে আছে।')} {plansLink}
-          </PlanNote>
-        )}
-        {rule.autoReply ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <ReplyText
-              label={content('Reply in English', 'ইংরেজিতে উত্তর')}
-              value={rule.replyEn}
-              missing={missingTexts && !rule.replyEn.trim()}
-              onChange={(replyEn) => onChange({ replyEn })}
-            />
-            <ReplyText
-              label={content('Reply in Bangla', 'বাংলায় উত্তর')}
-              value={rule.replyBn}
-              missing={missingTexts && !rule.replyBn.trim()}
-              onChange={(replyBn) => onChange({ replyBn })}
-            />
-          </div>
-        ) : null}
-      </Card>
       </div>
     </Card>
-  )
-}
-
-function ReplyText({ label, value, missing, onChange }: { label: string; value: string; missing: boolean; onChange: (value: string) => void }) {
-  const { content, language } = useLanguage()
-  const id = useId()
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      <textarea
-        id={id}
-        rows={3}
-        value={value}
-        maxLength={AUTO_REPLY_TEXT_MAX_CHARS}
-        aria-invalid={missing || undefined}
-        aria-describedby={missing ? `${id}-error` : undefined}
-        onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30"
-      />
-      <span className="flex justify-between gap-2 text-xs text-muted-foreground">
-        <span id={`${id}-error`} className="text-destructive">
-          {missing ? content('Write this reply too.', 'এই উত্তরটিও লিখুন।') : null}
-        </span>
-        <span className="tabular-nums">
-          {formatCount(value.length, language)}/{formatCount(AUTO_REPLY_TEXT_MAX_CHARS, language)}
-        </span>
-      </span>
-    </div>
   )
 }
 

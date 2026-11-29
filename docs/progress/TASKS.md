@@ -520,6 +520,14 @@ Planned 2026-11-25 (draft). Goal: connect an IG Business/Creator account **witho
 | IL-T8 | 👤 user step — live IG Login test on staging with a Creator account that has no Page: scam → hidden, question → reply, edit to safe → un-hide; latencies logged. | ⬜ | Done when: the three checks pass. |
 | IL-GATE | All IL rows ✅, backend + client + admin suites green, Facebook Page live test re-run unchanged. | ⬜ | |
 
+## Auto-reply module (AR)
+
+User request 2026-11-29: auto-reply as its own module, no AI for the meaning. **Decisions (agent, from the request):** a template = AI result (classifier category, also non-safe ones) + a user-defined meaning (label + phrases; matched as normalised substrings, no AI) + one reply text; no phrases = every comment with that result; a phrase match beats a catch-all; the module's only rule is an on/off switch; plan limit `limits.autoReplyTemplates` Starter 5 · Growth 10 · Pro 30 (Free 0) replaces the old `features.autoReplyTemplates` flag. The old per-category en/bn replies on `/rules` are gone; migration 0048 copies each switched-on one into a catch-all template (Bangla text, else English) and turns the switch on.
+
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| AR-T1 | Backend `src/auto-reply/` (tables `auto_reply_templates` + `auto_reply_settings`, API `…/auto-reply`, `replyFor` used by the worker + playground), plan limit, policy auto-reply removed; client `/auto-reply` page + nav, `/rules` loses auto-reply; admin plan editor limit. | ✅ | Done 2026-11-29. Staging not deployed (migration 0048 drops the old reply columns: run `db:deploy:staging` before the api deploy). |
+
 ## Verification log
 - 2026-11-25 M9-T14d (deploy M9-T14c to staging + sandbox re-check, ✅): no code changed · staging smoke 12/12 before (32.1 s) + after (24.8 s) · api v7 `deployment-01M88ZR971TYXZHKBAK5PN509K`, admin v2 `deployment-01M88ZW1C8N1MVRKPVF8SH6XPR` · health 200 ×3 · cancel `SCjuige3rgoQqCg3N7` IPN 200 49 ms → CANCELLED, return → ALREADY_CLOSED · fail `SCdI8OlEaj7KxgKQAC` IPN 200 36 ms → FAILED, return → ALREADY_CLOSED · A4 count for new tran_ids 0 · nothing PAID · 2 exploration checkouts expired → CANCELLED.
 - 2026-11-25 M9-T14c (no false A4 alarms for failed/cancelled SSLCommerz IPNs, ✅): backend build ✅ · tsc ✅ · unit 2652/2652 (was 2650) · e2e 1380/1380 (was 1378) · lint ✅ · prettier ✅ · admin build ✅ · test 466/466 (was 465) · lint ✅ · e2e: IPN FAILED → fail return, IPN CANCELLED → cancel return, return → IPN, EXPIRED/UNATTEMPTED, no status → NO_VAL_ID, bad signature, PAID row untouched; admin-billing `outcome=failed` excludes ALREADY_CLOSED, lists NO_VAL_ID · test DB back to baseline (4 `plans` + the 4 migration-seeded `promotions`/`promotion_plans` rows from 2026-11-19).

@@ -339,30 +339,12 @@ describe('Moderation schema (e2e)', () => {
       );
     });
 
-    it('auto-reply on with both texts is accepted', async () => {
-      await db()
-        .update(moderationPolicies)
-        .set({
-          safeInquiryAutoReply: true,
-          safeInquiryReplyEn: 'Please check your inbox.',
-          safeInquiryReplyBn: 'অনুগ্রহ করে ইনবক্স দেখুন।',
-        })
-        .where(eq(moderationPolicies.workspaceId, a.workspaceId));
-    });
-
     it.each([
       ['unknown mode', { mode: 'OFF' }],
       ['threshold > 1', { confidenceThreshold: 1.5 }],
       ['threshold < 0', { confidenceThreshold: -0.2 }],
       ['unknown context level', { aiContextLevel: 'all' }],
       ['unknown action', { spamIrrelevantAction: 'BAN' }],
-      ['auto-reply on without texts', { scamPhishingAutoReply: true }],
-      [
-        'auto-reply on with only en',
-        { abusiveToxicAutoReply: true, abusiveToxicReplyEn: 'Hi' },
-      ],
-      ['empty reply text', { competitorPoachReplyEn: '' }],
-      ['reply text > 500', { competitorPoachReplyBn: 'ক'.repeat(501) }],
       [
         'M6-T1: 201 keywords',
         { blockedKeywords: Array.from({ length: 201 }, (_, i) => `k${i}`) },

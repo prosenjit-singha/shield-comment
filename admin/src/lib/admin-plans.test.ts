@@ -33,12 +33,11 @@ const starter: AdminPlan = {
   isHighlighted: false,
   yearlyMonthlyPriceBdt: null,
   featureConfig: {
-    limits: { connectedPages: 1, monthlyComments: 2500, teamSeats: 1, workspaces: 1 },
+    limits: { connectedPages: 1, monthlyComments: 2500, teamSeats: 1, workspaces: 1, autoReplyTemplates: 5 },
     features: {
       banglaAiFilter: true,
       autoHideScams: true,
       customBlocklist: false,
-      autoReplyTemplates: false,
       messengerAlerts: false,
       whiteLabelReports: false,
       prioritySupportApi: false,
@@ -62,7 +61,7 @@ describe('draftFromPlan', () => {
       descriptionEn: '',
       descriptionBn: '',
       isHighlighted: false,
-      limits: { connectedPages: '1', monthlyComments: '2500', teamSeats: '1', workspaces: '1' },
+      limits: { connectedPages: '1', monthlyComments: '2500', teamSeats: '1', workspaces: '1', autoReplyTemplates: '5' },
       features: starter.featureConfig.features,
     })
     const card = draftFromPlan({ ...starter, badgeEn: 'Popular', descriptionBn: 'ছোট দোকান', isHighlighted: true })
@@ -119,14 +118,15 @@ describe('validatePlanDraft', () => {
 
   it('checks each limit against its own maximum', () => {
     const errors = validatePlanDraft(
-      draft({ limits: { connectedPages: '1001', monthlyComments: '10000000', teamSeats: 'two', workspaces: '1001' } }),
+      draft({ limits: { connectedPages: '1001', monthlyComments: '10000000', teamSeats: 'two', workspaces: '1001', autoReplyTemplates: '1001' } }),
     )
     expect(errors.limits).toEqual({
       connectedPages: `Must be ${formatCount(1000)} or less.`,
       teamSeats: 'Use a whole number (digits only).',
       workspaces: `Must be ${formatCount(1000)} or less.`,
+      autoReplyTemplates: `Must be ${formatCount(1000)} or less.`,
     })
-    expect(validatePlanDraft(draft({ limits: { connectedPages: '', monthlyComments: '1', teamSeats: '1', workspaces: '1' } })).limits)
+    expect(validatePlanDraft(draft({ limits: { connectedPages: '', monthlyComments: '1', teamSeats: '1', workspaces: '1', autoReplyTemplates: '5' } })).limits)
       .toEqual({ connectedPages: 'Enter a limit.' })
     expect(hasDraftErrors({ limits: { teamSeats: 'x' } })).toBe(true)
   })
@@ -169,7 +169,7 @@ describe('yearly price (PW-T7)', () => {
 
 describe('planLimitLabels (PW-T1b)', () => {
   it('labels the renamed comment limit and the new workspace limit', () => {
-    expect(PLAN_LIMIT_KEYS).toEqual(['connectedPages', 'monthlyComments', 'teamSeats', 'workspaces'])
+    expect(PLAN_LIMIT_KEYS).toEqual(['connectedPages', 'monthlyComments', 'teamSeats', 'workspaces', 'autoReplyTemplates'])
     expect(planLimitLabels.monthlyComments).toBe('Monthly comments')
     expect(planLimitLabels.workspaces).toBe('Workspaces')
   })

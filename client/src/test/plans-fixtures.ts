@@ -7,7 +7,6 @@ const features = (on: number): PublicPlan['features'] => ({
   banglaAiFilter: true,
   autoHideScams: true,
   customBlocklist: on > 2,
-  autoReplyTemplates: on > 3,
   messengerAlerts: on > 4,
   whiteLabelReports: on > 5,
   prioritySupportApi: on > 6,
@@ -34,7 +33,7 @@ export const STARTER: PublicPlan = {
     chargedBdt: 5388,
     saving: { promotionId: 'pr1', label: '৳500 off', labelBn: '৳৫০০ ছাড়', amountBdt: 6000 },
   },
-  limits: { connectedPages: 1, monthlyComments: 2500, teamSeats: 1, workspaces: 1 },
+  limits: { connectedPages: 1, monthlyComments: 2500, teamSeats: 1, workspaces: 1, autoReplyTemplates: 5 },
   features: features(2),
   trial: { promotionId: 'pt1', days: 7, commentLimit: 300, endsAt: null },
 }
@@ -54,7 +53,7 @@ export const GROWTH: PublicPlan = {
     saving: { promotionId: 'pr2', label: '50% off', labelBn: '৫০% ছাড়', amountBdt: 1250 },
   },
   yearly: { listPerMonthBdt: 2249, listChargedBdt: 26988, perMonthBdt: 2249, chargedBdt: 26988, saving: null },
-  limits: { connectedPages: 5, monthlyComments: 15000, teamSeats: 3, workspaces: 3 },
+  limits: { connectedPages: 5, monthlyComments: 15000, teamSeats: 3, workspaces: 3, autoReplyTemplates: 10 },
   features: features(5),
   trial: null,
 }
@@ -68,7 +67,7 @@ export const PRO: PublicPlan = {
   highlighted: false,
   monthly: { listPerMonthBdt: 5999, listChargedBdt: 5999, perMonthBdt: 5999, chargedBdt: 5999, saving: null },
   yearly: null,
-  limits: { connectedPages: 25, monthlyComments: 75000, teamSeats: 10, workspaces: 10 },
+  limits: { connectedPages: 25, monthlyComments: 75000, teamSeats: 10, workspaces: 10, autoReplyTemplates: 30 },
   features: features(7),
   trial: null,
 }

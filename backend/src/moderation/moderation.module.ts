@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AiGatewayModule } from '../ai-gateway/ai-gateway.module.js';
 import { AlertsModule } from '../alerts/alerts.module.js';
+import { AutoReplyModule } from '../auto-reply/auto-reply.module.js';
 import { TokenCipherModule } from '../crypto/token-cipher.module.js';
 import { MetaGraphModule } from '../meta/meta-graph.module.js';
 import { CommentClassifier } from './comment-classifier.js';
@@ -37,6 +38,7 @@ import { WalletModule } from '../wallet/wallet.module.js';
   imports: [
     AiGatewayModule,
     AlertsModule,
+    AutoReplyModule,
     MetaGraphModule,
     TokenCipherModule,
     WalletModule,

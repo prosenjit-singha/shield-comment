@@ -241,9 +241,7 @@ function PlaygroundVerdict({ result }: { result: PlaygroundResult }) {
         <Card variant="inner" data-testid="result-reply" className={itemClass}>
           <p className="flex items-center gap-2 text-sm font-medium">
             <MessageSquareReply className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            {decision.reply.language === 'bn'
-              ? content('Auto-reply it would post (Bangla)', 'যে অটো-রিপ্লাই পোস্ট হতো (বাংলা)')
-              : content('Auto-reply it would post (English)', 'যে অটো-রিপ্লাই পোস্ট হতো (ইংরেজি)')}
+            {content('Auto-reply it would post', 'যে অটো-রিপ্লাই পোস্ট হতো')}
           </p>
           <p className="rounded-md bg-muted px-4 py-3 text-sm text-pretty break-words whitespace-pre-wrap">{decision.reply.text}</p>
         </Card>

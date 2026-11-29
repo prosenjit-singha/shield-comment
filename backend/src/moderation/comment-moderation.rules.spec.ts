@@ -101,7 +101,7 @@ describe('comment moderation rules', () => {
         action: 'NONE',
         status: 'VISIBLE',
         reason: 'policy',
-        reply: { language: 'bn', text: 'ধন্যবাদ' },
+        reply: { text: 'ধন্যবাদ' },
       }),
     ).toBe(true);
     expect(

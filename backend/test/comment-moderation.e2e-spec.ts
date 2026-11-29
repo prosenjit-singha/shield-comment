@@ -20,6 +20,8 @@ import {
   type MetaConnectionStatus,
   moderationActions,
   moderationPolicies,
+  autoReplySettings,
+  autoReplyTemplates,
   socialPages,
   subscriptions,
   walletBalances,
@@ -67,7 +69,6 @@ import { FakeWorker } from './utils/fake-worker.js';
 const TEST_MODEL = 'm5t12-e2e-model';
 const CAPTION = 'Eid offer! Premium panjabi 1,250 taka.';
 const REPLY_BN = 'ধন্যবাদ! আমাদের পেজে ইনবক্স করুন।';
-const REPLY_EN = 'Thanks! Please message our Page.';
 
 /**
  * M5-T12: the `comment-moderation` worker against the real test DB (decisions D2, D3, D4, D6,
@@ -860,15 +861,19 @@ describe('Comment moderation worker (e2e)', () => {
     );
   });
 
-  it('D6: growth plan + switch on → hide and one auto-reply in the comment language', async () => {
-    // PW-T5: the flag comes from the account's live subscription. a stays on this Growth term for
-    // the rest of the spec (later tests only compare `used` before/after, and policy auto-reply
-    // is switched off again below).
+  it('AR-T1: growth plan + auto-reply on + matching template → hide and one auto-reply', async () => {
+    // PW-T5: the limit comes from the account's live subscription. a stays on this Growth term for
+    // the rest of the spec (later tests only compare `used` before/after, and the auto-reply rows
+    // are removed again below).
     await actors.activatePlan(a, 'growth');
-    await setPolicy(a.workspaceId, {
-      scamPhishingAutoReply: true,
-      scamPhishingReplyEn: REPLY_EN,
-      scamPhishingReplyBn: REPLY_BN,
+    await db()
+      .insert(autoReplySettings)
+      .values({ workspaceId: a.workspaceId, enabled: true });
+    await db().insert(autoReplyTemplates).values({
+      workspaceId: a.workspaceId,
+      category: 'SCAM_PHISHING',
+      meaning: 'Any comment',
+      replyText: REPLY_BN,
     });
     try {
       const { rowId, metaId, job } = await newComment();
@@ -893,7 +898,12 @@ describe('Comment moderation worker (e2e)', () => {
         }),
       ]);
     } finally {
-      await setPolicy(a.workspaceId, { scamPhishingAutoReply: false });
+      await db()
+        .delete(autoReplyTemplates)
+        .where(eq(autoReplyTemplates.workspaceId, a.workspaceId));
+      await db()
+        .delete(autoReplySettings)
+        .where(eq(autoReplySettings.workspaceId, a.workspaceId));
     }
   });
 

@@ -1,3 +1,4 @@
+import type { AutoReplyService } from '../auto-reply/auto-reply.service.js';
 import { HttpException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -106,16 +107,18 @@ function setup(
 ) {
   const counter = new MemoryCounter();
   const classify = vi.fn<CommentClassifier['classify']>(async () => success());
+  const replyFor = vi.fn<AutoReplyService['replyFor']>(async () => null);
   const service = new PlaygroundService(
     settingsDb(limit).db,
     { policy: vi.fn(async () => policy) } as unknown as ModerationPolicyService,
     { classify } as unknown as CommentClassifier,
     counter,
+    { replyFor } as unknown as AutoReplyService,
   );
   const run = (text: string, platform?: 'FACEBOOK' | 'INSTAGRAM') =>
     service.test(WS, { text, platform }, NOW);
   const usage = () => service.usage(WS, NOW);
-  return { counter, classify, run, usage };
+  return { counter, classify, replyFor, run, usage };
 }
 
 async function rejected(promise: Promise<unknown>): Promise<HttpException> {
@@ -149,7 +152,6 @@ describe('PlaygroundService', () => {
 
   it('a plan without customBlocklist skips saved keywords (the AI decides)', async () => {
     vi.mocked(workspacePlanFeatures).mockResolvedValueOnce({
-      autoReplyTemplates: false,
       customBlocklist: false,
       autoHideScams: true,
     });
@@ -207,24 +209,13 @@ describe('PlaygroundService', () => {
     });
   });
 
-  it('platform defaults to FACEBOOK; reply preview needs the plan flag', async () => {
-    const policy = defaultModerationPolicy(WS);
-    policy.categories.SCAM_PHISHING = {
-      action: 'HIDE',
-      autoReply: true,
-      replyEn: 'Please DM us.',
-      replyBn: 'ইনবক্স করুন।',
-    };
-    const { classify, run } = setup(policy);
+  it('platform defaults to FACEBOOK; reply preview = the matched auto-reply template', async () => {
+    const { classify, replyFor, run } = setup();
     expect((await run('hi')).decision.reply).toBeUndefined();
     expect(classify.mock.calls[0]![0].platform).toBe('FACEBOOK');
-    vi.mocked(workspacePlanFeatures).mockResolvedValueOnce({
-      autoReplyTemplates: true,
-    } as Awaited<ReturnType<typeof workspacePlanFeatures>>);
-    expect((await run('hi')).decision.reply).toEqual({
-      language: 'bn',
-      text: 'ইনবক্স করুন।',
-    });
+    replyFor.mockResolvedValueOnce('ইনবক্স করুন।');
+    expect((await run('hi')).decision.reply).toEqual({ text: 'ইনবক্স করুন।' });
+    expect(replyFor).toHaveBeenLastCalledWith(WS, 'SCAM_PHISHING', 'hi');
   });
 
   it('below threshold → NEEDS_REVIEW, no action', async () => {

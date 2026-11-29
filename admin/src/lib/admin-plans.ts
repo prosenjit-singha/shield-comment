@@ -16,16 +16,16 @@ import { apiFetch } from '@/lib/api'
 /**
  * `monthlyComments` (PW-D1) = comments per month, each comment counts 1; it replaced the M5-T11
  * `monthlyAiCredits` (old audit rows still carry that name, see `admin-plan-audit.ts`).
- * `workspaces` (PW-D10) = workspaces a client account may own.
+ * `workspaces` (PW-D10) = workspaces a client account may own. `autoReplyTemplates` (AR-T1) = templates per
+ * workspace (was a feature flag).
  */
-export const PLAN_LIMIT_KEYS = ['connectedPages', 'monthlyComments', 'teamSeats', 'workspaces'] as const
+export const PLAN_LIMIT_KEYS = ['connectedPages', 'monthlyComments', 'teamSeats', 'workspaces', 'autoReplyTemplates'] as const
 export type PlanLimitKey = (typeof PLAN_LIMIT_KEYS)[number]
 
 export const PLAN_FEATURE_KEYS = [
   'banglaAiFilter',
   'autoHideScams',
   'customBlocklist',
-  'autoReplyTemplates',
   'messengerAlerts',
   'whiteLabelReports',
   'prioritySupportApi',
@@ -101,6 +101,7 @@ export const PLAN_LIMIT_MAX: Record<PlanLimitKey, number> = {
   monthlyComments: 10_000_000,
   teamSeats: 1_000,
   workspaces: 1_000,
+  autoReplyTemplates: 1_000,
 }
 
 /** Row labels of the `docs/design/client.md` §7 pricing matrix (rows 1–3 and 4–10) + workspaces. */
@@ -109,13 +110,13 @@ export const planLimitLabels: Record<PlanLimitKey, string> = {
   monthlyComments: 'Monthly comments',
   teamSeats: 'Team / Moderator Seats',
   workspaces: 'Workspaces',
+  autoReplyTemplates: 'Auto-Reply Templates',
 }
 
 export const planFeatureLabels: Record<PlanFeatureKey, string> = {
   banglaAiFilter: 'Bangla/Banglish/EN AI Filter',
   autoHideScams: 'Auto-Hide Scam & Poaching Links',
   customBlocklist: 'Custom Keyword & BD Phone Blocklist',
-  autoReplyTemplates: 'Brand-Voice Auto-Reply Templates',
   messengerAlerts: 'WhatsApp & Telegram Alerts',
   whiteLabelReports: 'White-Label CSV/PDF Agency Reports',
   prioritySupportApi: 'Priority Support & API Webhook Access',

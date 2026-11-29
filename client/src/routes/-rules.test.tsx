@@ -139,7 +139,7 @@ const copy = {
 type Copy = (typeof copy)[Language]
 
 /** Growth-like plan: every rule feature available. */
-const GROWTH: Partial<ModerationPolicy> = { autoReplyAvailable: true, keywordRulesAvailable: true, urlPhoneRulesAvailable: true }
+const GROWTH: Partial<ModerationPolicy> = { keywordRulesAvailable: true, urlPhoneRulesAvailable: true }
 
 function setup(initial: Partial<ModerationPolicy> = {}, options: PolicyApiOptions = {}, session: unknown = SESSION) {
   mockApi({
@@ -261,8 +261,8 @@ describe.each(['en', 'bn'] as const)('/rules (%s)', (language: Language) => {
 
     expect(screen.getByTestId('keyword-plan-note').textContent).toContain(t.keywordPlan)
     expect(keywords().queryByRole('textbox')).toBeNull()
-    expect(screen.getByTestId('auto-reply-plan-note-SAFE_INQUIRY').textContent).toContain(t.autoReplyPlan)
-    expect((card('SAFE_INQUIRY').getByRole('switch', { name: t.autoReply }) as HTMLButtonElement).disabled).toBe(true)
+    // Auto-replies moved to `/auto-reply` (AR-T1).
+    expect(card('SAFE_INQUIRY').queryByRole('switch', { name: t.autoReply })).toBeNull()
     expect(screen.getByTestId('url-phone-plan-note').textContent).toContain(t.urlPhonePlan)
     expect((screen.getByRole('switch', { name: t.links }) as HTMLButtonElement).disabled).toBe(true)
     expect((screen.getByRole('switch', { name: t.phones }) as HTMLButtonElement).disabled).toBe(true)
@@ -293,35 +293,13 @@ describe.each(['en', 'bn'] as const)('/rules (%s)', (language: Language) => {
     expect(patches()).toEqual([{ rules: { blockUrls: true, allowedDomains: ['myshop.com'], actions: { phone: 'DELETE' } } }])
   })
 
-  it('needs both reply texts before an auto-reply can be saved', async () => {
-    setup(GROWTH)
-    await openRules(language)
-
-    fireEvent.click(card('SAFE_INQUIRY').getByRole('switch', { name: t.autoReply }))
-    fireEvent.change(card('SAFE_INQUIRY').getByRole('textbox', { name: t.replyEn }), { target: { value: '  Thanks! Check your inbox.  ' } })
-    fireEvent.click(saveButton(t))
-    expect(screen.getByRole('alert').textContent).toContain(t.missing)
-    expect(card('SAFE_INQUIRY').getByRole('textbox', { name: t.replyBn }).getAttribute('aria-invalid')).toBe('true')
-    expect(patches()).toEqual([])
-
-    fireEvent.change(card('SAFE_INQUIRY').getByRole('textbox', { name: t.replyBn }), { target: { value: 'ধন্যবাদ! ইনবক্স দেখুন।' } })
-    expect(screen.queryByRole('alert')).toBeNull()
-    expect(card('SAFE_INQUIRY').getByRole('textbox', { name: t.replyEn }).getAttribute('maxlength')).toBe('500')
-    await saveAndWait(t)
-    expect(patches()).toEqual([
-      { categories: { SAFE_INQUIRY: { autoReply: true, replyEn: 'Thanks! Check your inbox.', replyBn: 'ধন্যবাদ! ইনবক্স দেখুন।' } } },
-    ])
-  })
-
   it.each([
     ['400 BLOCKED_KEYWORD_INVALID', () => json(400, { code: 'BLOCKED_KEYWORD_INVALID', details: { keyword: 'x' } }), 'keywordInvalid'],
     ['400 BLOCKED_KEYWORDS_LIMIT', () => json(400, { code: 'BLOCKED_KEYWORDS_LIMIT', details: { max: 200 } }), 'keywordsLimit'],
     ['400 ALLOWED_DOMAIN_INVALID', () => json(400, { code: 'ALLOWED_DOMAIN_INVALID', details: { domain: 'bad' } }), 'domainInvalid'],
     ['400 ALLOWED_DOMAINS_LIMIT', () => json(400, { code: 'ALLOWED_DOMAINS_LIMIT', details: { max: 20 } }), 'domainsLimit'],
-    ['400 AUTO_REPLY_TEXTS_REQUIRED', () => json(400, { code: 'AUTO_REPLY_TEXTS_REQUIRED', details: { category: 'SCAM_PHISHING' } }), 'textsRequired'],
     ['400 validation', () => json(400, { message: ['mode must be one of the following values'] }), 'validation'],
     ['409 customBlocklist', () => json(409, { code: 'PLAN_FEATURE_UNAVAILABLE', details: { feature: 'customBlocklist' } }), 'planKeywords'],
-    ['409 autoReplyTemplates', () => json(409, { code: 'PLAN_FEATURE_UNAVAILABLE', details: { feature: 'autoReplyTemplates' } }), 'planReplies'],
     ['409 autoHideScams', () => json(409, { code: 'PLAN_FEATURE_UNAVAILABLE', details: { feature: 'autoHideScams' } }), 'planUrlPhone'],
     ['403', () => json(403, { message: 'Forbidden' }), 'forbidden'],
     ['network', () => Promise.reject(new TypeError('Failed to fetch')), 'network'],

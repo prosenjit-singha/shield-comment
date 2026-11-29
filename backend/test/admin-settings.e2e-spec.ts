@@ -189,6 +189,7 @@ describe('Admin plan settings (e2e)', () => {
           monthlyComments: 500,
           teamSeats: 1,
           workspaces: 1,
+          autoReplyTemplates: 0,
         },
       ],
       [
@@ -198,6 +199,7 @@ describe('Admin plan settings (e2e)', () => {
           monthlyComments: 2500,
           teamSeats: 1,
           workspaces: 1,
+          autoReplyTemplates: 5,
         },
       ],
       [
@@ -207,6 +209,7 @@ describe('Admin plan settings (e2e)', () => {
           monthlyComments: 15000,
           teamSeats: 3,
           workspaces: 3,
+          autoReplyTemplates: 10,
         },
       ],
       [
@@ -216,6 +219,7 @@ describe('Admin plan settings (e2e)', () => {
           monthlyComments: 75000,
           teamSeats: 10,
           workspaces: 10,
+          autoReplyTemplates: 30,
         },
       ],
     ]);
@@ -273,6 +277,7 @@ describe('Admin plan settings (e2e)', () => {
               monthlyComments: 500,
               teamSeats: 1,
               workspaces: 1,
+              autoReplyTemplates: 0,
             },
             null,
             null,
@@ -286,6 +291,7 @@ describe('Admin plan settings (e2e)', () => {
               monthlyComments: 3333,
               teamSeats: 1,
               workspaces: 1,
+              autoReplyTemplates: 5,
             },
             449,
             14,
@@ -299,6 +305,7 @@ describe('Admin plan settings (e2e)', () => {
               monthlyComments: 1,
               teamSeats: 3,
               workspaces: 3,
+              autoReplyTemplates: 10,
             },
             // ৳1,349 > the ৳1,000 monthly price: skipped (the admin sets one in A7).
             null,
@@ -313,6 +320,7 @@ describe('Admin plan settings (e2e)', () => {
               monthlyComments: 75000,
               teamSeats: 10,
               workspaces: 7,
+              autoReplyTemplates: 30,
             },
             3000,
             null,
@@ -416,12 +424,12 @@ describe('Admin plan settings (e2e)', () => {
             monthlyComments: 15000,
             teamSeats: 3,
             workspaces: 3,
+            autoReplyTemplates: 10,
           },
           features: {
             banglaAiFilter: true,
             autoHideScams: true,
             customBlocklist: true,
-            autoReplyTemplates: true,
             messengerAlerts: true,
             whiteLabelReports: false,
             prioritySupportApi: false,
@@ -435,6 +443,7 @@ describe('Admin plan settings (e2e)', () => {
         monthlyComments: 75000,
         teamSeats: 10,
         workspaces: 10,
+        autoReplyTemplates: 30,
       });
       expect(
         Object.values(body.items[2]!.featureConfig.features).every(Boolean),

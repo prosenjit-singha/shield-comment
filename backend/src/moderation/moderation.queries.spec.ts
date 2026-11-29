@@ -105,7 +105,7 @@ describe('moderation constants (M5-T7)', () => {
 });
 
 describe('policy defaults (D3/D4/D6/D8)', () => {
-  it('defaultModerationPolicy: AUTO, 0.80, comment_only, D3 actions, auto-reply off', () => {
+  it('defaultModerationPolicy: AUTO, 0.80, comment_only, D3 actions', () => {
     const policy = defaultModerationPolicy(WS);
     expect(policy).toMatchObject({
       workspaceId: WS,
@@ -116,9 +116,6 @@ describe('policy defaults (D3/D4/D6/D8)', () => {
     for (const category of MODERATION_CATEGORIES) {
       expect(policy.categories[category]).toEqual({
         action: DEFAULT_CATEGORY_ACTIONS[category],
-        autoReply: false,
-        replyEn: null,
-        replyBn: null,
       });
     }
   });
@@ -133,9 +130,6 @@ describe('policy defaults (D3/D4/D6/D8)', () => {
       expect(t[`${key}Action`].default).toBe(
         DEFAULT_CATEGORY_ACTIONS[category],
       );
-      expect(t[`${key}AutoReply`].default).toBe(false);
-      expect(t[`${key}ReplyEn`].notNull).toBe(false);
-      expect(t[`${key}ReplyBn`].notNull).toBe(false);
     }
   });
 
@@ -151,9 +145,6 @@ describe('policy defaults (D3/D4/D6/D8)', () => {
     for (const category of MODERATION_CATEGORIES) {
       const key = MODERATION_CATEGORY_KEYS[category];
       row[`${key}Action`] = category === 'SCAM_PHISHING' ? 'DELETE' : 'NONE';
-      row[`${key}AutoReply`] = category === 'SAFE_INQUIRY';
-      row[`${key}ReplyEn`] = category === 'SAFE_INQUIRY' ? 'Check inbox' : null;
-      row[`${key}ReplyBn`] = category === 'SAFE_INQUIRY' ? 'ইনবক্স দেখুন' : null;
     }
     const policy = toModerationPolicy(row as unknown as ModerationPolicyRow);
     expect(policy).toMatchObject({
@@ -162,14 +153,8 @@ describe('policy defaults (D3/D4/D6/D8)', () => {
       confidenceThreshold: 0.65,
       aiContextLevel: 'post_caption',
     });
-    expect(policy.categories.SAFE_INQUIRY).toEqual({
-      action: 'NONE',
-      autoReply: true,
-      replyEn: 'Check inbox',
-      replyBn: 'ইনবক্স দেখুন',
-    });
+    expect(policy.categories.SAFE_INQUIRY).toEqual({ action: 'NONE' });
     expect(policy.categories.SCAM_PHISHING.action).toBe('DELETE');
-    expect(policy.categories.ABUSIVE_TOXIC.autoReply).toBe(false);
   });
 });
 

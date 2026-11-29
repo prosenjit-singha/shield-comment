@@ -16,12 +16,12 @@ const config = (): PlanFeatureConfig => ({
     monthlyComments: 15000,
     teamSeats: 3,
     workspaces: 3,
+    autoReplyTemplates: 0,
   },
   features: {
     banglaAiFilter: true,
     autoHideScams: true,
     customBlocklist: true,
-    autoReplyTemplates: true,
     messengerAlerts: true,
     whiteLabelReports: false,
     prioritySupportApi: false,
@@ -61,12 +61,12 @@ describe('normalizeFeatureConfig', () => {
         monthlyComments: 0,
         teamSeats: 0,
         workspaces: 0,
+        autoReplyTemplates: 0,
       },
       features: {
         banglaAiFilter: false,
         autoHideScams: false,
         customBlocklist: true,
-        autoReplyTemplates: false,
         messengerAlerts: false,
         whiteLabelReports: false,
         prioritySupportApi: false,
@@ -84,6 +84,7 @@ describe('normalizeFeatureConfig', () => {
       monthlyComments: 2500,
       teamSeats: 1,
       workspaces: 0,
+      autoReplyTemplates: 0,
     });
     // The new key wins when both are present (also when it is invalid → 0).
     expect(
@@ -105,6 +106,7 @@ describe('normalizeFeatureConfig', () => {
       monthlyComments: 0,
       teamSeats: 0,
       workspaces: 0,
+      autoReplyTemplates: 0,
     });
     expect('monthlyAiCredits' in result.limits).toBe(false);
   });
@@ -117,7 +119,7 @@ describe('normalizeFeatureConfig', () => {
 
   it.each([null, undefined, 'x', 5, []])('handles %j as empty', (raw) => {
     const result = normalizeFeatureConfig(raw);
-    expect(Object.values(result.limits)).toEqual([0, 0, 0, 0]);
+    expect(Object.values(result.limits)).toEqual([0, 0, 0, 0, 0]);
     expect(Object.values(result.features).every((v) => v === false)).toBe(true);
   });
 });
@@ -160,6 +162,7 @@ describe('mergePlanPatch', () => {
           monthlyComments: 15000,
           teamSeats: 4,
           workspaces: 3,
+          autoReplyTemplates: 0,
         },
         features: { ...config().features, whiteLabelReports: true },
       },
@@ -250,6 +253,7 @@ describe('toAdminPlan', () => {
       monthlyComments: 0,
       teamSeats: 3,
       workspaces: 0,
+      autoReplyTemplates: 0,
     });
     expect(Object.keys(plan).sort()).toEqual(
       [

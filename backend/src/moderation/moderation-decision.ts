@@ -1,4 +1,3 @@
-import type { PlanFeatureConfig } from '../db/schema/index.js';
 import type { ClassificationOutput } from './classifier-output.js';
 import type {
   CommentStatus,
@@ -17,12 +16,6 @@ import type { ModerationPolicy } from './moderation.queries.js';
 export type DecisionClassification = Pick<
   ClassificationOutput,
   'category' | 'confidence' | 'language'
->;
-
-/** Plan flags the decision reads (`normalizeFeatureConfig(...).features`; no plan = Free plan). */
-export type DecisionPlanFeatures = Pick<
-  PlanFeatureConfig['features'],
-  'autoReplyTemplates'
 >;
 
 /** The comment as stored before this decision. */
@@ -65,9 +58,8 @@ export const DECISION_REASONS = [
 ] as const;
 export type DecisionReason = (typeof DECISION_REASONS)[number];
 
-/** Auto-reply text to post (D6): `bn` for Bangla script and Banglish comments, `en` otherwise. */
+/** Auto-reply text to post: the matching template of the auto-reply module (AR-T1). */
 export interface DecisionReply {
-  language: 'en' | 'bn';
   text: string;
 }
 
@@ -92,14 +84,14 @@ export interface ModerationDecision {
  * 5. mode `REVIEW` and the wanted action is not NONE → NONE, `review_mode`, no reply; status
  *    `NEEDS_REVIEW` (or `HIDDEN` when hidden on Meta);
  * 6. otherwise the wanted action with its status (`VISIBLE`/`HIDDEN`/`DELETED`) and reason
- *    `policy` / `ai_unhide` / `already_applied`, plus a reply when all of: plan has
- *    `autoReplyTemplates`, the category's switch is on, both texts set, the action is not
- *    `DELETE`, no AUTO reply yet (D6). REVIEW mode never replies.
+ *    `policy` / `ai_unhide` / `already_applied`, plus a reply when all of: the auto-reply
+ *    module found a template (`replyText`, AR-T1: switch on, plan limit > 0, result + meaning
+ *    match), the action is not `DELETE`, no AUTO reply yet (D6). REVIEW mode never replies.
  */
 export function decideAction(
   policy: Pick<ModerationPolicy, 'mode' | 'confidenceThreshold' | 'categories'>,
   classification: DecisionClassification,
-  planFeatures: DecisionPlanFeatures,
+  replyText: string | null,
   current: DecisionCurrent,
 ): ModerationDecision {
   if (current.deletedAt !== null || current.status === 'DELETED') {
@@ -128,17 +120,11 @@ export function decideAction(
   const decision: ModerationDecision = { ...wanted };
   if (
     policy.mode === 'AUTO' &&
-    planFeatures.autoReplyTemplates &&
-    rule.autoReply &&
-    rule.replyEn !== null &&
-    rule.replyBn !== null &&
+    replyText !== null &&
     wanted.action !== 'DELETE' &&
     !current.autoReplied
   ) {
-    decision.reply =
-      classification.language === 'en'
-        ? { language: 'en', text: rule.replyEn }
-        : { language: 'bn', text: rule.replyBn };
+    decision.reply = { text: replyText };
   }
   return decision;
 }

@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   ListChecks,
+  MessageSquareReply,
   MessagesSquare,
   PanelLeftClose,
   PanelLeftOpen,
@@ -32,7 +33,7 @@ import { useUiStore } from '@/stores/ui-store'
  * so it stays active on every settings tab.
  */
 interface NavItem {
-  to: '/dashboard' | '/comments' | '/pages' | '/rules' | '/playground' | '/analytics' | '/billing' | '/support' | '/settings'
+  to: '/dashboard' | '/comments' | '/pages' | '/rules' | '/auto-reply' | '/playground' | '/analytics' | '/billing' | '/support' | '/settings'
   icon: LucideIcon
   label: (content: ContentFn) => string
 }
@@ -42,6 +43,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/comments', icon: MessagesSquare, label: (c) => c('Comments', 'কমেন্ট') },
   { to: '/pages', icon: PanelsTopLeft, label: (c) => c('Pages', 'পেজ') },
   { to: '/rules', icon: ListChecks, label: (c) => c('Rules', 'নিয়ম') },
+  { to: '/auto-reply', icon: MessageSquareReply, label: (c) => c('Auto reply', 'অটো-রিপ্লাই') },
   { to: '/playground', icon: FlaskConical, label: (c) => c('Playground', 'প্লেগ্রাউন্ড') },
   { to: '/analytics', icon: ChartLine, label: (c) => c('Analytics', 'অ্যানালিটিক্স') },
   { to: '/billing', icon: CreditCard, label: (c) => c('Billing', 'বিলিং') },

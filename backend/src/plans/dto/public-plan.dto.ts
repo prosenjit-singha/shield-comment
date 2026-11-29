@@ -26,7 +26,7 @@ export interface PublicPlan {
   monthly: PlanPrice;
   /** `planPrice(plan, 'year', liveDiscounts)`; `null` = the plan has no yearly option. */
   yearly: PlanPrice | null;
-  /** Normalised limits: `connectedPages`, `monthlyComments`, `teamSeats`, `workspaces`. */
+  /** Normalised limits: `connectedPages`, `monthlyComments`, `teamSeats`, `workspaces`, `autoReplyTemplates`. */
   limits: Record<PlanLimitKey, number>;
   /** Feature flags (every key present). */
   features: PlanFeatureConfig['features'];

@@ -40,12 +40,9 @@ export type ModerationPolicyRow = typeof moderationPolicies.$inferSelect;
 export type ModerationActionRow = typeof moderationActions.$inferSelect;
 export type DailyAiUsageRow = typeof dailyAiUsage.$inferSelect;
 
-/** One category's rule in a policy (D3 action, D6 auto-reply + its texts). */
+/** One category's rule in a policy (D3 action; auto-replies live in the auto-reply module, AR-T1). */
 export interface CategoryRule {
   action: PolicyAction;
-  autoReply: boolean;
-  replyEn: string | null;
-  replyBn: string | null;
 }
 
 /** Static rules of a policy (M6-T1; D2/D5/D6 answered 2026-11-20). */
@@ -76,9 +73,6 @@ export function defaultModerationPolicy(workspaceId: string): ModerationPolicy {
   for (const category of MODERATION_CATEGORIES) {
     categories[category] = {
       action: DEFAULT_CATEGORY_ACTIONS[category],
-      autoReply: false,
-      replyEn: null,
-      replyBn: null,
     };
   }
   return {
@@ -108,9 +102,6 @@ export function toModerationPolicy(row: ModerationPolicyRow): ModerationPolicy {
     const key = MODERATION_CATEGORY_KEYS[category];
     categories[category] = {
       action: row[`${key}Action`],
-      autoReply: row[`${key}AutoReply`],
-      replyEn: row[`${key}ReplyEn`],
-      replyBn: row[`${key}ReplyBn`],
     };
   }
   return {

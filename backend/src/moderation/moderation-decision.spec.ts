@@ -21,8 +21,8 @@ import {
 
 const WS = '019a0000-0000-7000-8000-000000000001';
 const STAMP = new Date('2026-11-19T10:00:00.000Z');
-const PLAN_ON = { autoReplyTemplates: true };
-const PLAN_OFF = { autoReplyTemplates: false };
+/** The matched template text the auto-reply module hands in (AR-T1). */
+const REPLY = 'Please visit our website for prices.';
 
 function policy(
   patch: Partial<Omit<ModerationPolicy, 'categories'>> = {},
@@ -41,13 +41,8 @@ function policy(
   return { ...base, ...patch };
 }
 
-/** A category with auto-reply switched on and both texts set. */
-const withReply = (action: PolicyAction = 'HIDE') => ({
-  action,
-  autoReply: true,
-  replyEn: 'Please message our Page for help.',
-  replyBn: 'সাহায্যের জন্য আমাদের পেজে মেসেজ দিন।',
-});
+/** A category whose comments have a matching auto-reply template (`REPLY` is passed in). */
+const withReply = (action: PolicyAction = 'HIDE') => ({ action });
 
 const cls = (
   category: ModerationCategory,
@@ -70,8 +65,8 @@ const decide = (
   p: ModerationPolicy,
   c: DecisionClassification,
   current: DecisionCurrent = fresh(),
-  plan = PLAN_ON,
-) => decideAction(p, c, plan, current);
+  reply: string | null = null,
+) => decideAction(p, c, reply, current);
 
 describe('decideAction', () => {
   it('reasons are machine codes (they may be stored as status_reason)', () => {
@@ -134,7 +129,9 @@ describe('decideAction', () => {
 
     it('below the threshold never replies', () => {
       const p = policy({}, { SCAM_PHISHING: withReply() });
-      expect(decide(p, cls('SCAM_PHISHING', 0.5)).reply).toBeUndefined();
+      expect(
+        decide(p, cls('SCAM_PHISHING', 0.5), fresh(), REPLY).reply,
+      ).toBeUndefined();
     });
 
     it('a hidden comment stays HIDDEN below the threshold (status mirrors Meta)', () => {
@@ -214,7 +211,9 @@ describe('decideAction', () => {
         status: 'HIDDEN',
         reason: 'review_mode',
       });
-      expect(decide(p, cls('SAFE_INQUIRY')).reply).toBeUndefined();
+      expect(
+        decide(p, cls('SAFE_INQUIRY'), fresh(), REPLY).reply,
+      ).toBeUndefined();
     });
   });
 
@@ -279,6 +278,7 @@ describe('decideAction', () => {
               p,
               cls(category),
               fresh({ status, overriddenAt: STAMP, hiddenByAi: true }),
+              REPLY,
             ),
           ).toEqual({ action: 'NONE', status, reason: 'human_override' });
         }
@@ -292,7 +292,7 @@ describe('decideAction', () => {
         reason: 'comment_deleted',
       };
       expect(
-        decide(p, cls('SCAM_PHISHING'), fresh({ status: 'DELETED' })),
+        decide(p, cls('SCAM_PHISHING'), fresh({ status: 'DELETED' }), REPLY),
       ).toEqual(deleted);
       expect(
         decide(
@@ -304,64 +304,39 @@ describe('decideAction', () => {
     });
   });
 
-  describe('D6 auto-reply', () => {
+  describe('D6 auto-reply (template from the auto-reply module, AR-T1)', () => {
+    const decideR = (
+      p: ModerationPolicy,
+      c: DecisionClassification,
+      current: DecisionCurrent = fresh(),
+    ) => decide(p, c, current, REPLY);
     const p = policy(
       {},
       { SAFE_INQUIRY: withReply('NONE'), COMPETITOR_POACH: withReply('HIDE') },
     );
 
-    it.each([
-      { language: 'en', expected: 'en' },
-      { language: 'bn', expected: 'bn' },
-      { language: 'banglish', expected: 'bn' },
-    ] as const)(
-      '$language comment → $expected text',
-      ({ language, expected }) => {
-        const d = decide(p, cls('SAFE_INQUIRY', 0.9, language));
-        expect(d).toMatchObject({ action: 'NONE', status: 'VISIBLE' });
-        expect(d.reply).toEqual({
-          language: expected,
-          text: expected === 'en' ? withReply().replyEn : withReply().replyBn,
-        });
-      },
-    );
+    it('a matched template is replied, whatever the comment language', () => {
+      const d = decideR(p, cls('SAFE_INQUIRY', 0.9, 'banglish'));
+      expect(d).toMatchObject({ action: 'NONE', status: 'VISIBLE' });
+      expect(d.reply).toEqual({ text: REPLY });
+    });
 
     it('replies together with a hide', () => {
-      expect(decide(p, cls('COMPETITOR_POACH', 0.9, 'banglish'))).toEqual({
+      expect(decideR(p, cls('COMPETITOR_POACH', 0.9, 'banglish'))).toEqual({
         action: 'HIDE',
         status: 'HIDDEN',
         reason: 'policy',
-        reply: { language: 'bn', text: withReply().replyBn },
+        reply: { text: REPLY },
       });
     });
 
-    it('no reply on a plan without autoReplyTemplates', () => {
-      expect(
-        decide(p, cls('SAFE_INQUIRY'), fresh(), PLAN_OFF).reply,
-      ).toBeUndefined();
-    });
-
-    it('no reply when the switch is off (texts kept)', () => {
-      const off = policy(
-        {},
-        { SAFE_INQUIRY: { ...withReply('NONE'), autoReply: false } },
-      );
-      expect(decide(off, cls('SAFE_INQUIRY')).reply).toBeUndefined();
-    });
-
-    it('no reply when a text is missing', () => {
-      const noBn = policy(
-        {},
-        { SAFE_INQUIRY: { ...withReply('NONE'), replyBn: null } },
-      );
-      expect(
-        decide(noBn, cls('SAFE_INQUIRY', 0.9, 'en')).reply,
-      ).toBeUndefined();
+    it('no reply when no template matched', () => {
+      expect(decide(p, cls('SAFE_INQUIRY')).reply).toBeUndefined();
     });
 
     it('no reply when the comment is deleted by the policy', () => {
       const del = policy({}, { SCAM_PHISHING: withReply('DELETE') });
-      expect(decide(del, cls('SCAM_PHISHING'))).toEqual({
+      expect(decideR(del, cls('SCAM_PHISHING'))).toEqual({
         action: 'DELETE',
         status: 'DELETED',
         reason: 'policy',
@@ -370,16 +345,16 @@ describe('decideAction', () => {
 
     it('at most one auto-reply per comment', () => {
       expect(
-        decide(p, cls('SAFE_INQUIRY'), fresh({ autoReplied: true })).reply,
+        decideR(p, cls('SAFE_INQUIRY'), fresh({ autoReplied: true })).reply,
       ).toBeUndefined();
     });
 
     it('an AI-hidden comment edited to a safe text is un-hidden and may get its reply', () => {
-      expect(decide(p, cls('SAFE_INQUIRY', 0.9, 'bn'), aiHidden())).toEqual({
+      expect(decideR(p, cls('SAFE_INQUIRY', 0.9, 'bn'), aiHidden())).toEqual({
         action: 'UNHIDE',
         status: 'VISIBLE',
         reason: 'ai_unhide',
-        reply: { language: 'bn', text: withReply().replyBn },
+        reply: { text: REPLY },
       });
     });
   });

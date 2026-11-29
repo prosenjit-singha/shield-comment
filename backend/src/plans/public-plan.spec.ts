@@ -23,6 +23,7 @@ const starter: PublicPlanRow = {
       monthlyComments: 500,
       teamSeats: 1,
       workspaces: 1,
+      autoReplyTemplates: 0,
     },
     features: { banglaAiFilter: true, autoHideScams: true },
   },
@@ -81,12 +82,12 @@ describe('toPublicPlan (PR-T2)', () => {
         monthlyComments: 500,
         teamSeats: 1,
         workspaces: 1,
+        autoReplyTemplates: 0,
       },
       features: {
         banglaAiFilter: true,
         autoHideScams: true,
         customBlocklist: false,
-        autoReplyTemplates: false,
         messengerAlerts: false,
         whiteLabelReports: false,
         prioritySupportApi: false,
@@ -149,6 +150,7 @@ describe('toPublicPlan (PR-T2)', () => {
       monthlyComments: 2_500,
       teamSeats: 0,
       workspaces: 0,
+      autoReplyTemplates: 0,
     });
   });
 });

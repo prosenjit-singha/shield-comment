@@ -52,7 +52,7 @@ const copy = {
     review: 'Would send this comment to review',
     reviewMode: 'Review mode is on in your rules.',
     belowThreshold: 'The AI is less sure than your confidence setting.',
-    replyBn: 'Auto-reply it would post (Bangla)',
+    replyBn: 'Auto-reply it would post',
     limit: (when: string) => `You’ve used all 10 tests. You can test again from ${when} (Dhaka time).`,
     aiOff: 'The AI isn’t available right now, so this comment couldn’t be checked. Please try again later.',
     aiRetry: 'The AI didn’t answer in time. Try again; this test wasn’t counted.',
@@ -91,7 +91,7 @@ const copy = {
     review: 'কমেন্টটি রিভিউতে পাঠানো হতো',
     reviewMode: 'আপনার নিয়মে রিভিউ মোড চালু আছে।',
     belowThreshold: 'AI-এর নিশ্চয়তা আপনার কনফিডেন্স সেটিংয়ের চেয়ে কম।',
-    replyBn: 'যে অটো-রিপ্লাই পোস্ট হতো (বাংলা)',
+    replyBn: 'যে অটো-রিপ্লাই পোস্ট হতো',
     limit: (when: string) => `আজকের ১০টি টেস্ট শেষ। ${when} (ঢাকা সময়) থেকে আবার টেস্ট করতে পারবেন।`,
     aiOff: 'এই মুহূর্তে AI পাওয়া যাচ্ছে না, তাই কমেন্টটি যাচাই করা যায়নি। একটু পরে আবার চেষ্টা করুন।',
     aiRetry: 'AI সময়মতো উত্তর দেয়নি। আবার চেষ্টা করুন; এই টেস্টটি গোনা হয়নি।',
@@ -262,7 +262,7 @@ describe.each(['en', 'bn'] as const)('/playground (%s)', (language: Language) =>
         200,
         playgroundResult({
           classification: { category: 'SAFE_INQUIRY', confidence: 0.9, reasoning: 'Price question.', language: 'banglish' },
-          decision: { action: 'NONE', status: 'VISIBLE', reason: 'policy', reply: { language: 'bn', text: 'ইনবক্স চেক করুন' } },
+          decision: { action: 'NONE', status: 'VISIBLE', reason: 'policy', reply: { text: 'ইনবক্স চেক করুন' } },
         }),
       ),
     )

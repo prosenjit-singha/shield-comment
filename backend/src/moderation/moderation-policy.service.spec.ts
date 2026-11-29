@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { normalizeFeatureConfig } from '../admin/plan-rules.js';
 import type { Database } from '../db/database.js';
 import * as liveQueries from '../wallet/live-subscription.queries.js';
@@ -73,14 +73,13 @@ const features = (growth: boolean) => ({
     workspaces: 1,
   },
   features: {
-    autoReplyTemplates: growth,
     customBlocklist: growth,
     autoHideScams: true,
   },
 });
 
-/** A live subscription of the workspace's account whose plan has `autoReplyTemplates`. */
-const live = (autoReplyTemplates: boolean): LiveSubscription => ({
+/** A live subscription of the workspace's account (Growth = `customBlocklist`). */
+const live = (growth: boolean): LiveSubscription => ({
   workspaceId: WS,
   billingAccountId: '019a0000-0000-7000-8000-0000000000b1',
   subscriptionId: '019a0000-0000-7000-8000-0000000000d1',
@@ -92,8 +91,8 @@ const live = (autoReplyTemplates: boolean): LiveSubscription => ({
   currentTermEnd: new Date('2026-12-19T08:00:00.000Z'),
   plan: {
     id: PLAN,
-    slug: autoReplyTemplates ? 'growth' : 'starter',
-    featureConfig: normalizeFeatureConfig(features(autoReplyTemplates)),
+    slug: growth ? 'growth' : 'starter',
+    featureConfig: normalizeFeatureConfig(features(growth)),
     trialCommentLimit: null,
   },
 });
@@ -125,7 +124,6 @@ describe('workspacePlanFeatures (PW-T5: live plan)', () => {
     const now = new Date('2026-11-19T09:00:00.000Z');
     lq.findLiveSubscription.mockResolvedValue(live(true));
     expect(await workspacePlanFeatures(db, WS, now)).toEqual({
-      autoReplyTemplates: true,
       customBlocklist: true,
       autoHideScams: true,
     });
@@ -134,7 +132,6 @@ describe('workspacePlanFeatures (PW-T5: live plan)', () => {
 
   it('a live plan without the feature → off', async () => {
     expect(await workspacePlanFeatures({} as Database, WS)).toEqual({
-      autoReplyTemplates: false,
       customBlocklist: false,
       autoHideScams: true,
     });
@@ -143,7 +140,6 @@ describe('workspacePlanFeatures (PW-T5: live plan)', () => {
   it('no live plan (no account, trial or term over) → every flag off', async () => {
     lq.findLiveSubscription.mockResolvedValue(null);
     expect(await workspacePlanFeatures({} as Database, WS)).toEqual({
-      autoReplyTemplates: false,
       customBlocklist: false,
       autoHideScams: false,
     });
@@ -151,7 +147,7 @@ describe('workspacePlanFeatures (PW-T5: live plan)', () => {
 });
 
 describe('ModerationPolicyService', () => {
-  it('get: lazy row + autoReplyAvailable', async () => {
+  it('get: lazy row + rule availability', async () => {
     const { service, db } = setup();
     lq.findLiveSubscription.mockResolvedValue(live(true));
     const res = await service.get(WS);
@@ -161,15 +157,9 @@ describe('ModerationPolicyService', () => {
       mode: 'AUTO',
       confidenceThreshold: 0.8,
       aiContextLevel: 'comment_only',
-      autoReplyAvailable: true,
       updatedAt: UPDATED_AT,
     });
-    expect(res.categories.SCAM_PHISHING).toEqual({
-      action: 'HIDE',
-      autoReply: false,
-      replyEn: null,
-      replyBn: null,
-    });
+    expect(res.categories.SCAM_PHISHING).toEqual({ action: 'HIDE' });
   });
 
   it('policy: the decision view', async () => {
@@ -235,29 +225,6 @@ describe('ModerationPolicyService', () => {
     expect(lockOrder).toBeLessThan(
       q.updateModerationPolicy.mock.invocationCallOrder[0]!,
     );
-  });
-
-  it('update: 409 on a plan without autoReplyTemplates, nothing written', async () => {
-    const { service } = setup();
-    await expect(
-      service.update(WS, {
-        categories: {
-          SAFE_INQUIRY: { autoReply: true, replyEn: 'Hi', replyBn: 'হাই' },
-        },
-      }),
-    ).rejects.toThrow(ConflictException);
-    expect(q.updateModerationPolicy).not.toHaveBeenCalled();
-  });
-
-  it('update: 400 when switching on without both texts', async () => {
-    const { service } = setup();
-    lq.findLiveSubscription.mockResolvedValue(live(true));
-    await expect(
-      service.update(WS, {
-        categories: { SAFE_INQUIRY: { autoReply: true, replyEn: 'Hi' } },
-      }),
-    ).rejects.toThrow(BadRequestException);
-    expect(q.updateModerationPolicy).not.toHaveBeenCalled();
   });
 
   it('update: rule lists are normalised before the tx; bad lists → 400 code, no query', async () => {

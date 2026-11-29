@@ -1,8 +1,6 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { PlanFeatureConfig } from '../db/schema/plans.js';
-import type { DecisionPlanFeatures } from './moderation-decision.js';
 import {
-  type CategoriesPatchDto,
   MODERATION_POLICY_ERROR_CODES,
   type ModerationPolicyResponse,
   type RulesPatchDto,
@@ -27,9 +25,11 @@ import { normalizeDomain, normalizeRuleText } from './rule-text.js';
 
 /** Pure helpers of the policy API (M5-T8, rules M6-T1): patch merge, checks, diff, row values. */
 
-/** Plan flags the policy API reads (D6 auto-reply; M6 D4 rules). */
-export type PolicyPlanFeatures = DecisionPlanFeatures &
-  Pick<PlanFeatureConfig['features'], 'customBlocklist' | 'autoHideScams'>;
+/** Plan flags the policy API reads (M6 D4 rules). */
+export type PolicyPlanFeatures = Pick<
+  PlanFeatureConfig['features'],
+  'customBlocklist' | 'autoHideScams'
+>;
 
 const hasDefined = (o: object | undefined): boolean =>
   o !== undefined && Object.values(o).some((v) => v !== undefined);
@@ -125,7 +125,7 @@ function normalizeDomains(list: readonly string[]): string[] {
 }
 
 /**
- * The policy after `patch` (fields not sent are kept; `null` texts clear; lists replace). Pure;
+ * The policy after `patch` (fields not sent are kept; lists replace). Pure;
  * `patch.rules` lists must already be normalised (`normalizeRulesPatch`).
  */
 export function applyPolicyPatch(
@@ -139,9 +139,6 @@ export function applyPolicyPatch(
     const change = patch.categories?.[category];
     categories[category] = {
       action: change?.action ?? rule.action,
-      autoReply: change?.autoReply ?? rule.autoReply,
-      replyEn: change?.replyEn !== undefined ? change.replyEn : rule.replyEn,
-      replyBn: change?.replyBn !== undefined ? change.replyBn : rule.replyBn,
     };
   }
   return {
@@ -166,52 +163,6 @@ export function applyPolicyPatch(
   };
 }
 
-/** Categories whose patch sends `autoReply: true`. */
-function switchedOn(
-  categories: CategoriesPatchDto | undefined,
-): ModerationCategory[] {
-  return MODERATION_CATEGORIES.filter(
-    (c) => categories?.[c]?.autoReply === true,
-  );
-}
-
-/**
- * Checks of the merged policy, in this order:
- * 1. the body sends `autoReply: true` for any category and the plan has no
- *    `autoReplyTemplates` → 409 `PLAN_FEATURE_UNAVAILABLE` `details { feature }` (D6). A policy
- *    that already has a switch on (e.g. after a downgrade) can still be edited otherwise;
- * 2. any category ends with auto-reply on without both texts → 400 `AUTO_REPLY_TEXTS_REQUIRED`
- *    `details { category }` (the first one, in category order).
- */
-export function assertPolicyPatchAllowed(
-  patch: UpdateModerationPolicyDto,
-  next: ModerationPolicy,
-  features: DecisionPlanFeatures,
-): void {
-  if (!features.autoReplyTemplates && switchedOn(patch.categories).length > 0) {
-    throw new ConflictException({
-      message:
-        'Auto-replies are not included in your plan. Upgrade to Growth or Pro to switch them on.',
-      error: 'Conflict',
-      code: MODERATION_POLICY_ERROR_CODES.planFeatureUnavailable,
-      details: { feature: 'autoReplyTemplates' },
-    });
-  }
-  const missing = MODERATION_CATEGORIES.find((c) => {
-    const rule = next.categories[c];
-    return rule.autoReply && (rule.replyEn === null || rule.replyBn === null);
-  });
-  if (missing) {
-    throw new BadRequestException({
-      message:
-        'An auto-reply needs both an English and a Bangla text before it can be switched on.',
-      error: 'Bad Request',
-      code: MODERATION_POLICY_ERROR_CODES.autoReplyTextsRequired,
-      details: { category: missing },
-    });
-  }
-}
-
 const planFeatureUnavailable = (message: string, feature: string) =>
   new ConflictException({
     message,
@@ -222,8 +173,8 @@ const planFeatureUnavailable = (message: string, feature: string) =>
 
 /**
  * D4 gating of the static rules (409 `PLAN_FEATURE_UNAVAILABLE` `details { feature }`): adding a
- * keyword needs `customBlocklist`; switching the URL / phone rule on needs `autoHideScams`. Like
- * auto-reply, a downgraded workspace may still remove keywords, switch rules off and edit the rest.
+ * keyword needs `customBlocklist`; switching the URL / phone rule on needs `autoHideScams`. A
+ * downgraded workspace may still remove keywords, switch rules off and edit the rest.
  */
 export function assertRulesPatchAllowed(
   current: ModerationPolicy,
@@ -272,12 +223,7 @@ export function samePolicy(a: ModerationPolicy, b: ModerationPolicy): boolean {
   return MODERATION_CATEGORIES.every((c) => {
     const x = a.categories[c];
     const y = b.categories[c];
-    return (
-      x.action === y.action &&
-      x.autoReply === y.autoReply &&
-      x.replyEn === y.replyEn &&
-      x.replyBn === y.replyBn
-    );
+    return x.action === y.action;
   });
 }
 
@@ -301,9 +247,6 @@ export function policyColumns(
     const key = MODERATION_CATEGORY_KEYS[category];
     const rule = policy.categories[category];
     values[`${key}Action`] = rule.action;
-    values[`${key}AutoReply`] = rule.autoReply;
-    values[`${key}ReplyEn`] = rule.replyEn;
-    values[`${key}ReplyBn`] = rule.replyBn;
   }
   return values as Partial<ModerationPolicyRow>;
 }
@@ -315,7 +258,6 @@ export function toPolicyResponse(
 ): ModerationPolicyResponse {
   return {
     ...toModerationPolicy(row),
-    autoReplyAvailable: features.autoReplyTemplates,
     keywordRulesAvailable: features.customBlocklist,
     urlPhoneRulesAvailable: features.autoHideScams,
     updatedAt: row.updatedAt,

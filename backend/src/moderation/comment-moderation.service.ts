@@ -1,3 +1,4 @@
+import { AutoReplyService } from '../auto-reply/auto-reply.service.js';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
@@ -44,7 +45,6 @@ import {
   decideRuleAction,
   type ModerationDecision,
 } from './moderation-decision.js';
-import type { PolicyPlanFeatures } from './moderation-policy.rules.js';
 import {
   ModerationPolicyService,
   workspacePlanFeatures,
@@ -179,6 +179,7 @@ export class CommentModerationService {
     private readonly wallet: WalletService,
     private readonly classifier: CommentClassifier,
     private readonly executor: ModerationActionExecutor,
+    private readonly autoReply: AutoReplyService,
   ) {}
 
   async moderate(
@@ -200,7 +201,11 @@ export class CommentModerationService {
         const decision = decideAction(
           policy,
           stored,
-          await workspacePlanFeatures(this.db, comment.workspaceId),
+          await this.autoReply.replyFor(
+            comment.workspaceId,
+            stored.category,
+            comment.message ?? '',
+          ),
           {
             status: comment.status,
             overriddenAt: comment.overriddenAt,
@@ -338,7 +343,11 @@ export class CommentModerationService {
       comment,
       policy,
       result,
-      plan,
+      await this.autoReply.replyFor(
+        comment.workspaceId,
+        result.category,
+        comment.message ?? '',
+      ),
       countedAt !== null,
       attempt,
       now,
@@ -440,7 +449,7 @@ export class CommentModerationService {
     comment: ModerationComment,
     policy: ModerationPolicy,
     result: ClassificationSuccess,
-    plan: PolicyPlanFeatures,
+    replyText: string | null,
     counted: boolean,
     attempt: ModerationAttempt,
     now: () => Date,
@@ -449,7 +458,7 @@ export class CommentModerationService {
       comment,
       {
         decide: (current, flags) =>
-          decideAction(policy, result, plan, {
+          decideAction(policy, result, replyText, {
             status: current.status,
             overriddenAt: current.overriddenAt,
             deletedAt: current.deletedAt,

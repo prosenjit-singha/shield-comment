@@ -198,6 +198,7 @@ describe('Client invoices (e2e)', () => {
             monthlyComments: 100,
             teamSeats: 3,
             workspaces: 2,
+            autoReplyTemplates: 0,
           },
           features: Object.fromEntries(
             PLAN_FEATURE_KEYS.map((key) => [key, false]),

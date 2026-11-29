@@ -1,3 +1,4 @@
+import { AutoReplyService } from '../auto-reply/auto-reply.service.js';
 import {
   BadGatewayException,
   HttpException,
@@ -123,6 +124,7 @@ export class PlaygroundService {
     private readonly policies: ModerationPolicyService,
     private readonly classifier: CommentClassifier,
     private readonly counter: PlaygroundCounter,
+    private readonly autoReply: AutoReplyService,
   ) {}
 
   /** Today's usage (M6-T11 `GET …/playground/usage`): reads the counter, never counts. */
@@ -226,7 +228,12 @@ export class PlaygroundService {
     return {
       ruleMatch: null,
       classification: { category, confidence, reasoning, language },
-      decision: decideAction(policy, result, plan, NEW_COMMENT),
+      decision: decideAction(
+        policy,
+        result,
+        await this.autoReply.replyFor(workspaceId, category, text),
+        NEW_COMMENT,
+      ),
       latencyMs: latency(),
     };
   }

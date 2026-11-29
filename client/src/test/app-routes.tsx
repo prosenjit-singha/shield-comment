@@ -173,7 +173,7 @@ export function pagesApi(
 }
 
 export function policy(overrides: Partial<ModerationPolicy> = {}): ModerationPolicy {
-  const rule = (action: 'NONE' | 'HIDE') => ({ action, autoReply: false, replyEn: null, replyBn: null })
+  const rule = (action: 'NONE' | 'HIDE') => ({ action })
   return {
     workspaceId: 'w1',
     mode: 'AUTO',
@@ -186,7 +186,6 @@ export function policy(overrides: Partial<ModerationPolicy> = {}): ModerationPol
       SPAM_IRRELEVANT: rule('HIDE'),
       ABUSIVE_TOXIC: rule('HIDE'),
     },
-    autoReplyAvailable: false,
     rules: { blockedKeywords: [], blockUrls: false, blockPhoneNumbers: false, allowedDomains: [], actions: { keyword: 'HIDE', url: 'HIDE', phone: 'HIDE' } },
     keywordRulesAvailable: false,
     urlPhoneRulesAvailable: true,

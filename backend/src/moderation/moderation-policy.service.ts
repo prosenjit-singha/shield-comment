@@ -16,7 +16,6 @@ import type {
 } from './dto/moderation-policy.dto.js';
 import {
   applyPolicyPatch,
-  assertPolicyPatchAllowed,
   assertRulesPatchAllowed,
   isEmptyPolicyPatch,
   normalizeRulesPatch,
@@ -34,7 +33,7 @@ import {
 } from './moderation.queries.js';
 
 /**
- * The plan flags moderation reads (D6 auto-reply; M6 D4 rules), from the live subscription's plan of the workspace's
+ * The plan flags moderation reads (M6 D4 rules), from the live subscription's plan of the workspace's
  * billing account (PW-T5, `findLiveSubscription`). No live plan (no account, trial/term over) =
  * every flag off (PW-D7: no Free fallback).
  */
@@ -46,7 +45,6 @@ export async function workspacePlanFeatures(
   const live = await findLiveSubscription(executor, workspaceId, now);
   const features = live?.plan.featureConfig.features;
   return {
-    autoReplyTemplates: features?.autoReplyTemplates ?? false,
     customBlocklist: features?.customBlocklist ?? false,
     autoHideScams: features?.autoHideScams ?? false,
   };
@@ -68,7 +66,7 @@ export class ModerationPolicyService {
     );
   }
 
-  /** `GET`: the policy (lazy default row, D5) + `autoReplyAvailable`. */
+  /** `GET`: the policy (lazy default row, D5) + the rule availability flags. */
   async get(workspaceId: string): Promise<ModerationPolicyResponse> {
     const row = await getOrCreateModerationPolicy(this.db, workspaceId);
     return toPolicyResponse(
@@ -79,8 +77,7 @@ export class ModerationPolicyService {
 
   /**
    * `PATCH`, one transaction: get-or-create the row, `FOR UPDATE` on it (concurrent PATCHes of a
-   * workspace run one at a time), read the plan flags, merge, check (409 plan feature, 400 texts
-   * missing, 409 rule gating), then write only when something changed (same values = no UPDATE,
+   * workspace run one at a time), read the plan flags, merge, check (409 rule gating), then write only when something changed (same values = no UPDATE,
    * `updatedAt` kept, `changed: false`). An empty body or bad rule lists (400 codes, normalised
    * first, M6-T1) → 400 before any query.
    */
@@ -100,7 +97,6 @@ export class ModerationPolicyService {
       const features = await workspacePlanFeatures(tx, workspaceId);
       const current = toModerationPolicy(row);
       const next = applyPolicyPatch(current, patch);
-      assertPolicyPatchAllowed(patch, next, features);
       assertRulesPatchAllowed(current, next, features);
       if (samePolicy(current, next)) {
         return { ...toPolicyResponse(row, features), changed: false };
