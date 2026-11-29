@@ -139,6 +139,12 @@ const MODERATOR = {
   user: { id: 'u3', email: 'mod@shop.bd', name: 'Mita', emailVerified: true },
 }
 
+/** Opens a labelled Radix Select by keyboard and chooses an option. */
+function pick(label: string, option: string) {
+  fireEvent.keyDown(screen.getByRole('combobox', { name: label }), { key: 'Enter' })
+  fireEvent.keyDown(screen.getByRole('option', { name: option }), { key: 'Enter' })
+}
+
 /** Every feed GET, as its search params (in order). */
 const feedRequests = () =>
   fetchMock.mock.calls
@@ -157,6 +163,9 @@ beforeEach(() => {
   fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
   stubAppGlobals()
+  // jsdom lacks these; Radix Select calls them.
+  Element.prototype.scrollIntoView = vi.fn()
+  Element.prototype.hasPointerCapture = vi.fn(() => false)
 })
 afterEach(() => {
   cleanup()
@@ -247,19 +256,21 @@ describe.each(['en', 'bn'] as const)('/comments (%s)', (language: Language) => {
     const { history } = renderAppRoute('/comments', language)
     await screen.findByTestId('comment-c1')
 
-    fireEvent.click(within(screen.getByRole('group', { name: t.status })).getByRole('button', { name: t.needsReview }))
+    pick(t.status, t.needsReview)
     await waitFor(() => expect(feedRequests().at(-1)).toEqual({ status: 'NEEDS_REVIEW' }))
-    fireEvent.click(within(screen.getByRole('group', { name: t.category })).getByRole('button', { name: t.scam }))
+    pick(t.category, t.scam)
     await waitFor(() => expect(feedRequests().at(-1)).toEqual({ status: 'NEEDS_REVIEW', category: 'SCAM_PHISHING' }))
-    fireEvent.change(screen.getByRole('searchbox', { name: t.search }), { target: { value: '  bkash  ' } })
-    fireEvent.click(screen.getByRole('button', { name: t.searchBtn }))
+    expect(screen.queryByRole('button', { name: t.searchBtn })).toBeNull()
+    const box = screen.getByRole('searchbox', { name: t.search })
+    fireEvent.change(box, { target: { value: '  bkash  ' } })
+    fireEvent.submit(box) // Enter in the input submits the form
     await waitFor(() => expect(feedRequests().at(-1)).toEqual({ status: 'NEEDS_REVIEW', category: 'SCAM_PHISHING', q: 'bkash' }))
     const params = new URLSearchParams(history.location.search)
     expect([params.get('status'), params.get('category'), params.get('q')]).toEqual(['NEEDS_REVIEW', 'SCAM_PHISHING', 'bkash'])
-    expect(within(screen.getByRole('group', { name: t.status })).getByRole('button', { name: t.needsReview }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('combobox', { name: t.status }).textContent).toBe(t.needsReview)
 
     // "All" removes the key from the URL.
-    fireEvent.click(within(screen.getByRole('group', { name: t.status })).getByRole('button', { name: t.all }))
+    pick(t.status, t.all)
     await waitFor(() => expect(feedRequests().at(-1)).toEqual({ category: 'SCAM_PHISHING', q: 'bkash' }))
     expect(new URLSearchParams(history.location.search).has('status')).toBe(false)
     fireEvent.click(screen.getByRole('button', { name: t.clear }))

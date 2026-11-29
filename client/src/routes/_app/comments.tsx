@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import { toApiError } from '@/lib/api'
@@ -44,7 +46,7 @@ function CommentsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-[22px] leading-7 page-title">{content('Comments', 'কমেন্ট')}</h1>
+        <h1 className={`text-[22px] leading-7 page-title ${titleFillClass}`}>{content('Comments', 'কমেন্ট')}</h1>
         <p className="mt-1 text-[15px] text-muted-foreground">
           {content('Every comment the AI checked, newest first.', 'AI যে কমেন্টগুলো যাচাই করেছে, নতুনগুলো আগে।')}
         </p>
@@ -60,10 +62,47 @@ function CommentsPage() {
   )
 }
 
-// Filter rail on the page: a glass-soft track, the pressed pill is an opaque card pill (same as the active nav item).
-const railClass = 'glass-soft flex gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none]'
-const pillClass =
-  'h-10 shrink-0 rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:inset-shadow-[0_1px_0_0_var(--glass-soft-top)]'
+// Title gradient runs top to bottom, darker at the bottom (overrides the global 135deg --title-fill on this page only).
+const titleFillClass =
+  '[--title-fill:linear-gradient(180deg,color-mix(in_oklch,var(--primary)_75%,var(--foreground))_0%,var(--foreground)_100%)] dark:[--title-fill:linear-gradient(180deg,color-mix(in_oklch,var(--primary)_55%,var(--foreground))_0%,var(--foreground)_45%,color-mix(in_oklch,var(--foreground)_45%,var(--background))_100%)]'
+
+const ALL = 'all' // Radix Select rejects '' as an item value.
+
+function FilterSelect<T extends string>({
+  id,
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  id: string
+  label: string
+  value: T | undefined
+  options: readonly (readonly [T, string])[]
+  onChange: (value: T | undefined) => void
+}) {
+  const { content } = useLanguage()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id} className="px-1">
+        {label}
+      </Label>
+      <Select value={value ?? ALL} onValueChange={(next) => onChange(next === ALL ? undefined : (next as T))}>
+        <SelectTrigger id={id} className="glass-soft h-12 border-transparent bg-transparent px-5 shadow-none dark:bg-transparent">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL}>{content('All', 'সব')}</SelectItem>
+          {options.map(([optionValue, optionLabel]) => (
+            <SelectItem key={optionValue} value={optionValue}>
+              {optionLabel}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
 
 function CommentsView({ workspaceId }: { workspaceId: string }) {
   const { content, language } = useLanguage()
@@ -96,31 +135,21 @@ function CommentsView({ workspaceId }: { workspaceId: string }) {
   return (
     <>
       <div className="flex flex-col gap-3">
-        <div role="group" aria-label={content('Status', 'স্ট্যাটাস')} className={railClass}>
-          <button type="button" aria-pressed={!filters.status} onClick={() => setFilter({ status: undefined })} className={pillClass}>
-            {content('All', 'সব')}
-          </button>
-          {COMMENT_STATUSES.map((status) => (
-            <button key={status} type="button" aria-pressed={filters.status === status} onClick={() => setFilter({ status })} className={pillClass}>
-              {statusLabel(status, content)}
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label={content('Category', 'ক্যাটাগরি')} className={railClass}>
-          <button type="button" aria-pressed={!filters.category} onClick={() => setFilter({ category: undefined })} className={pillClass}>
-            {content('All', 'সব')}
-          </button>
-          {MODERATION_CATEGORIES.map((category) => (
-            <button
-              key={category}
-              type="button"
-              aria-pressed={filters.category === category}
-              onClick={() => setFilter({ category })}
-              className={pillClass}
-            >
-              {categoryLabel(category, content)}
-            </button>
-          ))}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <FilterSelect
+            id="comments-status"
+            label={content('Status', 'স্ট্যাটাস')}
+            value={filters.status}
+            options={COMMENT_STATUSES.map((status) => [status, statusLabel(status, content)] as const)}
+            onChange={(status) => setFilter({ status })}
+          />
+          <FilterSelect
+            id="comments-category"
+            label={content('Category', 'ক্যাটাগরি')}
+            value={filters.category}
+            options={MODERATION_CATEGORIES.map((category) => [category, categoryLabel(category, content)] as const)}
+            onChange={(category) => setFilter({ category })}
+          />
         </div>
         <SearchForm key={filters.q ?? ''} initial={filters.q ?? ''} onSearch={(q) => setFilter({ q })} />
         {Object.keys(filters).length > 0 ? (
@@ -238,12 +267,13 @@ function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: stri
   return (
     <form
       role="search"
-      className="flex gap-2"
+      className="relative"
       onSubmit={(event) => {
         event.preventDefault()
         onSearch(value.trim() || undefined)
       }}
     >
+      <Search className="pointer-events-none absolute top-1/2 left-5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
       <Input
         type="search"
         value={value}
@@ -251,12 +281,8 @@ function SearchForm({ initial, onSearch }: { initial: string; onSearch: (q: stri
         onChange={(event) => setValue(event.target.value)}
         aria-label={content('Search comments', 'কমেন্ট খুঁজুন')}
         placeholder={content('Search comment text', 'কমেন্টের লেখা খুঁজুন')}
-        className="glass-soft h-12 border-transparent bg-transparent px-5 shadow-none dark:bg-transparent"
+        className="glass-soft h-12 border-transparent bg-transparent pr-5 pl-12 shadow-none dark:bg-transparent"
       />
-      <Button type="submit" variant="outline" className="h-12 px-5">
-        <Search aria-hidden />
-        {content('Search', 'খুঁজুন')}
-      </Button>
     </form>
   )
 }
