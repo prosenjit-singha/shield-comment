@@ -135,23 +135,28 @@ function CommentsView({ workspaceId }: { workspaceId: string }) {
   return (
     <>
       <div className="flex flex-col gap-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <FilterSelect
-            id="comments-status"
-            label={content('Status', 'স্ট্যাটাস')}
-            value={filters.status}
-            options={COMMENT_STATUSES.map((status) => [status, statusLabel(status, content)] as const)}
-            onChange={(status) => setFilter({ status })}
-          />
-          <FilterSelect
-            id="comments-category"
-            label={content('Category', 'ক্যাটাগরি')}
-            value={filters.category}
-            options={MODERATION_CATEGORIES.map((category) => [category, categoryLabel(category, content)] as const)}
-            onChange={(category) => setFilter({ category })}
-          />
+        {/* lg+: one row, search on the left and the two filters on the right; smaller screens stack filters above search. */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+          <div className="grid gap-3 sm:grid-cols-2 lg:w-md lg:shrink-0">
+            <FilterSelect
+              id="comments-status"
+              label={content('Status', 'স্ট্যাটাস')}
+              value={filters.status}
+              options={COMMENT_STATUSES.map((status) => [status, statusLabel(status, content)] as const)}
+              onChange={(status) => setFilter({ status })}
+            />
+            <FilterSelect
+              id="comments-category"
+              label={content('Category', 'ক্যাটাগরি')}
+              value={filters.category}
+              options={MODERATION_CATEGORIES.map((category) => [category, categoryLabel(category, content)] as const)}
+              onChange={(category) => setFilter({ category })}
+            />
+          </div>
+          <div className="lg:order-first lg:flex-1">
+            <SearchForm key={filters.q ?? ''} initial={filters.q ?? ''} onSearch={(q) => setFilter({ q })} />
+          </div>
         </div>
-        <SearchForm key={filters.q ?? ''} initial={filters.q ?? ''} onSearch={(q) => setFilter({ q })} />
         {Object.keys(filters).length > 0 ? (
           <Button variant="ghost" className="h-10 self-start px-4" onClick={() => void navigate({ search: {} })}>
             {content('Clear filters', 'ফিল্টার মুছুন')}
