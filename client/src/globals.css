@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/noto-sans-bengali";
+@import "overlayscrollbars/overlayscrollbars.css";
+@import "lenis/dist/lenis.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -211,6 +213,13 @@
   html {
     @apply font-sans;
     }
+}
+
+/* OverlayScrollbars (page scrollbar floats over content, so no layout shift): follow the theme. */
+.os-theme-dark {
+  --os-handle-bg: color-mix(in oklch, var(--foreground) 30%, transparent);
+  --os-handle-bg-hover: color-mix(in oklch, var(--foreground) 45%, transparent);
+  --os-handle-bg-active: color-mix(in oklch, var(--foreground) 60%, transparent);
 }
 
 /* Glass surface: translucent fill + blur, bright top edge, softer sides. Put solid (bg-card) content inside it. */

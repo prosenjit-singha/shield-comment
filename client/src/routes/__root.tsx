@@ -7,7 +7,8 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { OverlayScrollbars } from 'overlayscrollbars'
+import { useEffect, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { useLanguage } from '@/hooks/use-language'
 import { buildFacebookSdkScript, type FacebookSdkConfig } from '@/lib/facebook-sdk'
@@ -61,9 +62,17 @@ function RootDocument({ children }: { children: ReactNode }) {
   const language = useLanguageStoreState(languageStore, (s) => s.language)
   const nonce = useRouter().options.ssr?.nonce
 
+  // Overlay page scrollbar on every route: it floats over content, so pages never shift when it appears.
+  // Window scroll APIs (and Lenis on the landing) keep working with OverlayScrollbars on <body>.
+  useEffect(() => {
+    const os = OverlayScrollbars(document.body, { scrollbars: { theme: 'os-theme-dark', autoHide: 'scroll' } })
+    return () => os.destroy()
+  }, [])
+
   return (
     // suppressHydrationWarning: the boot script may add `.dark` before React hydrates.
-    <html lang={language} suppressHydrationWarning>
+    // data-overlayscrollbars-initialize hides the native scrollbar until OverlayScrollbars takes over.
+    <html lang={language} suppressHydrationWarning data-overlayscrollbars-initialize="">
       <head>
         <HeadContent />
         {facebookSdk ? (
@@ -74,7 +83,11 @@ function RootDocument({ children }: { children: ReactNode }) {
         ) : null}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
-      <body className="min-h-svh bg-background font-sans text-foreground antialiased">
+      <body
+        className="min-h-svh bg-background font-sans text-foreground antialiased"
+        suppressHydrationWarning
+        data-overlayscrollbars-initialize=""
+      >
         <LanguageStoreContext value={languageStore}>
           <AppProviders>{children}</AppProviders>
         </LanguageStoreContext>

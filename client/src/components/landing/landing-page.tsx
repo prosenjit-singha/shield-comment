@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, ChevronDown, EyeOff, Link2, MessageCircleQuestion, PlugZap, ShieldAlert, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import Lenis from 'lenis'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
 import { LegalLinks } from '@/components/legal/legal-links'
 import { FacebookIcon, InstagramIcon } from '@/components/meta/brand-icons'
@@ -22,6 +23,13 @@ import { cn } from '@/lib/utils'
  * FAQ is native `<details>`, the calculator shows its default.
  */
 export function LandingPage() {
+  // Smooth (Lenis) scrolling on the landing only, incl. #anchor links; skipped for reduced motion.
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const lenis = new Lenis({ autoRaf: true, anchors: true })
+    return () => lenis.destroy()
+  }, [])
+
   return (
     <div className="flex min-h-svh flex-col pb-20 md:pb-0">
       <Navbar />
