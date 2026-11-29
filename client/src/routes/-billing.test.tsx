@@ -267,6 +267,8 @@ const copy = {
 } as const
 
 const card = (name: string) => screen.getByRole('listitem', { name })
+/** The page behind the open checkout (a modal sheet / dialog) is hidden from the accessibility tree. */
+const cardBehindCheckout = (name: string) => screen.getByRole('listitem', { name, hidden: true })
 const notice = (kind: string) => document.querySelector<HTMLElement>(`[data-kind="${kind}"]`)
 const error = (status: number, code: string) => json(status, { statusCode: status, message: code, code })
 const MODERATOR = team({ members: [member({ role: 'moderator' })] })
@@ -344,8 +346,8 @@ describe.each(['en', 'bn'] as const)('/billing (%s)', (language) => {
     const renewal = await waitFor(() => notice('renewal-open')!)
     fireEvent.click(within(renewal).getByRole('button', { name: t.renew }))
 
-    expect(within(card('Starter')).getByRole('button', { name: t.selected }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByTestId('checkout-plan').textContent).toBe(t.renewPlan)
+    expect((await screen.findByTestId('checkout-plan')).textContent).toBe(t.renewPlan)
+    expect(within(cardBehindCheckout('Starter')).getByRole('button', { name: t.selected, hidden: true }).getAttribute('aria-pressed')).toBe('true')
     vi.stubGlobal('location', location)
     fireEvent.click(screen.getByRole('button', { name: t.pay }))
 
@@ -803,15 +805,17 @@ describe.each(['en', 'bn'] as const)('/billing invoices + checkout hand-off (%s,
     billingApi({ summary: billingSummary(NO_PLAN) })
     renderAppRoute('/billing?plan=growth&interval=month', language)
     expect((await screen.findByTestId('checkout-plan')).textContent).toBe(t.checkoutGrowth)
-    expect(within(card('Growth')).getByRole('button', { name: copy[language].selected }).getAttribute('aria-pressed')).toBe('true')
+    expect(within(cardBehindCheckout('Growth')).getByRole('button', { name: copy[language].selected, hidden: true }).getAttribute('aria-pressed')).toBe('true')
     cleanup()
 
     billingApi({ summary: billingSummary(NO_PLAN) })
     renderAppRoute('/billing?plan=starter&interval=year', language)
     expect((await screen.findByTestId('checkout-plan')).textContent).toBe(t.checkoutStarterYear)
-    // Picking another card replaces the preselection.
+    // Closing the checkout drops the preselection; picking another card opens that plan's checkout.
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByTestId('checkout-plan')).toBeNull())
     fireEvent.click(within(card('Growth')).getByRole('button', { name: copy[language].choose('Growth') }))
-    await waitFor(() => expect(screen.getByTestId('checkout-plan').textContent).toBe(t.checkoutGrowth))
+    expect((await screen.findByTestId('checkout-plan')).textContent).toBe(t.checkoutGrowth)
   })
 
   it('ignores an unknown or malformed plan, and opens no checkout for a non-owner', async () => {

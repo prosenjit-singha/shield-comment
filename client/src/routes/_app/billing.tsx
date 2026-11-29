@@ -1,15 +1,17 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowLeft, CircleCheck, CircleDashed, CircleX, Clock, CreditCard, Printer, ReceiptText, Undo2, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { DashboardError } from '@/components/dashboard/dashboard-charts'
 import { MetaNotice } from '@/components/meta/meta-notice'
 import { IntervalSwitch, PlanCard } from '@/components/plans/plan-card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useLanguage } from '@/hooks/use-language'
@@ -98,6 +100,20 @@ interface Selection {
   interval: SubscriptionInterval
 }
 
+const DESKTOP_QUERY = '(min-width: 768px)'
+/** `md` and up. The server and the first client render say desktop; phones correct themselves on mount. */
+function useIsDesktop(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = window.matchMedia(DESKTOP_QUERY)
+      media.addEventListener('change', onChange)
+      return () => media.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => true,
+  )
+}
+
 function BillingView({ workspaceId, userId, impersonated }: { workspaceId: string; userId: string; impersonated: boolean }) {
   const { content, language } = useLanguage()
   const queryClient = useQueryClient()
@@ -118,21 +134,23 @@ function BillingView({ workspaceId, userId, impersonated }: { workspaceId: strin
       queryClient.invalidateQueries({ queryKey: invoicesQueryKey(workspaceId) }),
     ])
 
-  // D11: `?plan=<slug>&interval=` (from the sign-up hand-off) until the owner picks another card.
+  // D11: `?plan=<slug>&interval=` (from the sign-up hand-off) until the owner picks another card or closes the checkout.
   const preselected = plans.data?.items.find((plan) => plan.slug === search.plan)?.id ?? null
   const selected = picked ?? preselected
-  useEffect(() => {
-    if (preselected && canPay) document.getElementById('billing-checkout')?.scrollIntoView?.({ behavior: 'smooth' })
-  }, [preselected, canPay])
 
   const selectedPlan = plans.data?.items.find((plan) => plan.id === selected) ?? null
   const selection: Selection | null = selectedPlan ? { planId: selectedPlan.id, interval: selectedPlan.yearly && interval === 'year' ? 'year' : 'month' } : null
-
-  // Checkout sits under the plans (the last section), so picking a card brings it into view.
-  const scrollToCheckout = () => setTimeout(() => document.getElementById('billing-checkout')?.scrollIntoView?.({ behavior: 'smooth' }), 0)
-  const choose = (planId: string) => {
-    setSelected(planId)
-    scrollToCheckout()
+  // Checkout opens over the page: a dialog (md+), a bottom sheet on phones.
+  const desktop = useIsDesktop()
+  const checkoutOpen = canPay && selectedPlan !== null && selection !== null
+  // The closing animation still needs the plan it is closing.
+  const shownRef = useRef<{ plan: PublicPlan; selection: Selection } | null>(null)
+  if (selectedPlan && selection) shownRef.current = { plan: selectedPlan, selection }
+  const shown = shownRef.current
+  const choose = (planId: string) => setSelected(planId)
+  const closeCheckout = () => {
+    setSelected(null)
+    if (search.plan) void navigate({ search: (prev) => ({ ...prev, plan: undefined, interval: undefined }), replace: true })
   }
 
   const trial = useMutation<BillingSummary, ApiError, string>({
@@ -148,12 +166,17 @@ function BillingView({ workspaceId, userId, impersonated }: { workspaceId: strin
     },
   })
 
+  const paid = (tranId: string) => {
+    setSelected(null)
+    void refreshSummary()
+    void navigate({ search: { payment: 'success', tranId } })
+  }
+
   const renew = (data: BillingSummary) => {
     const current = plans.data?.items.find((plan) => plan.slug === data.plan?.slug)
     if (!current) return
     setSelected(current.id)
     setBillingInterval(data.interval ?? 'month')
-    scrollToCheckout()
   }
 
   return (
@@ -294,7 +317,9 @@ function BillingView({ workspaceId, userId, impersonated }: { workspaceId: strin
                         {isSelected
                           ? content('Selected', 'বাছাই করা হয়েছে')
                           : isCurrent
-                            ? content('Current Plan', 'বর্তমান প্ল্যান')
+                            ? summary.data?.status === 'TRIALING'
+                              ? content(`Buy ${plan.name}`, `${plan.name} কিনুন`)
+                              : content('Current Plan', 'বর্তমান প্ল্যান')
                             : content(`Choose ${plan.name}`, `${plan.name} বেছে নিন`)}
                       </Button>
                     )}
@@ -308,19 +333,40 @@ function BillingView({ workspaceId, userId, impersonated }: { workspaceId: strin
         )}
       </section>
 
-      {canPay && selectedPlan && selection ? (
-        <CheckoutPanel
-          // A new plan / interval starts a fresh coupon preview and checkout.
-          key={`${selection.planId}:${selection.interval}`}
-          workspaceId={workspaceId}
-          plan={selectedPlan}
-          selection={selection}
-          language={language}
-          onPaid={(tranId) => {
-            void refreshSummary()
-            void navigate({ search: { payment: 'success', tranId } })
-          }}
-        />
+      {shown && desktop ? (
+        <Dialog open={checkoutOpen} onOpenChange={(open) => (open ? undefined : closeCheckout())}>
+          <DialogContent className="grid max-h-[calc(100dvh-2rem)] w-full max-w-4xl grid-cols-[minmax(0,21rem)_minmax(0,1fr)] gap-2 overflow-y-auto rounded-2xl p-2 sm:max-w-4xl">
+            <DialogTitle className="sr-only">{content('Checkout', 'চেকআউট')}</DialogTitle>
+            <DialogDescription className="sr-only">{shown.plan.name}</DialogDescription>
+            <PlanCard as="div" plan={shown.plan} interval={shown.selection.interval} language={language} surface="inner" />
+            <CheckoutPanel
+              // A new plan / interval starts a fresh coupon preview and checkout.
+              key={`${shown.selection.planId}:${shown.selection.interval}`}
+              workspaceId={workspaceId}
+              plan={shown.plan}
+              selection={shown.selection}
+              language={language}
+              onPaid={paid}
+            />
+          </DialogContent>
+        </Dialog>
+      ) : null}
+
+      {shown && !desktop ? (
+        <Sheet open={checkoutOpen} onOpenChange={(open) => (open ? undefined : closeCheckout())}>
+          <SheetContent side="bottom" from="bottom" className="max-h-[92dvh] gap-0 overflow-y-auto rounded-t-3xl px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+            <SheetTitle className="sr-only">{content('Checkout', 'চেকআউট')}</SheetTitle>
+            <SheetDescription className="sr-only">{shown.plan.name}</SheetDescription>
+            <CheckoutPanel
+              key={`${shown.selection.planId}:${shown.selection.interval}`}
+              workspaceId={workspaceId}
+              plan={shown.plan}
+              selection={shown.selection}
+              language={language}
+              onPaid={paid}
+            />
+          </SheetContent>
+        </Sheet>
       ) : null}
     </>
   )
@@ -631,74 +677,82 @@ function CheckoutPanel({
     if (value) coupon.mutate(value)
   }
 
+  // The amount to pay is the headline: the plan's charge, or the coupon preview's total once one is applied.
+  const amount = coupon.data ? coupon.data.amountBdt : price.chargedBdt
   return (
-    <Card id="billing-checkout" className="gap-0 rounded-2xl p-2" data-testid="checkout">
-      <div className="flex flex-col gap-0.5 px-4 pt-3.5 pb-4">
-        <h2 className={SECTION_TITLE}>{content('Checkout', 'চেকআউট')}</h2>
+    <div id="billing-checkout" className="flex min-w-0 flex-col gap-2.5" data-testid="checkout">
+      <div className="flex flex-col gap-1 px-4 pt-3.5 pr-14 pb-2">
+        <h2 id="billing-checkout-title" className={SECTION_TITLE}>
+          {content('Checkout', 'চেকআউট')}
+        </h2>
         <p className="text-sm text-muted-foreground" data-testid="checkout-plan">
           {`${plan.name} · ${intervalLabel(selection.interval, content)} · ${formatTaka(price.chargedBdt, language)}`}
         </p>
+        <p className="mt-3 flex flex-wrap items-baseline gap-x-2" data-testid="checkout-amount">
+          <span className="text-5xl leading-none font-extrabold tracking-tight tabular-nums">{formatTaka(amount, language)}</span>
+          <span className="text-sm text-muted-foreground">
+            {selection.interval === 'year' ? content('for one year', 'এক বছরের জন্য') : content('for one month', 'এক মাসের জন্য')}
+          </span>
+        </p>
       </div>
 
-      <div className="flex flex-col gap-2.5">
-        <Card variant="inner" className="gap-4 rounded-xl p-4">
-          <form onSubmit={apply} className="flex flex-col gap-2">
-            <label htmlFor={couponId} className="text-sm font-medium">
-              {content('Coupon code', 'কুপন কোড')}
-            </label>
-            <div className="flex gap-2 sm:max-w-md">
-              <Input
-                id={couponId}
-                value={code}
-                maxLength={64}
-                autoComplete="off"
-                className="h-10 min-w-0 px-4"
-                aria-invalid={coupon.isError || undefined}
-                onChange={(event) => {
-                  setCode(event.target.value)
-                  if (!coupon.isIdle) coupon.reset()
-                }}
-              />
-              <Button type="submit" variant="outline" className="h-10 px-5" disabled={coupon.isPending || code.trim() === ''}>
-                {content('Apply', 'প্রয়োগ করুন')}
-              </Button>
-            </div>
-            {coupon.error ? (
-              <p role="alert" className="text-sm text-destructive">
-                {checkoutErrorMessage(coupon.error, content, false)}
-              </p>
-            ) : null}
-          </form>
+      <Card variant="inner" className="gap-4 rounded-xl p-4 ring-1 ring-border">
+        <form onSubmit={apply} className="flex flex-col gap-2">
+          <label htmlFor={couponId} className="text-sm font-medium">
+            {content('Coupon code', 'কুপন কোড')}
+          </label>
+          <div className="flex gap-2">
+            <Input
+              id={couponId}
+              value={code}
+              maxLength={64}
+              autoComplete="off"
+              className="h-10 min-w-0 px-4"
+              aria-invalid={coupon.isError || undefined}
+              onChange={(event) => {
+                setCode(event.target.value)
+                if (!coupon.isIdle) coupon.reset()
+              }}
+            />
+            <Button type="submit" variant="outline" className="h-10 px-5" disabled={coupon.isPending || code.trim() === ''}>
+              {content('Apply', 'প্রয়োগ করুন')}
+            </Button>
+          </div>
+          {coupon.error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {checkoutErrorMessage(coupon.error, content, false)}
+            </p>
+          ) : null}
+        </form>
 
-          {coupon.data ? <PriceLines preview={coupon.data} language={language} /> : null}
-        </Card>
+        {coupon.data ? <PriceLines preview={coupon.data} language={language} /> : null}
+      </Card>
 
-        {checkout.error ? (
-          <MetaNotice tone="error" kind="checkout-error" network={checkout.error.isNetwork} className="rounded-xl">
-            {checkoutErrorMessage(checkout.error, content, false)}
-          </MetaNotice>
-        ) : null}
+      {checkout.error ? (
+        <MetaNotice tone="error" kind="checkout-error" network={checkout.error.isNetwork} className="rounded-xl">
+          {checkoutErrorMessage(checkout.error, content, false)}
+        </MetaNotice>
+      ) : null}
 
-        <Card variant="inner" className="gap-4 rounded-xl p-4">
-          <p className="text-xs text-pretty text-muted-foreground">
-            {content(
-              'Upgrades start today and the unused days of your paid term come off the price. A smaller plan or monthly billing can be picked in the 7 days before renewal and starts when the current term ends. The exact amount is shown on the SSLCommerz payment page.',
-              'আপগ্রেড আজ থেকেই শুরু হয় এবং পেইড মেয়াদের বাকি দিনের দাম বাদ যায়। ছোট প্ল্যান বা মাসিক বিল রিনিউয়ের আগের ৭ দিনে বেছে নেওয়া যায় এবং বর্তমান মেয়াদ শেষ হলে শুরু হয়। সঠিক পরিমাণ SSLCommerz পেমেন্ট পেজে দেখানো হয়।',
-            )}
-          </p>
-          <Button
-            size="lg"
-            className="h-10 w-full sm:w-auto sm:self-start"
-            disabled={checkout.isPending || leaving}
-            onClick={() => checkout.mutate({ ...selection, ...(applied ? { couponCode: applied } : {}) })}
-          >
-            {checkout.isPending || leaving
-              ? content('Opening the payment page…', 'পেমেন্ট পেজ খোলা হচ্ছে…')
-              : content('Pay with bKash / Nagad / card', 'বিকাশ / নগদ / কার্ডে পেমেন্ট করুন')}
-          </Button>
-        </Card>
+      <div className="mt-auto flex flex-col gap-4 px-4 pt-2 pb-4">
+        <p className="text-xs text-pretty text-muted-foreground">
+          {content(
+            'Upgrades start today and the unused days of your paid term come off the price. A smaller plan or monthly billing can be picked in the 7 days before renewal and starts when the current term ends. The exact amount is shown on the SSLCommerz payment page.',
+            'আপগ্রেড আজ থেকেই শুরু হয় এবং পেইড মেয়াদের বাকি দিনের দাম বাদ যায়। ছোট প্ল্যান বা মাসিক বিল রিনিউয়ের আগের ৭ দিনে বেছে নেওয়া যায় এবং বর্তমান মেয়াদ শেষ হলে শুরু হয়। সঠিক পরিমাণ SSLCommerz পেমেন্ট পেজে দেখানো হয়।',
+          )}
+        </p>
+        <Button
+          size="lg"
+          className="h-12 w-full text-base"
+          disabled={checkout.isPending || leaving}
+          onClick={() => checkout.mutate({ ...selection, ...(applied ? { couponCode: applied } : {}) })}
+        >
+          {checkout.isPending || leaving
+            ? content('Opening the payment page…', 'পেমেন্ট পেজ খোলা হচ্ছে…')
+            : content('Pay with bKash / Nagad / card', 'বিকাশ / নগদ / কার্ডে পেমেন্ট করুন')}
+        </Button>
       </div>
-    </Card>
+    </div>
   )
 }
 

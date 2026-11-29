@@ -92,6 +92,7 @@ export function PlanCard({
   titleAs: Title = 'h2',
   showOtherInterval = false,
   surface,
+  as: Root = 'li',
   children,
 }: {
   plan: PublicPlan
@@ -105,6 +106,8 @@ export function PlanCard({
   showOtherInterval?: boolean
   /** `inner` (logged-in `/plans`, glass system): an opaque item card; the popular plan gets the pink glow (design.md §12). */
   surface?: 'inner'
+  /** `div` when the card stands alone (inside the checkout dialog) instead of in the plans list. */
+  as?: 'li' | 'div'
   /** The card's button(s), under the price. */
   children?: ReactNode
 }) {
@@ -201,9 +204,9 @@ export function PlanCard({
   )
 
   return (
-    <li
-      aria-labelledby={titleId}
-      data-testid="plan-card"
+    <Root
+      aria-labelledby={Root === 'li' ? titleId : undefined}
+      data-testid={Root === 'li' ? 'plan-card' : 'plan-card-detail'}
       data-highlighted={plan.highlighted || undefined}
       data-selected={selected || undefined}
     >
@@ -236,6 +239,6 @@ export function PlanCard({
           {body}
         </Card>
       )}
-    </li>
+    </Root>
   )
 }
