@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -7,13 +8,20 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, count, eq } from 'drizzle-orm';
 import type { Database } from '../db/database.js';
 import { autoReplySettings, autoReplyTemplates } from '../db/schema/index.js';
-import type { ModerationCategory } from '../moderation/moderation.constants.js';
+import type {
+  CommentLanguage,
+  ModerationCategory,
+} from '../moderation/moderation.constants.js';
 import {
   findLiveSubscription,
   type LiveSubscriptionExecutor,
 } from '../wallet/live-subscription.queries.js';
 import { AUTO_REPLY_ERROR_CODES } from './auto-reply.constants.js';
-import { matchTemplate, normalizePhrases } from './auto-reply.rules.js';
+import {
+  matchTemplate,
+  normalizePhrases,
+  replyIn,
+} from './auto-reply.rules.js';
 import type {
   AutoReplyOverview,
   AutoReplyTemplateResponse,
@@ -30,14 +38,29 @@ export async function autoReplyTemplateLimit(
   return live?.plan.featureConfig.limits.autoReplyTemplates ?? 0;
 }
 
+/** 400 unless the template keeps an English or a Bangla reply. */
+function assertReply(replies: {
+  replyEn?: string | null;
+  replyBn?: string | null;
+}): void {
+  if (!replies.replyEn && !replies.replyBn) {
+    throw new BadRequestException({
+      message: 'Write the reply in English, Bangla or both.',
+      error: 'Bad Request',
+      code: AUTO_REPLY_ERROR_CODES.replyRequired,
+    });
+  }
+}
+
 const toResponse = (
   row: typeof autoReplyTemplates.$inferSelect,
 ): AutoReplyTemplateResponse => ({
   id: row.id,
   category: row.category,
-  meaning: row.meaning,
   phrases: row.phrases,
-  replyText: row.replyText,
+  replyEn: row.replyEn,
+  replyBn: row.replyBn,
+  enabled: row.enabled,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
 });
@@ -89,6 +112,7 @@ export class AutoReplyService {
     workspaceId: string,
     dto: CreateAutoReplyTemplateDto,
   ): Promise<AutoReplyTemplateResponse> {
+    assertReply(dto);
     return this.db.transaction(async (tx) => {
       await tx
         .insert(autoReplySettings)
@@ -117,9 +141,10 @@ export class AutoReplyService {
         .values({
           workspaceId,
           category: dto.category,
-          meaning: dto.meaning,
           phrases: normalizePhrases(dto.phrases),
-          replyText: dto.replyText,
+          replyEn: dto.replyEn ?? null,
+          replyBn: dto.replyBn ?? null,
+          enabled: dto.enabled ?? true,
         })
         .returning();
       return toResponse(row);
@@ -131,19 +156,31 @@ export class AutoReplyService {
     templateId: string,
     dto: UpdateAutoReplyTemplateDto,
   ): Promise<AutoReplyTemplateResponse> {
-    const [row] = await this.db
-      .update(autoReplyTemplates)
-      .set({
-        category: dto.category,
-        meaning: dto.meaning,
-        phrases: dto.phrases && normalizePhrases(dto.phrases),
-        replyText: dto.replyText,
-        updatedAt: new Date(),
-      })
-      .where(this.own(workspaceId, templateId))
-      .returning();
-    if (!row) throw new NotFoundException('Auto-reply template not found');
-    return toResponse(row);
+    return this.db.transaction(async (tx) => {
+      const [current] = await tx
+        .select()
+        .from(autoReplyTemplates)
+        .where(this.own(workspaceId, templateId))
+        .for('update');
+      if (!current)
+        throw new NotFoundException('Auto-reply template not found');
+      const replyEn = dto.replyEn !== undefined ? dto.replyEn : current.replyEn;
+      const replyBn = dto.replyBn !== undefined ? dto.replyBn : current.replyBn;
+      assertReply({ replyEn, replyBn });
+      const [row] = await tx
+        .update(autoReplyTemplates)
+        .set({
+          category: dto.category,
+          phrases: dto.phrases && normalizePhrases(dto.phrases),
+          replyEn,
+          replyBn,
+          enabled: dto.enabled,
+          updatedAt: new Date(),
+        })
+        .where(this.own(workspaceId, templateId))
+        .returning();
+      return toResponse(row);
+    });
   }
 
   async remove(workspaceId: string, templateId: string): Promise<void> {
@@ -157,12 +194,14 @@ export class AutoReplyService {
 
   /**
    * The reply for a classified comment, or `null`: the switch is on, the live plan includes
-   * templates (limit > 0) and a template matches the AI result + the user's meaning phrases.
+   * templates (limit > 0) and a switched-on template matches the AI result + the user's meaning
+   * phrases. The text is in the comment's language when the template has it, else the other one.
    */
   async replyFor(
     workspaceId: string,
     category: ModerationCategory,
     message: string,
+    language: CommentLanguage,
   ): Promise<string | null> {
     const [settings] = await this.db
       .select({ enabled: autoReplySettings.enabled })
@@ -171,7 +210,8 @@ export class AutoReplyService {
     if (!settings?.enabled) return null;
     if ((await autoReplyTemplateLimit(this.db, workspaceId)) === 0) return null;
     const templates = await this.templates(workspaceId);
-    return matchTemplate(templates, category, message)?.replyText ?? null;
+    const template = matchTemplate(templates, category, message);
+    return template ? replyIn(template, language) : null;
   }
 
   private templates(workspaceId: string) {

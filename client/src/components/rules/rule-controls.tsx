@@ -11,18 +11,19 @@ export function ChoiceGroup<T extends string>({
   value,
   onChange,
   hint,
+  inline = false,
 }: {
   legend: string
   options: readonly { value: T; label: string }[]
   value: T
   onChange: (value: T) => void
   hint?: ReactNode
+  /** Label on the left, the pills on the right (one row; wraps on narrow screens). */
+  inline?: boolean
 }) {
   const name = useId()
-  return (
-    <fieldset className="flex min-w-0 flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{legend}</legend>
-      {/* Segmented rail inside an opaque card: a sunken track, the chosen pill is raised and opaque. */}
+  const rail = (
+      /* Segmented rail inside an opaque card: a sunken track, the chosen pill is raised and opaque. */
       <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-full bg-foreground/6 p-1 dark:bg-background/40">
         {options.map((option) => (
           <label
@@ -41,6 +42,20 @@ export function ChoiceGroup<T extends string>({
           </label>
         ))}
       </div>
+  )
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-2">
+      <legend className={inline ? 'sr-only' : 'mb-2 text-sm font-medium'}>{legend}</legend>
+      {inline ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span aria-hidden className="text-sm font-medium">
+            {legend}
+          </span>
+          {rail}
+        </div>
+      ) : (
+        rail
+      )}
       {hint ? <p className="text-xs text-pretty text-muted-foreground">{hint}</p> : null}
     </fieldset>
   )

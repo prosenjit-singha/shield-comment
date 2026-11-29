@@ -15,4 +15,10 @@ describe('auto-reply helpers (AR-T1)', () => {
     expect(limit(5)).toBe('Your plan allows 5 templates. Delete one or upgrade to add more.')
     expect(limit(0)).toBe('Your plan doesn’t include auto-reply templates.')
   })
+
+  it('asks for at least one reply language', () => {
+    expect(autoReplyErrorMessage(new ApiError(400, 'x', { code: 'AUTO_REPLY_TEXT_REQUIRED' }), en, 'en')).toBe(
+      'Write the reply in English, Bangla or both.',
+    )
+  })
 })

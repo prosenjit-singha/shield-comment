@@ -458,6 +458,7 @@ function CategoryCard({
       <div className="grid gap-2.5">
       <Card variant="inner" className={itemClass}>
       <ChoiceGroup<PolicyAction>
+        inline
         legend={content('Action', 'অ্যাকশন')}
         options={actionOptions(content)}
         value={rule.action}

@@ -231,7 +231,7 @@ export class PlaygroundService {
       decision: decideAction(
         policy,
         result,
-        await this.autoReply.replyFor(workspaceId, category, text),
+        await this.autoReply.replyFor(workspaceId, category, text, language),
         NEW_COMMENT,
       ),
       latencyMs: latency(),

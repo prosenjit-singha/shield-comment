@@ -19,9 +19,9 @@ describe('Auto-reply API (e2e)', () => {
   const base = (ws: string) => `/api/workspaces/${ws}/auto-reply`;
   const template = {
     category: 'SAFE_INQUIRY',
-    meaning: '  Asking for address ',
     phrases: ['Address  KOTHAI', 'home delivery', 'address kothai'],
-    replyText: 'Please visit our website for more info.',
+    replyEn: '  Please visit our website for more info. ',
+    replyBn: '   ',
   };
 
   beforeAll(async () => {
@@ -62,11 +62,13 @@ describe('Auto-reply API (e2e)', () => {
       .set('Cookie', owner.cookie)
       .send(template)
       .expect(201);
+    // Texts trimmed, a blank text = none in that language; new templates are on.
     expect(first.body).toMatchObject({
       category: 'SAFE_INQUIRY',
-      meaning: 'Asking for address',
       phrases: ['address kothai', 'home delivery'],
-      replyText: template.replyText,
+      replyEn: 'Please visit our website for more info.',
+      replyBn: null,
+      enabled: true,
     });
     for (const category of [
       'SCAM_PHISHING',
@@ -77,7 +79,7 @@ describe('Auto-reply API (e2e)', () => {
       await http()
         .post(`${base(owner.workspaceId)}/templates`)
         .set('Cookie', owner.cookie)
-        .send({ category, meaning: 'Any comment', phrases: [], replyText: 'x' })
+        .send({ category, phrases: [], replyBn: 'ধন্যবাদ' })
         .expect(201);
     }
     const sixth = await http()
@@ -106,9 +108,21 @@ describe('Auto-reply API (e2e)', () => {
     const edited = await http()
       .patch(`${base(owner.workspaceId)}/templates/${id}`)
       .set('Cookie', owner.cookie)
-      .send({ replyText: 'New text' })
+      .send({ replyBn: 'নতুন উত্তর', enabled: false })
       .expect(200);
-    expect(edited.body).toMatchObject({ id, replyText: 'New text' });
+    expect(edited.body).toMatchObject({
+      id,
+      replyEn: 'Please visit our website for more info.',
+      replyBn: 'নতুন উত্তর',
+      enabled: false,
+    });
+    // Clearing both texts → 400, nothing written.
+    const empty = await http()
+      .patch(`${base(owner.workspaceId)}/templates/${id}`)
+      .set('Cookie', owner.cookie)
+      .send({ replyEn: null, replyBn: '' })
+      .expect(400);
+    expect(empty.body.code).toBe('AUTO_REPLY_TEXT_REQUIRED');
     await http()
       .delete(`${base(owner.workspaceId)}/templates/${id}`)
       .set('Cookie', owner.cookie)
@@ -121,6 +135,12 @@ describe('Auto-reply API (e2e)', () => {
       .set('Cookie', owner.cookie)
       .send({ ...template, category: 'FRAUD' })
       .expect(400);
+    const noReply = await http()
+      .post(`${base(owner.workspaceId)}/templates`)
+      .set('Cookie', owner.cookie)
+      .send({ category: 'SAFE_INQUIRY', phrases: [] })
+      .expect(400);
+    expect(noReply.body.code).toBe('AUTO_REPLY_TEXT_REQUIRED');
     await http()
       .get(base(owner.workspaceId))
       .set('Cookie', moderator.cookie)

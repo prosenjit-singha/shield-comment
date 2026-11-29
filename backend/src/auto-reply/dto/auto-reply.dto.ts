@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsOptional,
   IsIn,
   IsString,
   MaxLength,
@@ -15,7 +16,6 @@ import {
 } from '../../moderation/moderation.constants.js';
 import {
   AUTO_REPLY_MAX_PHRASES,
-  AUTO_REPLY_MEANING_MAX_CHARS,
   AUTO_REPLY_PHRASE_MAX_CHARS,
   AUTO_REPLY_TEXT_MAX_CHARS,
 } from '../auto-reply.constants.js';
@@ -24,15 +24,13 @@ import {
  * Auto-reply API (AR-T1), owner/admin of the workspace:
  * - `GET …/auto-reply` → `AutoReplyOverview`
  * - `PATCH …/auto-reply` `{ enabled }` → `AutoReplyOverview` (the module's only rule)
- * - `POST …/auto-reply/templates` → template; 409 `AUTO_REPLY_TEMPLATE_LIMIT_REACHED` `details { limit, count }`
+ * - `POST …/auto-reply/templates` → template; 409 `AUTO_REPLY_TEMPLATE_LIMIT_REACHED` `details { limit, count }`;
+ *   400 `AUTO_REPLY_TEXT_REQUIRED` when neither `replyEn` nor `replyBn` is set (also after a PATCH)
  * - `PATCH …/auto-reply/templates/:templateId` (partial) → template; `DELETE` → 204. Unknown id → 404.
  */
 
 const unlessAbsent = <T extends object>(key: keyof T) =>
   ValidateIf((o: T) => o[key] !== undefined);
-
-const trim = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
 
 const trimEach = ({ value }: { value: unknown }) =>
   Array.isArray(value)
@@ -44,19 +42,16 @@ export class UpdateAutoReplySettingsDto {
   enabled!: boolean;
 }
 
+/** Reply texts: trimmed, 1–500 chars; `null` (or a blank text) = none in that language. */
+const replyText = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() || null : value;
+
 export class UpdateAutoReplyTemplateDto {
   @unlessAbsent<UpdateAutoReplyTemplateDto>('category')
   @IsIn(MODERATION_CATEGORIES)
   category?: ModerationCategory;
 
-  @unlessAbsent<UpdateAutoReplyTemplateDto>('meaning')
-  @Transform(trim)
-  @IsString()
-  @MinLength(1)
-  @MaxLength(AUTO_REPLY_MEANING_MAX_CHARS)
-  meaning?: string;
-
-  /** Phrases that mark the meaning; empty = every comment with this result. */
+  /** The meaning: phrases customers write; empty = every comment with this result. */
   @unlessAbsent<UpdateAutoReplyTemplateDto>('phrases')
   @Transform(trimEach)
   @IsArray()
@@ -66,23 +61,26 @@ export class UpdateAutoReplyTemplateDto {
   @MaxLength(AUTO_REPLY_PHRASE_MAX_CHARS, { each: true })
   phrases?: string[];
 
-  @unlessAbsent<UpdateAutoReplyTemplateDto>('replyText')
-  @Transform(trim)
+  @Transform(replyText)
+  @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(AUTO_REPLY_TEXT_MAX_CHARS)
-  replyText?: string;
+  replyEn?: string | null;
+
+  @Transform(replyText)
+  @IsOptional()
+  @IsString()
+  @MaxLength(AUTO_REPLY_TEXT_MAX_CHARS)
+  replyBn?: string | null;
+
+  @unlessAbsent<UpdateAutoReplyTemplateDto>('enabled')
+  @IsBoolean()
+  enabled?: boolean;
 }
 
 export class CreateAutoReplyTemplateDto {
   @IsIn(MODERATION_CATEGORIES)
   category!: ModerationCategory;
-
-  @Transform(trim)
-  @IsString()
-  @MinLength(1)
-  @MaxLength(AUTO_REPLY_MEANING_MAX_CHARS)
-  meaning!: string;
 
   @Transform(trimEach)
   @IsArray()
@@ -92,19 +90,30 @@ export class CreateAutoReplyTemplateDto {
   @MaxLength(AUTO_REPLY_PHRASE_MAX_CHARS, { each: true })
   phrases!: string[];
 
-  @Transform(trim)
+  @Transform(replyText)
+  @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(AUTO_REPLY_TEXT_MAX_CHARS)
-  replyText!: string;
+  replyEn?: string | null;
+
+  @Transform(replyText)
+  @IsOptional()
+  @IsString()
+  @MaxLength(AUTO_REPLY_TEXT_MAX_CHARS)
+  replyBn?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  enabled?: boolean;
 }
 
 export interface AutoReplyTemplateResponse {
   id: string;
   category: ModerationCategory;
-  meaning: string;
   phrases: string[];
-  replyText: string;
+  replyEn: string | null;
+  replyBn: string | null;
+  enabled: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

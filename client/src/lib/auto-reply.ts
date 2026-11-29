@@ -9,20 +9,22 @@ import type { ModerationCategory } from '@/lib/moderation-policy'
  * Auto-reply module (AR-T1). Mirrors `backend/src/auto-reply/dto/auto-reply.dto.ts`:
  * - `GET …/auto-reply` → `AutoReplyOverview`; `PATCH …/auto-reply` `{ enabled }` (the only rule)
  * - `POST …/auto-reply/templates`, `PATCH|DELETE …/auto-reply/templates/:id` (owner/admin)
- * A template = AI result (category) + the user's meaning (a label + phrases, no AI) + reply text.
+ * A template = AI result (category) + the user's meaning (phrases customers write, no AI) + an English
+ * and/or a Bangla reply (the comment's language is used, else the other one) + its own on/off switch.
  */
 
 export const AUTO_REPLY_TEXT_MAX_CHARS = 500
-export const AUTO_REPLY_MEANING_MAX_CHARS = 80
 export const AUTO_REPLY_MAX_PHRASES = 20
 export const AUTO_REPLY_PHRASE_MAX_CHARS = 100
 
 export interface AutoReplyTemplate {
   id: string
   category: ModerationCategory
-  meaning: string
+  /** The meaning: phrases customers write; empty = every comment with this result. */
   phrases: string[]
-  replyText: string
+  replyEn: string | null
+  replyBn: string | null
+  enabled: boolean
   createdAt: string
   updatedAt: string
 }
@@ -34,7 +36,7 @@ export interface AutoReplyOverview {
   templates: AutoReplyTemplate[]
 }
 
-export type TemplateInput = Pick<AutoReplyTemplate, 'category' | 'meaning' | 'phrases' | 'replyText'>
+export type TemplateInput = Partial<Pick<AutoReplyTemplate, 'category' | 'phrases' | 'replyEn' | 'replyBn' | 'enabled'>>
 
 const base = (workspaceId: string) => `/api/workspaces/${encodeURIComponent(workspaceId)}/auto-reply`
 
@@ -79,6 +81,9 @@ export function autoReplyErrorMessage(error: ApiError, content: ContentFn, langu
           `Your plan allows ${count(limit, language)} templates. Delete one or upgrade to add more.`,
           `আপনার প্ল্যানে ${count(limit, language)}টি টেমপ্লেট রাখা যায়। আরও যোগ করতে একটি মুছুন বা প্ল্যান আপগ্রেড করুন।`,
         )
+  }
+  if (error.status === 400 && error.code === 'AUTO_REPLY_TEXT_REQUIRED') {
+    return content('Write the reply in English, Bangla or both.', 'উত্তরটি ইংরেজি, বাংলা বা দুই ভাষাতেই লিখুন।')
   }
   if (error.status === 400) return content('Some fields aren’t valid. Check them and try again.', 'কিছু ঘর সঠিক নয়। দেখে আবার চেষ্টা করুন।')
   if (error.status === 403) {

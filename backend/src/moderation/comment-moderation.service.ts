@@ -205,6 +205,7 @@ export class CommentModerationService {
             comment.workspaceId,
             stored.category,
             comment.message ?? '',
+            stored.language,
           ),
           {
             status: comment.status,
@@ -347,6 +348,7 @@ export class CommentModerationService {
         comment.workspaceId,
         result.category,
         comment.message ?? '',
+        result.language,
       ),
       countedAt !== null,
       attempt,

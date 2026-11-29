@@ -215,7 +215,12 @@ describe('PlaygroundService', () => {
     expect(classify.mock.calls[0]![0].platform).toBe('FACEBOOK');
     replyFor.mockResolvedValueOnce('ইনবক্স করুন।');
     expect((await run('hi')).decision.reply).toEqual({ text: 'ইনবক্স করুন।' });
-    expect(replyFor).toHaveBeenLastCalledWith(WS, 'SCAM_PHISHING', 'hi');
+    expect(replyFor).toHaveBeenLastCalledWith(
+      WS,
+      'SCAM_PHISHING',
+      'hi',
+      expect.any(String),
+    );
   });
 
   it('below threshold → NEEDS_REVIEW, no action', async () => {

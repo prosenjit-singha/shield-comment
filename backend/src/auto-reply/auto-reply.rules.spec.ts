@@ -1,21 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { matchTemplate, normalizePhrases } from './auto-reply.rules.js';
+import {
+  type MatchableTemplate,
+  matchTemplate,
+  normalizePhrases,
+  replyIn,
+} from './auto-reply.rules.js';
 
-const address = {
-  category: 'SAFE_INQUIRY' as const,
+const template = (
+  patch: Partial<MatchableTemplate> & Pick<MatchableTemplate, 'category'>,
+): MatchableTemplate => ({
+  phrases: [],
+  replyEn: 'Visit our website',
+  replyBn: null,
+  enabled: true,
+  ...patch,
+});
+
+const safeAll = template({ category: 'SAFE_INQUIRY' });
+const address = template({
+  category: 'SAFE_INQUIRY',
   phrases: normalizePhrases(['Address kothai', 'home delivery', '  ']),
-  replyText: 'Visit our website',
-};
-const safeAll = {
-  category: 'SAFE_INQUIRY' as const,
-  phrases: [],
-  replyText: 'Thanks!',
-};
-const scam = {
-  category: 'SCAM_PHISHING' as const,
-  phrases: [],
-  replyText: 'Beware of fake bKash numbers',
-};
+});
+const scam = template({ category: 'SCAM_PHISHING' });
 const templates = [safeAll, address, scam];
 
 describe('auto-reply matchTemplate', () => {
@@ -47,5 +53,24 @@ describe('auto-reply matchTemplate', () => {
     expect(matchTemplate([address], 'SCAM_PHISHING', 'address kothai')).toBe(
       null,
     );
+  });
+
+  it('skips a switched-off template', () => {
+    const off = { ...address, enabled: false };
+    expect(
+      matchTemplate([off, safeAll], 'SAFE_INQUIRY', 'address kothai'),
+    ).toBe(safeAll);
+    expect(matchTemplate([off], 'SAFE_INQUIRY', 'address kothai')).toBe(null);
+  });
+});
+
+describe('auto-reply replyIn', () => {
+  const both = { replyEn: 'Hi', replyBn: 'হাই' };
+  it('picks the comment language, else the other text', () => {
+    expect(replyIn(both, 'en')).toBe('Hi');
+    expect(replyIn(both, 'bn')).toBe('হাই');
+    expect(replyIn(both, 'banglish')).toBe('হাই');
+    expect(replyIn({ replyEn: 'Hi', replyBn: null }, 'banglish')).toBe('Hi');
+    expect(replyIn({ replyEn: null, replyBn: 'হাই' }, 'en')).toBe('হাই');
   });
 });

@@ -872,8 +872,10 @@ describe('Comment moderation worker (e2e)', () => {
     await db().insert(autoReplyTemplates).values({
       workspaceId: a.workspaceId,
       category: 'SCAM_PHISHING',
-      meaning: 'Any comment',
-      replyText: REPLY_BN,
+      phrases: [],
+      // AR-T2: a Bangla comment gets the Bangla text.
+      replyEn: 'Thanks! Please message our Page.',
+      replyBn: REPLY_BN,
     });
     try {
       const { rowId, metaId, job } = await newComment();

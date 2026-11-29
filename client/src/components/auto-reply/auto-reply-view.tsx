@@ -8,14 +8,14 @@ import { ChipEditor, ChoiceGroup } from '@/components/rules/rule-controls'
 import { itemClass, PlanNote, RuleSection, SwitchRow } from '@/components/rules/rules-form'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
+import { cn } from 'cn'
 import { useLanguage } from '@/hooks/use-language'
 import { toApiError, type ApiError } from '@/lib/api'
 import {
   AUTO_REPLY_MAX_PHRASES,
-  AUTO_REPLY_MEANING_MAX_CHARS,
   AUTO_REPLY_PHRASE_MAX_CHARS,
   AUTO_REPLY_TEXT_MAX_CHARS,
   autoReplyErrorMessage,
@@ -31,8 +31,9 @@ import {
 } from '@/lib/auto-reply'
 import { MODERATION_CATEGORIES } from '@/lib/comments-feed'
 import { categoryLabel, formatCount } from '@/lib/dashboard-summary'
+import type { ModerationCategory } from '@/lib/moderation-policy'
 
-/** AR-T1 `/auto-reply`: the on/off rule + the templates (AI result + the user's meaning → reply). */
+/** AR-T1/T2 `/auto-reply`: the on/off rule + the templates (AI result + the user's meaning → en/bn reply). */
 export function AutoReplyView({ workspaceId }: { workspaceId: string }) {
   const { content, language } = useLanguage()
   const overview = useQuery(autoReplyQueryOptions(workspaceId))
@@ -80,6 +81,11 @@ function AutoReplyScreen({ workspaceId, overview }: { workspaceId: string; overv
     mutationFn: (id) => deleteTemplate(workspaceId, id),
     onSuccess: refresh,
   })
+  const toggleTemplate = useMutation<AutoReplyTemplate, ApiError, { id: string; enabled: boolean }>({
+    mutationFn: ({ id, enabled }) => saveTemplate(workspaceId, id, { enabled }),
+    onSuccess: refresh,
+  })
+  const changeError = remove.error ?? toggleTemplate.error
 
   const { limit, templates } = overview
   const full = templates.length >= limit
@@ -97,8 +103,8 @@ function AutoReplyScreen({ workspaceId, overview }: { workspaceId: string; overv
           <SwitchRow
             label={content('Send auto-replies', 'অটো-রিপ্লাই পাঠান')}
             description={content(
-              'When the AI result and the meaning of a comment match a template, its reply is posted once.',
-              'কমেন্টের AI ফলাফল ও অর্থ কোনো টেমপ্লেটের সাথে মিললে সেই উত্তরটি একবার পোস্ট হয়।',
+              'When the AI result and the meaning of a comment match a switched-on template, its reply is posted once.',
+              'কমেন্টের AI ফলাফল ও অর্থ কোনো চালু টেমপ্লেটের সাথে মিললে সেই উত্তরটি একবার পোস্ট হয়।',
             )}
             checked={overview.enabled}
             disabled={toggle.isPending}
@@ -116,8 +122,8 @@ function AutoReplyScreen({ workspaceId, overview }: { workspaceId: string; overv
         icon={MessageSquareReply}
         title={content('Templates', 'টেমপ্লেট')}
         description={content(
-          `Pick the AI result, describe the meaning with a few phrases, then write the reply. ${used} used on your plan.`,
-          `AI ফলাফল বেছে নিন, কয়েকটি শব্দগুচ্ছে অর্থটি লিখুন, তারপর উত্তর লিখুন। আপনার প্ল্যানে ${used} ব্যবহৃত।`,
+          `Pick the AI result, add the meaning, then write the reply. Switch a template off to pause it. ${used} used on your plan.`,
+          `AI ফলাফল বেছে নিন, অর্থ যোগ করুন, তারপর উত্তর লিখুন। কোনো টেমপ্লেট সাময়িক থামাতে সেটি বন্ধ করুন। আপনার প্ল্যানে ${used} ব্যবহৃত।`,
         )}
         testId="auto-reply-templates"
       >
@@ -126,9 +132,9 @@ function AutoReplyScreen({ workspaceId, overview }: { workspaceId: string; overv
             {content('Auto-reply templates need an active plan.', 'অটো-রিপ্লাই টেমপ্লেটের জন্য একটি চালু প্ল্যান লাগবে।')} {plansLink}
           </PlanNote>
         ) : null}
-        {remove.isError ? (
-          <MetaNotice className="rounded-xl" tone="error" kind="auto-reply-delete" network={remove.error.isNetwork}>
-            {autoReplyErrorMessage(remove.error, content, language)}
+        {changeError ? (
+          <MetaNotice className="rounded-xl" tone="error" kind="auto-reply-change" network={changeError.isNetwork}>
+            {autoReplyErrorMessage(changeError, content, language)}
           </MetaNotice>
         ) : null}
         {templates.map((template) =>
@@ -138,7 +144,11 @@ function AutoReplyScreen({ workspaceId, overview }: { workspaceId: string; overv
             <TemplateCard
               key={template.id}
               template={template}
-              deleting={remove.isPending && remove.variables === template.id}
+              busy={
+                (remove.isPending && remove.variables === template.id) ||
+                (toggleTemplate.isPending && toggleTemplate.variables.id === template.id)
+              }
+              onToggle={(enabled) => toggleTemplate.mutate({ id: template.id, enabled })}
               onEdit={() => setEditing(template)}
               onDelete={() => remove.mutate(template.id)}
             />
@@ -166,52 +176,93 @@ function AutoReplyScreen({ workspaceId, overview }: { workspaceId: string; overv
 
 function TemplateCard({
   template,
-  deleting,
+  busy,
+  onToggle,
   onEdit,
   onDelete,
 }: {
   template: AutoReplyTemplate
-  deleting: boolean
+  busy: boolean
+  onToggle: (enabled: boolean) => void
   onEdit: () => void
   onDelete: () => void
 }) {
   const { content } = useLanguage()
+  const name = categoryLabel(template.category, content)
+  const replies = [
+    { key: 'en', label: content('English reply', 'ইংরেজি উত্তর'), text: template.replyEn },
+    { key: 'bn', label: content('Bangla reply', 'বাংলা উত্তর'), text: template.replyBn },
+  ]
   return (
-    <Card variant="inner" data-testid="auto-reply-template" className={itemClass}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="w-fit rounded-full bg-foreground/6 px-3 py-1 text-xs font-medium">{categoryLabel(template.category, content)}</span>
-          <h3 className="text-sm font-medium">{template.meaning}</h3>
+    <Card variant="inner" data-testid="auto-reply-template" data-enabled={template.enabled} className={itemClass}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Switch
+            checked={template.enabled}
+            disabled={busy}
+            aria-label={content(`Use this ${name} template`, `এই ${name} টেমপ্লেট চালু রাখুন`)}
+            onCheckedChange={onToggle}
+          />
+          <span className="rounded-full bg-foreground/6 px-3 py-1 text-xs font-medium">{name}</span>
+          {template.enabled ? null : <span className="text-xs text-muted-foreground">{content('Off', 'বন্ধ')}</span>}
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" className="h-8 px-3" onClick={onEdit}>
             <Pencil aria-hidden />
             {content('Edit', 'এডিট')}
           </Button>
-          <Button variant="outline" size="sm" className="h-8 px-3" disabled={deleting} onClick={onDelete}>
+          <Button variant="outline" size="sm" className="h-8 px-3" disabled={busy} onClick={onDelete}>
             <Trash2 aria-hidden />
             {content('Delete', 'মুছুন')}
           </Button>
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {template.phrases.length > 0
-          ? `${content('Matches: ', 'মিলবে: ')}${template.phrases.map((p) => `“${p}”`).join(', ')}`
-          : content('Matches every comment with this result.', 'এই ফলাফলের সব কমেন্টে মিলবে।')}
-      </p>
-      <p className="rounded-md bg-muted px-4 py-3 text-sm text-pretty break-words whitespace-pre-wrap">{template.replyText}</p>
+      <div className={cn('flex flex-col gap-3', !template.enabled && 'opacity-60')}>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-muted-foreground">{content('Meaning:', 'অর্থ:')}</span>
+          {template.phrases.length > 0 ? (
+            template.phrases.map((phrase) => (
+              <span key={phrase} className="rounded-full bg-foreground/6 px-2.5 py-0.5 text-xs">
+                {phrase}
+              </span>
+            ))
+          ) : (
+            <span className="text-xs">{content('every comment with this result', 'এই ফলাফলের সব কমেন্ট')}</span>
+          )}
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {replies.map(({ key, label, text }) => (
+            <div key={key} className="flex flex-col gap-1 rounded-md bg-muted px-4 py-3">
+              <span className="text-xs text-muted-foreground">{label}</span>
+              {text ? (
+                <p className="text-sm text-pretty break-words whitespace-pre-wrap">{text}</p>
+              ) : (
+                <p className="text-sm text-muted-foreground">{content('Not set: the other reply is sent.', 'নেই: অন্য উত্তরটি যাবে।')}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
     </Card>
   )
+}
+
+interface TemplateDraft {
+  category: ModerationCategory
+  phrases: string[]
+  replyEn: string
+  replyBn: string
 }
 
 function TemplateForm({ workspaceId, template, onDone }: { workspaceId: string; template: AutoReplyTemplate | null; onDone: () => void }) {
   const { content, language } = useLanguage()
   const queryClient = useQueryClient()
-  const meaningId = useId()
-  const replyId = useId()
-  const [draft, setDraft] = useState<TemplateInput>(
-    template ?? { category: 'SAFE_INQUIRY', meaning: '', phrases: [], replyText: '' },
-  )
+  const [draft, setDraft] = useState<TemplateDraft>({
+    category: template?.category ?? 'SAFE_INQUIRY',
+    phrases: template?.phrases ?? [],
+    replyEn: template?.replyEn ?? '',
+    replyBn: template?.replyBn ?? '',
+  })
   const save = useMutation<AutoReplyTemplate, ApiError, TemplateInput>({
     mutationFn: (input) => saveTemplate(workspaceId, template?.id ?? null, input),
     onSuccess: async () => {
@@ -219,18 +270,28 @@ function TemplateForm({ workspaceId, template, onDone }: { workspaceId: string; 
       onDone()
     },
   })
-  const edit = (change: Partial<TemplateInput>) => setDraft((d) => ({ ...d, ...change }))
-  const ready = draft.meaning.trim() !== '' && draft.replyText.trim() !== ''
+  const edit = (change: Partial<TemplateDraft>) => setDraft((d) => ({ ...d, ...change }))
+  const ready = draft.replyEn.trim() !== '' || draft.replyBn.trim() !== ''
+  const submit = () =>
+    save.mutate({
+      category: draft.category,
+      phrases: draft.phrases,
+      replyEn: draft.replyEn.trim() || null,
+      replyBn: draft.replyBn.trim() || null,
+    })
 
   const addPhrase = (raw: string): string | null => {
     const phrase = normalizePhrase(raw)
     if (!phrase) return null
     if (Array.from(phrase).length > AUTO_REPLY_PHRASE_MAX_CHARS) {
-      return content(`Keep a phrase to ${AUTO_REPLY_PHRASE_MAX_CHARS} characters or fewer.`, `শব্দগুচ্ছ ${formatCount(AUTO_REPLY_PHRASE_MAX_CHARS, language)} অক্ষরের মধ্যে রাখুন।`)
+      return content(
+        `Keep each meaning to ${AUTO_REPLY_PHRASE_MAX_CHARS} characters or fewer.`,
+        `প্রতিটি অর্থ ${formatCount(AUTO_REPLY_PHRASE_MAX_CHARS, language)} অক্ষরের মধ্যে রাখুন।`,
+      )
     }
-    if (draft.phrases.includes(phrase)) return content('This phrase is already in the list.', 'এই শব্দগুচ্ছটি আগেই তালিকায় আছে।')
+    if (draft.phrases.includes(phrase)) return content('This is already in the list.', 'এটি আগেই তালিকায় আছে।')
     if (draft.phrases.length >= AUTO_REPLY_MAX_PHRASES) {
-      return content(`You can add up to ${AUTO_REPLY_MAX_PHRASES} phrases.`, `সর্বোচ্চ ${formatCount(AUTO_REPLY_MAX_PHRASES, language)}টি শব্দগুচ্ছ যোগ করা যায়।`)
+      return content(`You can add up to ${AUTO_REPLY_MAX_PHRASES} meanings.`, `সর্বোচ্চ ${formatCount(AUTO_REPLY_MAX_PHRASES, language)}টি অর্থ যোগ করা যায়।`)
     }
     edit({ phrases: [...draft.phrases, phrase] })
     return null
@@ -244,48 +305,41 @@ function TemplateForm({ workspaceId, template, onDone }: { workspaceId: string; 
         value={draft.category}
         onChange={(category) => edit({ category })}
       />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={meaningId}>{content('2. Meaning', '২. অর্থ')}</Label>
-        <Input
-          id={meaningId}
-          value={draft.meaning}
-          maxLength={AUTO_REPLY_MEANING_MAX_CHARS}
-          placeholder={content('e.g. Asking for the shop address', 'যেমন: দোকানের ঠিকানা জানতে চাওয়া')}
-          onChange={(event) => edit({ meaning: event.target.value })}
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-medium">
+          {content('2. Meaning', '২. অর্থ')}
+          <span className="block text-xs font-normal text-pretty text-muted-foreground">
+            {content(
+              'Add what customers write, one at a time (e.g. “address kothai”, “home delivery”). A comment matches when it contains any of them. Leave it empty to reply to every comment with this result.',
+              'কাস্টমাররা যা লেখেন তা একটি একটি করে যোগ করুন (যেমন “address kothai”, “home delivery”)। কমেন্টে এর যেকোনো একটি থাকলেই মিলবে। খালি রাখলে এই ফলাফলের সব কমেন্টে উত্তর যাবে।',
+            )}
+          </span>
+        </p>
+        <ChipEditor
+          items={draft.phrases}
+          listLabel={content('Meanings', 'অর্থ')}
+          inputLabel={content('Add a meaning', 'অর্থ যোগ করুন')}
+          placeholder={content('e.g. address kothai', 'যেমন: address kothai')}
+          empty={content('Every comment with this AI result gets this reply.', 'এই AI ফলাফলের সব কমেন্ট এই উত্তর পাবে।')}
+          addable
+          onAdd={addPhrase}
+          onRemove={(phrase) => edit({ phrases: draft.phrases.filter((p) => p !== phrase) })}
         />
       </div>
-      <p className="-mb-1 text-sm font-medium">
-        {content('Phrases with this meaning (optional)', 'এই অর্থের শব্দগুচ্ছ (ঐচ্ছিক)')}
-        <span className="block text-xs font-normal text-pretty text-muted-foreground">
-          {content(
-            'A comment matches when it contains any of them. Different sentences, same meaning: add one phrase each.',
-            'কমেন্টে এগুলোর যেকোনো একটি থাকলেই মিলবে। একই অর্থের ভিন্ন বাক্যের জন্য প্রতিটির একটি করে শব্দগুচ্ছ যোগ করুন।',
-          )}
-        </span>
-      </p>
-      <ChipEditor
-        items={draft.phrases}
-        listLabel={content('Phrases with this meaning', 'এই অর্থের শব্দগুচ্ছ')}
-        inputLabel={content('Add a phrase', 'শব্দগুচ্ছ যোগ করুন')}
-        placeholder={content('e.g. address kothai', 'যেমন: address kothai')}
-        empty={content('No phrases: every comment with this AI result gets this reply.', 'কোনো শব্দগুচ্ছ নেই: এই AI ফলাফলের সব কমেন্ট এই উত্তর পাবে।')}
-        addable
-        onAdd={addPhrase}
-        onRemove={(phrase) => edit({ phrases: draft.phrases.filter((p) => p !== phrase) })}
-      />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={replyId}>{content('3. Reply', '৩. উত্তর')}</Label>
-        <textarea
-          id={replyId}
-          rows={3}
-          value={draft.replyText}
-          maxLength={AUTO_REPLY_TEXT_MAX_CHARS}
-          onChange={(event) => edit({ replyText: event.target.value })}
-          className="w-full rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-        />
-        <span className="self-end text-xs text-muted-foreground tabular-nums">
-          {formatCount(draft.replyText.length, language)}/{formatCount(AUTO_REPLY_TEXT_MAX_CHARS, language)}
-        </span>
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-medium">
+          {content('3. Reply', '৩. উত্তর')}
+          <span className="block text-xs font-normal text-pretty text-muted-foreground">
+            {content(
+              'Fill in English, Bangla or both. English comments get the English reply, Bangla and Banglish ones the Bangla reply; if one is empty, the other is sent.',
+              'ইংরেজি, বাংলা বা দুটোই লিখুন। ইংরেজি কমেন্টে ইংরেজি উত্তর, বাংলা ও বাংলিশ কমেন্টে বাংলা উত্তর যাবে; একটি খালি থাকলে অন্যটি যাবে।',
+            )}
+          </span>
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <ReplyField label={content('English', 'ইংরেজি')} value={draft.replyEn} onChange={(replyEn) => edit({ replyEn })} />
+          <ReplyField label={content('Bangla', 'বাংলা')} value={draft.replyBn} onChange={(replyBn) => edit({ replyBn })} />
+        </div>
       </div>
       {save.isError ? (
         <MetaNotice className="rounded-xl" tone="error" kind="auto-reply-save" network={save.error.isNetwork}>
@@ -296,10 +350,33 @@ function TemplateForm({ workspaceId, template, onDone }: { workspaceId: string; 
         <Button variant="ghost" className="h-10 px-4" disabled={save.isPending} onClick={onDone}>
           {content('Cancel', 'বাতিল')}
         </Button>
-        <Button className="h-10 px-4" disabled={!ready || save.isPending} onClick={() => save.mutate(draft)}>
+        <Button className="h-10 px-4" disabled={!ready || save.isPending} onClick={submit}>
           {content('Save template', 'টেমপ্লেট সেভ করুন')}
         </Button>
       </div>
     </Card>
+  )
+}
+
+function ReplyField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const { language } = useLanguage()
+  const id = useId()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        {label}
+      </Label>
+      <textarea
+        id={id}
+        rows={3}
+        value={value}
+        maxLength={AUTO_REPLY_TEXT_MAX_CHARS}
+        onChange={(event) => onChange(event.target.value)}
+        className="w-full rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+      />
+      <span className="self-end text-xs text-muted-foreground tabular-nums">
+        {formatCount(value.length, language)}/{formatCount(AUTO_REPLY_TEXT_MAX_CHARS, language)}
+      </span>
+    </div>
   )
 }
