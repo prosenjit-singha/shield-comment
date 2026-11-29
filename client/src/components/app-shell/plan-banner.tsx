@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
-import { CirclePause, Gauge, Hourglass } from 'lucide-react'
-import { useId } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { toast } from '@/components/ui/toast'
 import { useLanguage } from '@/hooks/use-language'
 import type { ContentFn } from '@/lib/auth-errors'
 import { billingSummaryQueryOptions, planBanner, type PlanBannerState } from '@/lib/billing-summary'
 import { formatDhakaDayMonth } from '@/lib/data-deletion'
 import { bnNumber, type Language } from '@/lib/language'
-import { cn } from '@/lib/utils'
 
 function bannerCopy(state: PlanBannerState, content: ContentFn, language: Language): { title: string; body: string } {
   switch (state.kind) {
@@ -64,59 +63,78 @@ function bannerCopy(state: PlanBannerState, content: ContentFn, language: Langua
   }
 }
 
-const ICONS = { trial: Hourglass, paused: CirclePause, limit_reached: Gauge } as const
-
 /**
- * Plan status banner in the `_app` shell (PW-T8, plan §3.7, PW-D9): "Trial ends in N days" while on
+ * Plan status toast (top centre, never auto-closes) from the `_app` shell. Dismissing it hides it until the
+ * next page reload. Plan status banner in the `_app` shell (PW-T8, plan §3.7, PW-D9): "Trial ends in N days" while on
  * the sign-up trial, "Moderation paused: choose a plan" without a live plan, "Comment limit reached"
  * when the wallet is used up. Read from the workspace billing summary; nothing shows while it loads,
  * when it fails, or for a paid plan with comments left (it never blocks the shell). M8-T11: an account
  * that never paid (no plan yet, or on a trial) gets "See plans" → `/plans` (trial by choice, D11); a paid
  * plan that ended or ran out of comments gets "Go to billing" → `/billing` (renew or upgrade there).
  */
+// Per page load: once dismissed, the toast stays hidden across route changes until the next reload.
+let dismissed = false
+let toastId: string | null = null
+
+/** Tests only: start as if the page was just reloaded. */
+export function resetPlanToast() {
+  dismissed = false
+  toastId = null
+}
+
 export function PlanStatusBanner({ workspaceId }: { workspaceId: string }) {
   const { content, language } = useLanguage()
+  const navigate = useNavigate()
   const summary = useQuery(billingSummaryQueryOptions(workspaceId))
-  const titleId = useId()
 
   const state = summary.data ? planBanner(summary.data) : null
-  if (!state) return null
-  const { title, body } = bannerCopy(state, content, language)
-  const Icon = ICONS[state.kind]
-  const urgent = state.kind !== 'trial'
+  const copy = state ? bannerCopy(state, content, language) : null
   const neverPaid = summary.data?.status === 'NONE' || summary.data?.status === 'TRIALING'
+  const actionLabel = neverPaid ? content('See plans', 'প্ল্যান দেখুন') : content('Go to billing', 'বিলিংয়ে যান')
+  const closeLabel = content('Dismiss', 'বন্ধ করুন')
 
-  return (
-    // Full-width slim announcement bar above the top bar, content centred (same shape as the impersonation bar).
-    <div
-      role="status"
-      aria-labelledby={titleId}
-      data-testid="plan-banner"
-      data-kind={state.kind}
-      className={cn(
-        'w-full border-b text-sm text-foreground',
-        urgent ? 'border-destructive/30 bg-destructive/10' : 'border-primary/20 bg-primary/10',
-      )}
-    >
-      <div className="mx-auto flex min-h-11 w-full max-w-[1440px] items-center justify-center gap-2.5 px-4 py-2 text-center sm:px-6">
-        <Icon className={cn('size-4 shrink-0', urgent ? 'text-destructive' : 'text-primary')} aria-hidden />
-        <p className="min-w-0 text-pretty">
-          <strong id={titleId} className="font-semibold">
-            {title}
-          </strong>{' '}
-          <span>{body}</span>
-          {' '}
-          {neverPaid ? (
-            <Link to="/plans" className="font-medium text-primary underline-offset-4 hover:underline">
-              {content('See plans', 'প্ল্যান দেখুন')}
-            </Link>
-          ) : (
-            <Link to="/billing" className="font-medium text-primary underline-offset-4 hover:underline">
-              {content('Go to billing', 'বিলিংয়ে যান')}
-            </Link>
-          )}
-        </p>
-      </div>
-    </div>
+  useEffect(() => {
+    if (!state || !copy || dismissed) return
+    const options = {
+      title: copy.title,
+      description: copy.body,
+      type: state.kind === 'trial' ? 'info' : 'warning',
+      timeout: 0, // never auto-closes
+      data: { closeLabel, kind: state.kind },
+      actionProps: {
+        children: actionLabel,
+        onClick: () => {
+          if (toastId) toast.close(toastId) // the user acted on it: same as dismissing
+          void navigate({ to: neverPaid ? '/plans' : '/billing' })
+        },
+      },
+    }
+    if (toastId) {
+      toast.update(toastId, options)
+      return
+    }
+    const id: string = toast.add({
+      ...options,
+      onClose: () => {
+        // Only a user close counts; the unmount cleanup below clears toastId first.
+        if (toastId !== id) return
+        dismissed = true
+        toastId = null
+      },
+    })
+    toastId = id
+  }, [state?.kind, copy?.title, copy?.body, actionLabel, closeLabel, neverPaid, navigate]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Leaving the app shell (e.g. sign-out) removes the toast without counting it as dismissed.
+  useEffect(
+    () => () => {
+      if (!toastId) return
+      const id = toastId
+      toastId = null
+      toast.close(id)
+    },
+    [],
   )
+
+  return null
 }

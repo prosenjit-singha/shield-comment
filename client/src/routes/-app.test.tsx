@@ -9,6 +9,8 @@ import {
 } from '@tanstack/react-router'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetPlanToast } from '@/components/app-shell/plan-banner'
+import { Toaster } from '@/components/ui/toast'
 import { languageFromCookieString, type Language } from '@/lib/language'
 import { createQueryClient } from '@/lib/query-client'
 import { createLanguageStore, LanguageStoreContext } from '@/stores/language-store'
@@ -85,7 +87,9 @@ function renderApp(path = '/dashboard', language: Language = 'en') {
   render(
     <LanguageStoreContext value={createLanguageStore(language)}>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <Toaster>
+          <RouterProvider router={router} />
+        </Toaster>
       </QueryClientProvider>
     </LanguageStoreContext>,
   )
@@ -322,6 +326,7 @@ describe('plan status banner (PW-T8)', () => {
       trialLimitBody: 'You’ve used all the comments in your trial. New comments aren’t checked until you choose a plan.',
       seePlans: 'See plans',
       billing: 'Go to billing',
+      dismiss: 'Dismiss',
     },
     bn: {
       trial5: 'ট্রায়াল শেষ হবে ৫ দিনে',
@@ -335,6 +340,7 @@ describe('plan status banner (PW-T8)', () => {
       trialLimitBody: 'ট্রায়ালের সব কমেন্ট ব্যবহার হয়ে গেছে। প্ল্যান বেছে না নেওয়া পর্যন্ত নতুন কমেন্ট যাচাই করা হবে না।',
       seePlans: 'প্ল্যান দেখুন',
       billing: 'বিলিংয়ে যান',
+      dismiss: 'বন্ধ করুন',
     },
   } as const
 
@@ -344,10 +350,15 @@ describe('plan status banner (PW-T8)', () => {
     const resetsAt = end // a trial is one wallet period
     return billingSummary({ status: 'TRIALING', interval: null, trialEndsAt: end, termEndsAt: end, comments: { ...comments, resetsAt } })
   }
-  const planBanner = () => screen.queryByTestId('plan-banner')
+  // Now a toast (top centre, no timeout) instead of a banner.
+  const planBanner = () => document.querySelector('[data-slot="toast"]')
+  // Base UI also echoes the text into an aria-live region, so pick the copy inside the toast itself.
+  const findPlanToast = async (title: string) =>
+    (await screen.findAllByText(title)).map((el) => el.closest<HTMLElement>('[data-slot="toast"]')).find(Boolean)!
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW })
+    resetPlanToast()
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -356,29 +367,52 @@ describe('plan status banner (PW-T8)', () => {
   describe.each(['en', 'bn'] as const)('%s', (language) => {
     const t = planCopy[language]
 
-    it('shows the trial countdown (Bangla digits in bn) as a status', async () => {
+    it('shows the trial countdown (Bangla digits in bn) as a toast', async () => {
       mockApi({ '/api/auth/get-session': () => json(200, IN_WORKSPACE), ...summaryApi(() => json(200, trial(5))) })
       renderApp('/dashboard', language)
 
-      const status = await screen.findByRole('status', { name: t.trial5 })
-      expect(status.dataset.kind).toBe('trial')
+      const status = await findPlanToast(t.trial5)
       expect(status.textContent).toContain(t.trialBody)
-      expect(status.className).toContain('w-full')
-      expect(within(status).getByRole('link', { name: t.seePlans }).getAttribute('href')).toBe('/plans')
+      expect(within(status).getByRole('button', { name: t.seePlans })).toBeTruthy()
+      expect(within(status).getByRole('button', { name: t.dismiss })).toBeTruthy()
       expect(screen.getByText('Dashboard stub')).toBeTruthy()
       expect(callsTo(SUMMARY)).toHaveLength(1)
       expect(callsTo(SUMMARY)[0]!.method).toBe('GET')
     })
 
+    it('stays hidden after Dismiss until the page reloads', async () => {
+      mockApi({ '/api/auth/get-session': () => json(200, IN_WORKSPACE), ...summaryApi(() => json(200, trial(5))) })
+      renderApp('/dashboard', language)
+      const status = await findPlanToast(t.trial5)
+      fireEvent.click(within(status).getByRole('button', { name: t.dismiss }))
+      await waitFor(() => expect(screen.queryByText(t.trial5)).toBeNull())
+      cleanup()
+
+      // Same page load, shell mounted again (route change): still hidden.
+      mockApi({ '/api/auth/get-session': () => json(200, IN_WORKSPACE), ...summaryApi(() => json(200, trial(5))) })
+      renderApp('/dashboard', language)
+      expect(await screen.findByText('Dashboard stub')).toBeTruthy()
+      await waitFor(() => expect(callsTo(SUMMARY)).toHaveLength(2)) // calls add up across both renders
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(screen.queryByText(t.trial5)).toBeNull()
+      cleanup()
+
+      // A reload starts fresh.
+      resetPlanToast()
+      mockApi({ '/api/auth/get-session': () => json(200, IN_WORKSPACE), ...summaryApi(() => json(200, trial(5))) })
+      renderApp('/dashboard', language)
+      expect(await findPlanToast(t.trial5)).toBeTruthy()
+    })
+
     it('says "1 day" (singular) and "ends today" on the last day', async () => {
       mockApi({ '/api/auth/get-session': () => json(200, IN_WORKSPACE), ...summaryApi(() => json(200, trial(1))) })
       renderApp('/dashboard', language)
-      expect(await screen.findByRole('status', { name: t.trial1 })).toBeTruthy()
+      expect(await findPlanToast(t.trial1)).toBeTruthy()
       cleanup()
 
       mockApi({ '/api/auth/get-session': () => json(200, IN_WORKSPACE), ...summaryApi(() => json(200, trial(0.1))) })
       renderApp('/dashboard', language)
-      expect(await screen.findByRole('status', { name: t.today })).toBeTruthy()
+      expect(await findPlanToast(t.today)).toBeTruthy()
     })
 
     it.each(['EXPIRED', 'CANCELED', 'NONE'] as const)('shows "moderation paused" for %s', async (status) => {
@@ -392,13 +426,11 @@ describe('plan status banner (PW-T8)', () => {
       mockApi({ '/api/auth/get-session': () => json(200, IN_WORKSPACE), ...summaryApi(() => json(200, ended)) })
       renderApp('/dashboard', language)
 
-      const banner = await screen.findByRole('status', { name: t.paused })
-      expect(banner.dataset.kind).toBe('paused')
+      const banner = await findPlanToast(t.paused)
       expect(banner.textContent).toContain(t.pausedBody)
-      // M8-T11: never paid (NONE) → /plans (trial by choice); a paid plan that ended → /billing.
-      const [name, href] = status === 'NONE' ? [t.seePlans, '/plans'] : [t.billing, '/billing']
-      expect(within(banner).getByRole('link').textContent).toBe(name)
-      expect(within(banner).getByRole('link', { name }).getAttribute('href')).toBe(href)
+      // M8-T11: never paid (NONE) → See plans (trial by choice); a paid plan that ended → Go to billing.
+      const name = status === 'NONE' ? t.seePlans : t.billing
+      expect(within(banner).getByRole('button', { name })).toBeTruthy()
       expect(screen.getByText('Dashboard stub')).toBeTruthy()
     })
 
@@ -406,11 +438,10 @@ describe('plan status banner (PW-T8)', () => {
       const used = billingSummary({ comments: { used: 2500, limit: 2500, resetsAt: '2026-12-14T18:00:00.000Z' } })
       mockApi({ '/api/auth/get-session': () => json(200, IN_WORKSPACE), ...summaryApi(() => json(200, used)) })
       renderApp('/dashboard', language)
-      const banner = await screen.findByRole('status', { name: t.limit })
-      expect(banner.dataset.kind).toBe('limit_reached')
+      const banner = await findPlanToast(t.limit)
       expect(banner.textContent).toContain(t.limitBody)
       // M8-T11: a paid plan can upgrade on /billing instead of waiting for the reset.
-      expect(within(banner).getByRole('link', { name: t.billing }).getAttribute('href')).toBe('/billing')
+      expect(within(banner).getByRole('button', { name: t.billing })).toBeTruthy()
       cleanup()
 
       mockApi({
@@ -418,9 +449,9 @@ describe('plan status banner (PW-T8)', () => {
         ...summaryApi(() => json(200, trial(5, { used: 300, limit: 300 }))),
       })
       renderApp('/dashboard', language)
-      const trialLimit = await screen.findByRole('status', { name: t.limit })
+      const trialLimit = await findPlanToast(t.limit)
       expect(trialLimit.textContent).toContain(t.trialLimitBody)
-      expect(within(trialLimit).getByRole('link', { name: t.seePlans }).getAttribute('href')).toBe('/plans')
+      expect(within(trialLimit).getByRole('button', { name: t.seePlans })).toBeTruthy()
     })
 
     it('shows nothing for a paid plan with comments left', async () => {
@@ -467,14 +498,13 @@ describe('plan status banner (PW-T8)', () => {
       expect(apiCalls().map((call) => call.path)).toEqual(['/api/auth/get-session', '/api/auth/organization/list'])
     })
 
-    it('sits under the impersonation banner when both show', async () => {
+    it('shows alongside the impersonation banner', async () => {
       mockApi({ '/api/auth/get-session': () => json(200, IMPERSONATED_IN_WORKSPACE), ...summaryApi(() => json(200, trial(5))) })
       renderApp('/dashboard', language)
 
-      const plan = await screen.findByRole('status', { name: t.trial5 })
+      const plan = await findPlanToast(t.trial5)
       const impersonation = banner()
       expect(impersonation).toBeTruthy()
-      expect(impersonation!.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(impersonation!.contains(plan)).toBe(false)
     })
   })

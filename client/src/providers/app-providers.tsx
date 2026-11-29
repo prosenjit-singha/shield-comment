@@ -1,5 +1,6 @@
 import { ClientOnly } from '@tanstack/react-router'
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { Toaster } from '@/components/ui/toast'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { resolveTheme, useUiStore } from '@/stores/ui-store'
 
@@ -40,7 +41,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <TooltipProvider>
       <ThemeSync />
-      {children}
+      <Toaster>{children}</Toaster>
       <ClientOnly>
         <Suspense fallback={null}>
           {ReactQueryDevtools && <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />}
