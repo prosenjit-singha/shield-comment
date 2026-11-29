@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Lock, MessageSquareReply, Pencil, Plus, Power, Trash2 } from 'lucide-react'
+import { Lock, MessageSquareReply, Pencil, Plus, Power, Sparkles, Trash2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import { DashboardError } from '@/components/dashboard/dashboard-charts'
 import { MetaNotice } from '@/components/meta/meta-notice'
 import { ChipEditor, ChoiceGroup } from '@/components/rules/rule-controls'
-import { itemClass, PlanNote, RuleSection, SwitchRow } from '@/components/rules/rules-form'
+import { itemClass, RuleSection, SwitchRow } from '@/components/rules/rules-form'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
@@ -31,6 +32,7 @@ import {
 } from '@/lib/auto-reply'
 import { MODERATION_CATEGORIES } from '@/lib/comments-feed'
 import { categoryLabel, formatCount } from '@/lib/dashboard-summary'
+import type { ContentFn } from '@/lib/auth-errors'
 import type { ModerationCategory } from '@/lib/moderation-policy'
 
 /** AR-T1/T2 `/auto-reply`: the on/off rule + the templates (AI result + the user's meaning → en/bn reply). */
@@ -70,7 +72,9 @@ export function AutoReplyView({ workspaceId }: { workspaceId: string }) {
 function AutoReplyScreen({ workspaceId, overview }: { workspaceId: string; overview: AutoReplyOverview }) {
   const { content, language } = useLanguage()
   const queryClient = useQueryClient()
-  const [editing, setEditing] = useState<AutoReplyTemplate | 'new' | null>(null)
+  // A saved template, a new one (optionally prefilled from a starter example), or nothing.
+  const [editing, setEditing] = useState<AutoReplyTemplate | { starter: TemplateDraft | null } | null>(null)
+  const creating = editing !== null && !('id' in editing)
   const refresh = () => queryClient.invalidateQueries({ queryKey: autoReplyQueryKey(workspaceId) })
 
   const toggle = useMutation<AutoReplyOverview, ApiError, boolean>({
@@ -119,6 +123,14 @@ function AutoReplyScreen({ workspaceId, overview }: { workspaceId: string; overv
       </RuleSection>
 
       <RuleSection
+        action={
+          limit > 0 && templates.length > 0 ? (
+            <Button className="h-10 px-4" disabled={full || creating} onClick={() => setEditing({ starter: null })}>
+              <Plus aria-hidden />
+              {content('New template', 'নতুন টেমপ্লেট')}
+            </Button>
+          ) : null
+        }
         icon={MessageSquareReply}
         title={content('Templates', 'টেমপ্লেট')}
         description={content(
@@ -127,18 +139,13 @@ function AutoReplyScreen({ workspaceId, overview }: { workspaceId: string; overv
         )}
         testId="auto-reply-templates"
       >
-        {limit === 0 ? (
-          <PlanNote testId="auto-reply-plan-note" className="rounded-xl">
-            {content('Auto-reply templates need an active plan.', 'অটো-রিপ্লাই টেমপ্লেটের জন্য একটি চালু প্ল্যান লাগবে।')} {plansLink}
-          </PlanNote>
-        ) : null}
         {changeError ? (
           <MetaNotice className="rounded-xl" tone="error" kind="auto-reply-change" network={changeError.isNetwork}>
             {autoReplyErrorMessage(changeError, content, language)}
           </MetaNotice>
         ) : null}
         {templates.map((template) =>
-          editing !== 'new' && editing?.id === template.id ? (
+          editing && 'id' in editing && editing.id === template.id ? (
             <TemplateForm key={template.id} workspaceId={workspaceId} template={template} onDone={() => setEditing(null)} />
           ) : (
             <TemplateCard
@@ -154,20 +161,68 @@ function AutoReplyScreen({ workspaceId, overview }: { workspaceId: string; overv
             />
           ),
         )}
-        {editing === 'new' ? (
-          <TemplateForm workspaceId={workspaceId} template={null} onDone={() => setEditing(null)} />
-        ) : limit > 0 ? (
-          <div className="flex flex-wrap items-center justify-end gap-3 px-2 pb-2">
-            {full ? (
-              <span className="mr-auto text-sm text-muted-foreground">
-                {content('You’ve used every template on your plan.', 'আপনার প্ল্যানের সব টেমপ্লেট ব্যবহার হয়ে গেছে।')} {plansLink}
-              </span>
-            ) : null}
-            <Button className="h-10 px-4" disabled={full} onClick={() => setEditing('new')}>
-              <Plus aria-hidden />
-              {content('New template', 'নতুন টেমপ্লেট')}
-            </Button>
-          </div>
+        {creating ? (
+          <TemplateForm workspaceId={workspaceId} template={null} starter={editing.starter} onDone={() => setEditing(null)} />
+        ) : templates.length === 0 ? (
+          limit === 0 ? (
+            <EmptyState
+              testId="auto-reply-plan-note"
+              icon={Lock}
+              title={content('Let your Page answer for you', 'আপনার পেজকে নিজেই উত্তর দিতে দিন')}
+              body={content(
+                'Auto-replies come with every paid plan. Pick a plan to start answering common comments by themselves.',
+                'প্রতিটি পেইড প্ল্যানে অটো-রিপ্লাই আছে। সাধারণ কমেন্টের উত্তর নিজে থেকে দিতে একটি প্ল্যান বেছে নিন।',
+              )}
+              action={
+                <Button asChild className="h-10 px-5">
+                  <Link to="/billing">{content('See plans', 'প্ল্যান দেখুন')}</Link>
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              testId="auto-reply-empty"
+              icon={MessageSquareReply}
+              title={content('Tired of typing the same answer?', 'একই উত্তর বারবার লিখতে লিখতে ক্লান্ত?')}
+              body={content(
+                'Make your first template and common questions get your reply by themselves. Start from an example below or write your own.',
+                'প্রথম টেমপ্লেটটি বানান, সাধারণ প্রশ্নগুলো নিজে থেকেই আপনার উত্তর পাবে। নিচের একটি উদাহরণ দিয়ে শুরু করুন বা নিজে লিখুন।',
+              )}
+              action={
+                <Button className="h-10 px-5" onClick={() => setEditing({ starter: null })}>
+                  <Plus aria-hidden />
+                  {content('Create a template', 'টেমপ্লেট বানান')}
+                </Button>
+              }
+            >
+              <div className="flex w-full max-w-2xl flex-col gap-2 text-left">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Sparkles className="size-3.5" aria-hidden />
+                  {content('Or start from an example', 'অথবা একটি উদাহরণ দিয়ে শুরু করুন')}
+                </p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {starterTemplates(content).map((starter) => (
+                    <button
+                      key={starter.title}
+                      type="button"
+                      onClick={() => setEditing({ starter: starter.draft })}
+                      className="flex flex-col gap-1 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      <span className="text-sm font-medium">{starter.title}</span>
+                      <span className="text-xs text-muted-foreground">{categoryLabel(starter.draft.category, content)}</span>
+                      <span className="line-clamp-2 text-xs text-pretty text-muted-foreground">
+                        {language === 'bn' ? starter.draft.replyBn : starter.draft.replyEn}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </EmptyState>
+          )
+        ) : full ? (
+          <p className="px-4 pb-2 text-sm text-muted-foreground">
+            {content('You’ve used every template on your plan.', 'আপনার প্ল্যানের সব টেমপ্লেট ব্যবহার হয়ে গেছে।')} {plansLink}
+          </p>
         ) : null}
       </RuleSection>
     </div>
@@ -254,10 +309,53 @@ interface TemplateDraft {
   replyBn: string
 }
 
-function TemplateForm({ workspaceId, template, onDone }: { workspaceId: string; template: AutoReplyTemplate | null; onDone: () => void }) {
+/** Ready-made examples for the empty state (the client edits them before saving). */
+function starterTemplates(content: ContentFn): { title: string; draft: TemplateDraft }[] {
+  return [
+    {
+      title: content('Price question', 'দাম জানতে চাওয়া'),
+      draft: {
+        category: 'SAFE_INQUIRY',
+        phrases: ['dam koto', 'price koto', 'price?'],
+        replyEn: 'Thanks for asking! We have sent the price to your inbox.',
+        replyBn: 'জানতে চাওয়ার জন্য ধন্যবাদ! দাম আপনার ইনবক্সে পাঠানো হয়েছে।',
+      },
+    },
+    {
+      title: content('Delivery question', 'ডেলিভারি জানতে চাওয়া'),
+      draft: {
+        category: 'SAFE_INQUIRY',
+        phrases: ['delivery', 'home delivery', 'address kothai'],
+        replyEn: 'We deliver all over Bangladesh. Message our Page to order.',
+        replyBn: 'আমরা সারা বাংলাদেশে ডেলিভারি দিই। অর্ডার করতে পেজে মেসেজ দিন।',
+      },
+    },
+    {
+      title: content('Scam warning', 'স্ক্যাম সতর্কতা'),
+      draft: {
+        category: 'SCAM_PHISHING',
+        phrases: [],
+        replyEn: 'Be careful: we never ask for your bKash or Nagad PIN or OTP.',
+        replyBn: 'সাবধান: আমরা কখনো বিকাশ বা নগদের পিন বা OTP চাই না।',
+      },
+    },
+  ]
+}
+
+function TemplateForm({
+  workspaceId,
+  template,
+  starter = null,
+  onDone,
+}: {
+  workspaceId: string
+  template: AutoReplyTemplate | null
+  starter?: TemplateDraft | null
+  onDone: () => void
+}) {
   const { content, language } = useLanguage()
   const queryClient = useQueryClient()
-  const [draft, setDraft] = useState<TemplateDraft>({
+  const [draft, setDraft] = useState<TemplateDraft>(starter ?? {
     category: template?.category ?? 'SAFE_INQUIRY',
     phrases: template?.phrases ?? [],
     replyEn: template?.replyEn ?? '',

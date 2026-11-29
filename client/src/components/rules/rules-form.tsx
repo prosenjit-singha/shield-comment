@@ -359,25 +359,31 @@ export function RuleSection({
   title,
   description,
   testId,
+  action,
   children,
 }: {
   icon: LucideIcon
   title: string
   description?: string
   testId: string
+  /** Section-level control (e.g. a "New" button), right of the heading. */
+  action?: ReactNode
   children: ReactNode
 }) {
   const titleId = useId()
   return (
     <Card role="region" aria-labelledby={titleId} data-testid={testId} className="gap-0 rounded-2xl p-2">
-      <div className="px-4 pt-3.5 pb-4">
-        <div className="flex items-center gap-2">
-          <Icon className="size-5 text-primary" aria-hidden />
-          <h2 id={titleId} className="text-xl font-medium">
-            {title}
-          </h2>
+      <div className="flex flex-col gap-3 px-4 pt-3.5 pb-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <Icon className="size-5 text-primary" aria-hidden />
+            <h2 id={titleId} className="text-xl font-medium">
+              {title}
+            </h2>
+          </div>
+          {description ? <p className="mt-1 text-sm text-pretty text-muted-foreground">{description}</p> : null}
         </div>
-        {description ? <p className="mt-1 text-sm text-pretty text-muted-foreground">{description}</p> : null}
+        {action ? <div className="shrink-0">{action}</div> : null}
       </div>
       <div className="flex flex-col gap-2.5">{children}</div>
     </Card>

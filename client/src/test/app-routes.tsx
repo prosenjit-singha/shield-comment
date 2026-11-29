@@ -31,6 +31,7 @@ import { Route as PagesRoute } from '@/routes/_app/pages'
 import { Route as PlansRoute } from '@/routes/_app/plans'
 import { Route as PlaygroundRoute } from '@/routes/_app/playground'
 import { Route as RulesRoute } from '@/routes/_app/rules'
+import { Route as AutoReplyRoute } from '@/routes/_app/auto-reply'
 import { Route as SettingsRoute } from '@/routes/_app/settings'
 import { Route as SettingsAlertsRoute } from '@/routes/_app/settings/alerts'
 import { Route as SettingsIndexRoute } from '@/routes/_app/settings/index'
@@ -60,6 +61,7 @@ const routeTree = rootRoute.addChildren([
     PlansRoute.update(childOptions('/plans')),
     BillingRoute.update(childOptions('/billing')),
     RulesRoute.update(childOptions('/rules')),
+    AutoReplyRoute.update(childOptions('/auto-reply')),
     PlaygroundRoute.update(childOptions('/playground')),
     AnalyticsRoute.update(childOptions('/analytics')),
     SupportRoute.update(childOptions('/support')),
