@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
-import type { PlanFeatureConfig } from '../db/schema/plans.js';
+import type { PlanFeatureConfig, PlanFeatureKey } from '../db/schema/plans.js';
 import {
   MODERATION_POLICY_ERROR_CODES,
   type ModerationPolicyResponse,
@@ -7,6 +7,8 @@ import {
   type UpdateModerationPolicyDto,
 } from './dto/moderation-policy.dto.js';
 import {
+  CONTEXT_LEVELS,
+  type ContextLevel,
   MAX_ALLOWED_DOMAINS,
   MAX_BLOCKED_KEYWORDS,
   MAX_KEYWORD_CHARS,
@@ -25,11 +27,42 @@ import { normalizeDomain, normalizeRuleText } from './rule-text.js';
 
 /** Pure helpers of the policy API (M5-T8, rules M6-T1): patch merge, checks, diff, row values. */
 
-/** Plan flags the policy API reads (M6 D4 rules). */
+/** D8 level → the plan flag that offers it (admin-editable per plan). */
+export const AI_CONTEXT_LEVEL_FEATURE = {
+  comment_only: 'aiContextCommentOnly',
+  page_name: 'aiContextPageName',
+  post_caption: 'aiContextPostCaption',
+} as const satisfies Record<ContextLevel, PlanFeatureKey>;
+type AiContextFeature = (typeof AI_CONTEXT_LEVEL_FEATURE)[ContextLevel];
+
+/** Plan flags the policy API reads (M6 D4 rules, D8 AI analysis levels). */
 export type PolicyPlanFeatures = Pick<
   PlanFeatureConfig['features'],
-  'customBlocklist' | 'autoHideScams'
+  'customBlocklist' | 'autoHideScams' | AiContextFeature
 >;
+
+/** The D8 levels the plan offers, in `CONTEXT_LEVELS` order. */
+export function availableContextLevels(
+  features: PolicyPlanFeatures,
+): ContextLevel[] {
+  return CONTEXT_LEVELS.filter((l) => features[AI_CONTEXT_LEVEL_FEATURE[l]]);
+}
+
+/**
+ * The level the worker sends: the saved one while the plan offers it, else the richest offered
+ * level below it (a downgrade never sends more data than chosen), else comment only (the AI always
+ * needs the comment). An upgrade never raises it: the client picks the new level by hand.
+ */
+export function effectiveContextLevel(
+  level: ContextLevel,
+  features: PolicyPlanFeatures,
+): ContextLevel {
+  for (let i = CONTEXT_LEVELS.indexOf(level); i > 0; i--) {
+    if (features[AI_CONTEXT_LEVEL_FEATURE[CONTEXT_LEVELS[i]]])
+      return CONTEXT_LEVELS[i];
+  }
+  return 'comment_only';
+}
 
 const hasDefined = (o: object | undefined): boolean =>
   o !== undefined && Object.values(o).some((v) => v !== undefined);
@@ -174,7 +207,9 @@ const planFeatureUnavailable = (message: string, feature: string) =>
 /**
  * D4 gating of the static rules (409 `PLAN_FEATURE_UNAVAILABLE` `details { feature }`): adding a
  * keyword needs `customBlocklist`; switching the URL / phone rule on needs `autoHideScams`. A
- * downgraded workspace may still remove keywords, switch rules off and edit the rest.
+ * downgraded workspace may still remove keywords, switch rules off and edit the rest. D8: changing
+ * the AI analysis level needs that level's plan flag (`AI_CONTEXT_LEVEL_FEATURE`); a saved level
+ * the plan dropped may stay (the worker sends less, `effectiveContextLevel`).
  */
 export function assertRulesPatchAllowed(
   current: ModerationPolicy,
@@ -198,6 +233,16 @@ export function assertRulesPatchAllowed(
     throw planFeatureUnavailable(
       'Link and phone number blocking needs an active plan.',
       'autoHideScams',
+    );
+  }
+  const level = next.aiContextLevel;
+  if (
+    level !== current.aiContextLevel &&
+    !features[AI_CONTEXT_LEVEL_FEATURE[level]]
+  ) {
+    throw planFeatureUnavailable(
+      'This AI analysis option is not included in your plan. Upgrade to use it.',
+      AI_CONTEXT_LEVEL_FEATURE[level],
     );
   }
 }
@@ -260,6 +305,7 @@ export function toPolicyResponse(
     ...toModerationPolicy(row),
     keywordRulesAvailable: features.customBlocklist,
     urlPhoneRulesAvailable: features.autoHideScams,
+    aiContextLevelsAvailable: availableContextLevels(features),
     updatedAt: row.updatedAt,
   };
 }

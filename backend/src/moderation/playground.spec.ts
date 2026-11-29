@@ -154,6 +154,9 @@ describe('PlaygroundService', () => {
     vi.mocked(workspacePlanFeatures).mockResolvedValueOnce({
       customBlocklist: false,
       autoHideScams: true,
+      aiContextCommentOnly: true,
+      aiContextPageName: false,
+      aiContextPostCaption: false,
     });
     const policy = defaultModerationPolicy(WS);
     policy.rules.blockedKeywords = ['cashback'];

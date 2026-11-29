@@ -14,6 +14,8 @@ import {
   draftFromPlan,
   formatPlanPrice,
   hasDraftErrors,
+  AI_CONTEXT_FEATURE_KEYS,
+  isAiContextFeature,
   isDraftDirty,
   parseWholeNumber,
   PLAN_FEATURE_KEYS,
@@ -247,23 +249,35 @@ export function PlanEditorCard({
             </div>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className="text-sm font-semibold">Features</h3>
-            <ul className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-              {PLAN_FEATURE_KEYS.map((key) => (
-                <li key={key} className="flex min-w-0 items-center gap-3">
-                  <Switch
-                    id={`${id}-${key}`}
-                    checked={draft.features[key]}
-                    onCheckedChange={(checked) => setFeature(key, checked)}
-                  />
-                  <Label htmlFor={`${id}-${key}`} className="min-w-0 leading-snug font-normal">
-                    {planFeatureLabels[key]}
-                  </Label>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {[
+            { title: 'Features', hint: null, keys: PLAN_FEATURE_KEYS.filter((key) => !isAiContextFeature(key)) },
+            {
+              title: 'AI analysis options',
+              hint: 'What the client may let the AI see per comment (Pages → AI analysis). Off = locked with an upgrade note. A client whose saved option is turned off falls back to the next one below it.',
+              keys: AI_CONTEXT_FEATURE_KEYS,
+            },
+          ].map((group) => (
+            <div key={group.title} className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1">
+                <h3 className="text-sm font-semibold">{group.title}</h3>
+                {group.hint ? <p className="text-xs text-pretty text-muted-foreground">{group.hint}</p> : null}
+              </div>
+              <ul className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+                {group.keys.map((key) => (
+                  <li key={key} className="flex min-w-0 items-center gap-3">
+                    <Switch
+                      id={`${id}-${key}`}
+                      checked={draft.features[key]}
+                      onCheckedChange={(checked) => setFeature(key, checked)}
+                    />
+                    <Label htmlFor={`${id}-${key}`} className="min-w-0 leading-snug font-normal">
+                      {planFeatureLabels[key]}
+                    </Label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </fieldset>
 
         <div className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-5">

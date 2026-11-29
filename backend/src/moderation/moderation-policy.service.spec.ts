@@ -75,6 +75,9 @@ const features = (growth: boolean) => ({
   features: {
     customBlocklist: growth,
     autoHideScams: true,
+    aiContextCommentOnly: true,
+    aiContextPageName: growth,
+    aiContextPostCaption: false,
   },
 });
 
@@ -126,6 +129,9 @@ describe('workspacePlanFeatures (PW-T5: live plan)', () => {
     expect(await workspacePlanFeatures(db, WS, now)).toEqual({
       customBlocklist: true,
       autoHideScams: true,
+      aiContextCommentOnly: true,
+      aiContextPageName: true,
+      aiContextPostCaption: false,
     });
     expect(lq.findLiveSubscription).toHaveBeenCalledWith(db, WS, now);
   });
@@ -134,6 +140,9 @@ describe('workspacePlanFeatures (PW-T5: live plan)', () => {
     expect(await workspacePlanFeatures({} as Database, WS)).toEqual({
       customBlocklist: false,
       autoHideScams: true,
+      aiContextCommentOnly: true,
+      aiContextPageName: false,
+      aiContextPostCaption: false,
     });
   });
 
@@ -142,6 +151,9 @@ describe('workspacePlanFeatures (PW-T5: live plan)', () => {
     expect(await workspacePlanFeatures({} as Database, WS)).toEqual({
       customBlocklist: false,
       autoHideScams: false,
+      aiContextCommentOnly: false,
+      aiContextPageName: false,
+      aiContextPostCaption: false,
     });
   });
 });

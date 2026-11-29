@@ -49,6 +49,7 @@ import {
   ModerationPolicyService,
   workspacePlanFeatures,
 } from './moderation-policy.service.js';
+import { effectiveContextLevel } from './moderation-policy.rules.js';
 import {
   type CommentStatus,
   MODERATION_CATEGORY_KEYS,
@@ -298,6 +299,8 @@ export class CommentModerationService {
       );
     }
 
+    // D8: a level the plan no longer offers drops to the richest one it does.
+    const contextLevel = effectiveContextLevel(policy.aiContextLevel, plan);
     let result;
     try {
       const context = await this.postContext.forComment(
@@ -307,7 +310,7 @@ export class CommentModerationService {
           platform: comment.platform,
           postId: comment.postId,
         },
-        policy.aiContextLevel,
+        contextLevel,
         now,
       );
       const input: ClassifierInput = {
@@ -318,7 +321,7 @@ export class CommentModerationService {
           comment.postId,
           comment.rawPayload,
         ),
-        contextLevel: policy.aiContextLevel,
+        contextLevel,
         pageName: context.pageName,
         postCaption: context.postCaption,
       };

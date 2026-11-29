@@ -133,6 +133,9 @@ describe('Promotions schema (e2e)', () => {
         messengerAlerts: false,
         whiteLabelReports: false,
         prioritySupportApi: false,
+        aiContextCommentOnly: true,
+        aiContextPageName: false,
+        aiContextPostCaption: false,
       },
     },
   });

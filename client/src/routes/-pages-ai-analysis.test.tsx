@@ -15,6 +15,7 @@ import {
   summaryApi,
 } from '@/test/app-routes'
 import { callsTo, fetchMock, json, mockApi } from '@/test/auth-routes'
+import { plansResponse } from '@/test/plans-fixtures'
 
 // The server-render session function needs the Start compiler; the browser path never calls it.
 vi.mock('@/server/session', () => ({ getServerSession: vi.fn() }))
@@ -159,6 +160,54 @@ describe.each(['en', 'bn'] as const)('/pages AI analysis card (%s)', (language) 
     expect(((await radio('post_caption')) as HTMLInputElement).checked).toBe(true)
     expect(((await radio('comment_only')) as HTMLInputElement).checked).toBe(false)
     expect(saveButton().hasAttribute('disabled')).toBe(true)
+  })
+
+  it('locks the levels the plan lacks with an upgrade note, and shows a dropped saved level as the one the AI gets', async () => {
+    mockApi({
+      '/api/auth/get-session': () => json(200, SESSION),
+      ...pagesApi([page()]),
+      ...policyApi('post_caption', { initial: { aiContextLevelsAvailable: ['comment_only'] } }),
+      '/api/plans': () => json(200, plansResponse()),
+    })
+    renderAppRoute('/pages', language)
+
+    const commentOnly = (await radio('comment_only')) as HTMLInputElement
+    expect(commentOnly.disabled).toBe(false)
+    expect(commentOnly.checked).toBe(true)
+    for (const level of ['page_name', 'post_caption'] as const) {
+      const input = (await radio(level)) as HTMLInputElement
+      expect(input.disabled).toBe(true)
+      expect(input.checked).toBe(false)
+    }
+    expect((await screen.findByTestId('ai-analysis-upgrade-page_name')).textContent).toContain(
+      language === 'en' ? 'Upgrade to Growth or Pro to use it.' : 'Growth বা Pro প্ল্যানে আপগ্রেড করুন',
+    )
+    expect(screen.getByTestId('ai-analysis-upgrade-post_caption').textContent).toMatch(/\bPro\b/)
+    expect(screen.getByTestId('ai-analysis-upgrade-post_caption').textContent).not.toContain('Growth')
+    expect(screen.queryByTestId('ai-analysis-upgrade-comment_only')).toBeNull()
+    expect(screen.getAllByRole('link', { name: language === 'en' ? 'See plans' : 'প্ল্যান দেখুন' })).toHaveLength(2)
+    expect(saveButton().hasAttribute('disabled')).toBe(true)
+  })
+
+  it('a 409 PLAN_FEATURE_UNAVAILABLE on save says the option is not in the plan', async () => {
+    mockApi({
+      '/api/auth/get-session': () => json(200, SESSION),
+      ...pagesApi([page()]),
+      ...policyApi('comment_only', {
+        onPatch: () => json(409, { code: 'PLAN_FEATURE_UNAVAILABLE', details: { feature: 'aiContextPageName' } }),
+      }),
+    })
+    renderAppRoute('/pages', language)
+
+    fireEvent.click(await radio('page_name'))
+    fireEvent.click(saveButton())
+    expect(
+      await screen.findByText(
+        language === 'en'
+          ? 'Your choice wasn’t saved. This option isn’t included in your plan. Upgrade to use it.'
+          : 'আপনার পছন্দ সেভ হয়নি। এই অপশনটি আপনার প্ল্যানে নেই। ব্যবহার করতে আপগ্রেড করুন।',
+      ),
+    ).toBeTruthy()
   })
 
   it('saves a changed level: PATCH { aiContextLevel }, pending state, success notice, cache updated', async () => {

@@ -67,6 +67,9 @@ function plan(
         messengerAlerts: tier >= 1,
         whiteLabelReports: tier >= 2,
         prioritySupportApi: tier >= 2,
+        aiContextCommentOnly: true,
+        aiContextPageName: tier >= 1,
+        aiContextPostCaption: tier >= 2,
       },
     },
     createdAt: '2026-11-18T00:00:00.000Z',
@@ -283,9 +286,14 @@ describe('/admin/settings', () => {
     expect(hintOf(comments)).toBe('Use a whole number (digits only).')
     type(comments, '75000')
     expect(input(pro, 'Team / Moderator Seats').value).toBe('10')
-    // 6 features + the highlight switch (auto-reply is a limit since AR-T1).
-    expect(within(pro).getAllByRole('switch')).toHaveLength(7)
+    // 6 features + 3 AI analysis options + the highlight switch (auto-reply is a limit since AR-T1).
+    expect(within(pro).getAllByRole('switch')).toHaveLength(10)
     expect(within(pro).getByRole('switch', { name: 'Priority Support & API Webhook Access' }).getAttribute('aria-checked')).toBe('true')
+    expect(within(pro).getByText('AI analysis options')).toBeTruthy()
+    expect(within(pro).getByRole('switch', { name: 'AI Analysis: + Post Caption' }).getAttribute('aria-checked')).toBe('true')
+    const starterCard = await card('Starter')
+    expect(within(starterCard).getByRole('switch', { name: 'AI Analysis: Comment Only' }).getAttribute('aria-checked')).toBe('true')
+    expect(within(starterCard).getByRole('switch', { name: 'AI Analysis: + Page Name' }).getAttribute('aria-checked')).toBe('false')
     expect(input(pro, 'Monthly price').className).toContain('rounded-full')
 
     const growth = await card('Growth')

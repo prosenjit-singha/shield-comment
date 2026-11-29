@@ -101,6 +101,7 @@ describe('Moderation policy API (e2e)', () => {
         // Sign-up starts no plan (PR-T3): every flag off.
         keywordRulesAvailable: false,
         urlPhoneRulesAvailable: false,
+        aiContextLevelsAvailable: [],
         updatedAt: expect.any(String),
       });
       expect(await storedRow(owner.workspaceId)).toBeDefined();
@@ -138,7 +139,7 @@ describe('Moderation policy API (e2e)', () => {
       const res = await patch(growth.cookie, growth.workspaceId, {
         mode: 'REVIEW',
         confidenceThreshold: 0.875,
-        aiContextLevel: 'post_caption',
+        aiContextLevel: 'page_name',
         categories: {
           SCAM_PHISHING: { action: 'DELETE' },
         },
@@ -147,7 +148,7 @@ describe('Moderation policy API (e2e)', () => {
         changed: true,
         mode: 'REVIEW',
         confidenceThreshold: 0.875,
-        aiContextLevel: 'post_caption',
+        aiContextLevel: 'page_name',
         categories: {
           SAFE_INQUIRY: { action: 'NONE' },
           SCAM_PHISHING: { action: 'DELETE' },
@@ -194,8 +195,8 @@ describe('Moderation policy API (e2e)', () => {
     });
 
     it('PATCH on a workspace without a row creates it first', async () => {
-      await resetPolicy(other.workspaceId);
-      const res = await patch(other.cookie, other.workspaceId, {
+      await resetPolicy(growth.workspaceId);
+      const res = await patch(growth.cookie, growth.workspaceId, {
         aiContextLevel: 'page_name',
       }).expect(200);
       expect(res.body).toMatchObject({
@@ -203,7 +204,25 @@ describe('Moderation policy API (e2e)', () => {
         aiContextLevel: 'page_name',
         mode: 'AUTO',
       });
-      await resetPolicy(other.workspaceId);
+      await resetPolicy(growth.workspaceId);
+    });
+
+    it('D8 plan gating: a level the plan lacks → 409 with its flag; GET lists the offered levels', async () => {
+      expect(
+        (await get(growth.cookie, growth.workspaceId).expect(200)).body
+          .aiContextLevelsAvailable,
+      ).toEqual(['comment_only', 'page_name']);
+      const res = await patch(growth.cookie, growth.workspaceId, {
+        aiContextLevel: 'post_caption',
+      }).expect(409);
+      expect(res.body).toMatchObject({
+        code: 'PLAN_FEATURE_UNAVAILABLE',
+        details: { feature: 'aiContextPostCaption' },
+      });
+      // No live plan: not even comment only may be chosen anew.
+      await patch(other.cookie, other.workspaceId, {
+        aiContextLevel: 'page_name',
+      }).expect(409);
     });
   });
 

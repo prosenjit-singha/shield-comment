@@ -47,6 +47,9 @@ export async function workspacePlanFeatures(
   return {
     customBlocklist: features?.customBlocklist ?? false,
     autoHideScams: features?.autoHideScams ?? false,
+    aiContextCommentOnly: features?.aiContextCommentOnly ?? false,
+    aiContextPageName: features?.aiContextPageName ?? false,
+    aiContextPostCaption: features?.aiContextPostCaption ?? false,
   };
 }
 

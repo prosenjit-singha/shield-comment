@@ -91,6 +91,9 @@ describe('toPublicPlan (PR-T2)', () => {
         messengerAlerts: false,
         whiteLabelReports: false,
         prioritySupportApi: false,
+        aiContextCommentOnly: false,
+        aiContextPageName: false,
+        aiContextPostCaption: false,
       },
       trial: { promotionId: 'trial', days: 7, commentLimit: 300, endsAt: null },
     });

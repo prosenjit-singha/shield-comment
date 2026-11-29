@@ -29,8 +29,15 @@ export const PLAN_FEATURE_KEYS = [
   'messengerAlerts',
   'whiteLabelReports',
   'prioritySupportApi',
+  'aiContextCommentOnly',
+  'aiContextPageName',
+  'aiContextPostCaption',
 ] as const
 export type PlanFeatureKey = (typeof PLAN_FEATURE_KEYS)[number]
+
+/** The client's "AI analysis" levels a plan offers (D8); the editor shows them as their own group. */
+export const AI_CONTEXT_FEATURE_KEYS = ['aiContextCommentOnly', 'aiContextPageName', 'aiContextPostCaption'] as const
+export const isAiContextFeature = (key: PlanFeatureKey) => (AI_CONTEXT_FEATURE_KEYS as readonly string[]).includes(key)
 
 export interface PlanFeatureConfig {
   limits: Record<PlanLimitKey, number>
@@ -120,6 +127,9 @@ export const planFeatureLabels: Record<PlanFeatureKey, string> = {
   messengerAlerts: 'WhatsApp & Telegram Alerts',
   whiteLabelReports: 'White-Label CSV/PDF Agency Reports',
   prioritySupportApi: 'Priority Support & API Webhook Access',
+  aiContextCommentOnly: 'AI Analysis: Comment Only',
+  aiContextPageName: 'AI Analysis: + Page Name',
+  aiContextPostCaption: 'AI Analysis: + Post Caption',
 }
 
 // ---------------------------------------------------------------------------------------------

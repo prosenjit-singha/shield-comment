@@ -191,6 +191,7 @@ export function policy(overrides: Partial<ModerationPolicy> = {}): ModerationPol
     rules: { blockedKeywords: [], blockUrls: false, blockPhoneNumbers: false, allowedDomains: [], actions: { keyword: 'HIDE', url: 'HIDE', phone: 'HIDE' } },
     keywordRulesAvailable: false,
     urlPhoneRulesAvailable: true,
+    aiContextLevelsAvailable: ['comment_only', 'page_name', 'post_caption'],
     updatedAt: '2026-11-19T00:00:00.000Z',
     ...overrides,
   }

@@ -6,6 +6,8 @@ import { UpdateModerationPolicyDto } from './dto/moderation-policy.dto.js';
 import {
   applyPolicyPatch,
   assertRulesPatchAllowed,
+  availableContextLevels,
+  effectiveContextLevel,
   isEmptyPolicyPatch,
   normalizeRulesPatch,
   policyColumns,
@@ -326,9 +328,11 @@ describe('static rules (M6-T1, D2/D4/D5/D6)', () => {
 
   describe('assertRulesPatchAllowed (D4)', () => {
     const starter = {
-      autoReplyTemplates: false,
       customBlocklist: false,
       autoHideScams: true,
+      aiContextCommentOnly: true,
+      aiContextPageName: false,
+      aiContextPostCaption: false,
     };
     const none = { ...starter, autoHideScams: false };
     const growth = { ...starter, customBlocklist: true };
@@ -390,5 +394,89 @@ describe('static rules (M6-T1, D2/D4/D5/D6)', () => {
         ),
       ).not.toThrow();
     });
+  });
+});
+
+describe('D8 AI analysis levels per plan', () => {
+  const codeOf = (fn: () => unknown) => {
+    try {
+      fn();
+    } catch (e) {
+      const error = e as ConflictException;
+      return { status: error.getStatus(), ...(error.getResponse() as object) };
+    }
+    throw new Error('did not throw');
+  };
+  const flags = (
+    commentOnly: boolean,
+    pageName: boolean,
+    caption: boolean,
+  ) => ({
+    customBlocklist: false,
+    autoHideScams: true,
+    aiContextCommentOnly: commentOnly,
+    aiContextPageName: pageName,
+    aiContextPostCaption: caption,
+  });
+  const starter = flags(true, false, false);
+  const growth = flags(true, true, false);
+  const pro = flags(true, true, true);
+  const none = flags(false, false, false);
+
+  it('lists the levels the plan offers', () => {
+    expect(availableContextLevels(starter)).toEqual(['comment_only']);
+    expect(availableContextLevels(growth)).toEqual([
+      'comment_only',
+      'page_name',
+    ]);
+    expect(availableContextLevels(pro)).toEqual([
+      'comment_only',
+      'page_name',
+      'post_caption',
+    ]);
+    expect(availableContextLevels(none)).toEqual([]);
+  });
+
+  it('effective level: kept while offered, drops to the richest offered level below, never rises', () => {
+    expect(effectiveContextLevel('post_caption', pro)).toBe('post_caption');
+    expect(effectiveContextLevel('post_caption', growth)).toBe('page_name');
+    expect(effectiveContextLevel('post_caption', starter)).toBe('comment_only');
+    expect(effectiveContextLevel('page_name', none)).toBe('comment_only');
+    expect(effectiveContextLevel('comment_only', pro)).toBe('comment_only');
+    // Pro without page name but with caption: caption still allowed.
+    expect(
+      effectiveContextLevel('post_caption', flags(true, false, true)),
+    ).toBe('post_caption');
+  });
+
+  it('changing to a level the plan lacks → 409 with its flag; a kept stale level is fine', () => {
+    const current = defaultModerationPolicy(WS);
+    const to =
+      (level: 'page_name' | 'post_caption' | 'comment_only', f: typeof pro) =>
+      () =>
+        assertRulesPatchAllowed(
+          current,
+          applyPolicyPatch(current, { aiContextLevel: level }),
+          f,
+        );
+    expect(codeOf(to('page_name', starter))).toMatchObject({
+      status: 409,
+      code: 'PLAN_FEATURE_UNAVAILABLE',
+      details: { feature: 'aiContextPageName' },
+    });
+    expect(codeOf(to('post_caption', growth))).toMatchObject({
+      details: { feature: 'aiContextPostCaption' },
+    });
+    expect(to('page_name', growth)).not.toThrow();
+    expect(to('post_caption', pro)).not.toThrow();
+    // Same level re-sent on a downgraded plan: not a change, not gated.
+    const stale = applyPolicyPatch(current, { aiContextLevel: 'post_caption' });
+    expect(() =>
+      assertRulesPatchAllowed(
+        stale,
+        applyPolicyPatch(stale, { mode: 'REVIEW' }),
+        starter,
+      ),
+    ).not.toThrow();
   });
 });

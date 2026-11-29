@@ -49,6 +49,14 @@ export const PLAN_FEATURE_KEYS = [
 ] as const
 export type PlanFeatureKey = (typeof PLAN_FEATURE_KEYS)[number]
 
+/** Plan flags of the D8 "AI analysis" levels on `/pages` (not shown as plan card rows). */
+export const AI_CONTEXT_PLAN_FEATURE = {
+  comment_only: 'aiContextCommentOnly',
+  page_name: 'aiContextPageName',
+  post_caption: 'aiContextPostCaption',
+} as const
+export type AiContextPlanFeature = (typeof AI_CONTEXT_PLAN_FEATURE)[keyof typeof AI_CONTEXT_PLAN_FEATURE]
+
 export interface PublicTrial {
   promotionId: string
   days: number
@@ -69,7 +77,7 @@ export interface PublicPlan {
   /** `null` = no yearly option. */
   yearly: PlanPrice | null
   limits: Record<PlanLimitKey, number>
-  features: Record<PlanFeatureKey, boolean>
+  features: Record<PlanFeatureKey | AiContextPlanFeature, boolean>
   /** A live TRIAL promotion for this plan (PR-D10); `null` = none. */
   trial: PublicTrial | null
 }

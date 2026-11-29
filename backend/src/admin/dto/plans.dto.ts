@@ -40,6 +40,8 @@ import {
  * - `features.banglaAiFilter`, `features.autoHideScams`: all plans
  * - `features.customBlocklist`, `features.messengerAlerts`: Growth, Pro
  * - `features.whiteLabelReports`, `features.prioritySupportApi`: Pro only
+ * - `features.aiContextCommentOnly`: all · `aiContextPageName`: Growth, Pro · `aiContextPostCaption`:
+ *   Pro (the D8 AI analysis levels the client may pick)
  */
 
 /** `GET /api/admin/settings/plans` takes no parameters: any query param → 400. */
@@ -137,6 +139,18 @@ export class PlanFeaturesPatchDto {
   @unlessAbsent<PlanFeaturesPatchDto>('prioritySupportApi')
   @IsBoolean()
   prioritySupportApi?: boolean;
+
+  @unlessAbsent<PlanFeaturesPatchDto>('aiContextCommentOnly')
+  @IsBoolean()
+  aiContextCommentOnly?: boolean;
+
+  @unlessAbsent<PlanFeaturesPatchDto>('aiContextPageName')
+  @IsBoolean()
+  aiContextPageName?: boolean;
+
+  @unlessAbsent<PlanFeaturesPatchDto>('aiContextPostCaption')
+  @IsBoolean()
+  aiContextPostCaption?: boolean;
 }
 
 /** Partial `featureConfig`: only the keys sent are changed (merged onto the stored config). */

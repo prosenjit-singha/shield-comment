@@ -824,6 +824,8 @@ describe('Comment moderation worker (e2e)', () => {
   });
 
   describe('D8 + PW-D1: the level decides what is sent, every level counts 1 comment', () => {
+    // Pro offers every level (migration 0051); the trial's Starter only comment only.
+    beforeAll(() => actors.activatePlan(a, 'pro'));
     afterEach(() =>
       setPolicy(a.workspaceId, { aiContextLevel: 'comment_only' }),
     );
@@ -859,6 +861,26 @@ describe('Comment moderation worker (e2e)', () => {
         );
       },
     );
+
+    it('a saved level the plan no longer offers drops to the richest offered one below it', async () => {
+      await setPolicy(a.workspaceId, { aiContextLevel: 'post_caption' });
+      graph.getPostCaption.mockReset().mockResolvedValue(CAPTION);
+      for (const [slug, sentLevel] of [
+        ['growth', 'page_name'],
+        ['starter', 'comment_only'],
+      ] as const) {
+        await actors.activatePlan(a, slug);
+        const { rowId, job } = await newComment();
+        ai.chat.mockClear();
+        llm('SAFE_INQUIRY');
+        expect(await run(job)).toMatchObject({ counted: true });
+        expect(await row(rowId)).toMatchObject({ contextLevel: sentLevel });
+        expect(JSON.stringify(ai.chat.mock.calls[0]![0])).not.toContain(
+          'Eid offer',
+        );
+      }
+      expect(graph.getPostCaption).not.toHaveBeenCalled();
+    });
   });
 
   it('AR-T1: growth plan + auto-reply on + matching template → hide and one auto-reply', async () => {

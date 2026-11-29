@@ -40,6 +40,8 @@ import type { CategoryRule, StaticRules } from '../moderation.queries.js';
  * 409 `PLAN_FEATURE_UNAVAILABLE` when the body adds a keyword without `customBlocklist`
  * (`details { feature: 'customBlocklist' }`) or switches the URL / phone rule on without
  * `autoHideScams` (D4). Removing keywords, switching off, domains and actions are never gated.
+ * Changing `aiContextLevel` to a level the plan doesn't offer → 409 (`details { feature }` =
+ * `aiContextCommentOnly` / `aiContextPageName` / `aiContextPostCaption`).
  */
 
 /** D4 threshold range the API accepts (the DB allows 0–1): below 0.5 the AI would act on guesses. */
@@ -72,6 +74,8 @@ export interface ModerationPolicyResponse {
   keywordRulesAvailable: boolean;
   /** Plan has `autoHideScams` (D4, every live plan): the URL / phone rules may be switched on. */
   urlPhoneRulesAvailable: boolean;
+  /** D8 levels the live plan offers (none without a live plan); others → 409 on change. */
+  aiContextLevelsAvailable: ContextLevel[];
   updatedAt: Date;
 }
 

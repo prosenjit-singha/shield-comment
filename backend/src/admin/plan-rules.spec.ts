@@ -25,6 +25,9 @@ const config = (): PlanFeatureConfig => ({
     messengerAlerts: true,
     whiteLabelReports: false,
     prioritySupportApi: false,
+    aiContextCommentOnly: true,
+    aiContextPageName: false,
+    aiContextPostCaption: false,
   },
 });
 
@@ -70,6 +73,9 @@ describe('normalizeFeatureConfig', () => {
         messengerAlerts: false,
         whiteLabelReports: false,
         prioritySupportApi: false,
+        aiContextCommentOnly: false,
+        aiContextPageName: false,
+        aiContextPostCaption: false,
       },
     });
   });

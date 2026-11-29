@@ -81,6 +81,13 @@ export const PLAN_FEATURE_KEYS = [
   'whiteLabelReports',
   /** Priority support and API/webhook access. */
   'prioritySupportApi',
+  /**
+   * D8 AI analysis levels the plan offers (migration 0051 seed: Starter comment only, Growth + Page
+   * name, Pro + post caption). The worker drops a saved level the plan no longer has.
+   */
+  'aiContextCommentOnly',
+  'aiContextPageName',
+  'aiContextPostCaption',
 ] as const;
 export type PlanFeatureKey = (typeof PLAN_FEATURE_KEYS)[number];
 

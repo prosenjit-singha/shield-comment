@@ -60,6 +60,8 @@ export interface ModerationPolicy {
   keywordRulesAvailable: boolean
   /** Plan has `autoHideScams` (D4): the URL / phone rules may be switched on. */
   urlPhoneRulesAvailable: boolean
+  /** D8 levels the live plan offers (admin-set per plan); changing to another one → 409. */
+  aiContextLevelsAvailable: AiContextLevel[]
   updatedAt: string
 }
 
@@ -72,7 +74,18 @@ export function isAiContextLevel(value: unknown): value is AiContextLevel {
   return typeof value === 'string' && (AI_CONTEXT_LEVELS as readonly string[]).includes(value)
 }
 
-const policyPath = (workspaceId: string) => `/api/workspaces/${encodeURIComponent(workspaceId)}/moderation/policy`
+/**
+ * The level the AI actually gets (backend `effectiveContextLevel`): the saved one while the plan offers it, else the
+ * richest offered level below it, else comment only. An upgrade never raises it.
+ */
+export function effectiveAiContextLevel(level: AiContextLevel, available: readonly AiContextLevel[]): AiContextLevel {
+  for (let i = AI_CONTEXT_LEVELS.indexOf(level); i > 0; i--) {
+    if (available.includes(AI_CONTEXT_LEVELS[i])) return AI_CONTEXT_LEVELS[i]
+  }
+  return 'comment_only'
+}
+
+const policyPath =(workspaceId: string) => `/api/workspaces/${encodeURIComponent(workspaceId)}/moderation/policy`
 
 export const moderationPolicyQueryKey = (workspaceId: string) => ['workspace', workspaceId, 'moderation', 'policy'] as const
 
@@ -111,6 +124,9 @@ export function moderationPolicyLoadErrorMessage(error: ApiError, content: Conte
 export function aiContextLevelSaveErrorMessage(error: ApiError, content: ContentFn): string {
   const prefix = content('Your choice wasn’t saved.', 'আপনার পছন্দ সেভ হয়নি।')
   if (error.status === 403) return `${prefix} ${onlyOwnersMessage(content)}`
+  if (error.status === 409 && error.code === 'PLAN_FEATURE_UNAVAILABLE') {
+    return `${prefix} ${content('This option isn’t included in your plan. Upgrade to use it.', 'এই অপশনটি আপনার প্ল্যানে নেই। ব্যবহার করতে আপগ্রেড করুন।')}`
+  }
   if (error.status === 404) {
     return `${prefix} ${content('This workspace couldn’t be found.', 'এই ওয়ার্কস্পেসটি খুঁজে পাওয়া যায়নি।')}`
   }

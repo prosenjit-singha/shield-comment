@@ -10,6 +10,9 @@ const features = (on: number): PublicPlan['features'] => ({
   messengerAlerts: on > 4,
   whiteLabelReports: on > 5,
   prioritySupportApi: on > 6,
+  aiContextCommentOnly: true,
+  aiContextPageName: on > 2,
+  aiContextPostCaption: on > 5,
 })
 
 export const STARTER: PublicPlan = {

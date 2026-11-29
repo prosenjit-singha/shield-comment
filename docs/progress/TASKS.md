@@ -530,7 +530,16 @@ User request 2026-11-29: auto-reply as its own module, no AI for the meaning. **
 | AR-T2 | User feedback 2026-11-29: one Meaning input (the phrase list; the separate meaning label is gone), English + Bangla reply fields (either or both; the comment's language is used, else the other), a per-template on/off switch; `/rules` action pills on the right. Migrations 0049 (add `reply_en`/`reply_bn`/`enabled`, old text → `reply_bn`) + 0050 (drop `meaning`/`reply_text`). | ✅ | Done 2026-11-29. Not on staging. |
 | AR-T3 | User feedback 2026-11-29: New template button in the Templates heading (right); shared `components/ui/empty-state.tsx` (icon, friendly title, next step, CTA, starter content) used for no plan and no templates (3 starter examples prefill the form); Rules cards show the action pills beside the text. | ✅ | Done 2026-11-29. Empty-state rules saved in agent memory. |
 
+## AI analysis plan gating (AI)
+
+User request 2026-11-29: the `/pages` AI analysis levels follow the plan (Starter comment only, Growth + Page name, Pro + post caption), locked options show an upgrade note, an upgrade never switches the level by itself, and the admin plan editor can switch each level on/off per plan (also all off).
+
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| AI-T1 | Plan flags `aiContextCommentOnly` / `aiContextPageName` / `aiContextPostCaption` (migration 0051 seeds them per tier, admin edits kept); policy GET returns `aiContextLevelsAvailable`, PATCH to a level the plan lacks → 409 `PLAN_FEATURE_UNAVAILABLE`; worker sends `effectiveContextLevel` (saved level, else the richest offered below it, else comment only); client card locks options with "Upgrade to Growth or Pro" + See plans; admin editor "AI analysis options" group. | ✅ | Done 2026-11-29. Staging not deployed (needs migration 0051). A saved level the plan dropped stays stored, so going back to that plan restores it. |
+
 ## Verification log
+- 2026-11-29 AI-T1 (AI analysis plan gating): backend build ✅ · tsc ✅ · unit 2646/2646 · e2e 1375/1375 · oxlint ✅ · migration 0051 applied by the e2e setup · client tsc ✅ · test 1147/1147 (2 new) · admin tsc ✅ · test 466/466 · lint ✅ (3 old shadcn warnings) · not checked in the browser
 - 2026-11-29 AR-T3 (templates heading button + empty states): client tsc OK · test 1135/1135 (new `-auto-reply.test.tsx` 3) · oxlint OK · browser (Docker :5174, light + dark): heading button, empty state, starter prefill
 - 2026-11-29 AR-T2 (auto-reply meaning/replies/switch + rules layout): backend tsc ✅ · unit 2635/2635 · e2e auto-reply + comment-moderation + moderation-schema 95/95 · oxlint ✅ · migrations 0049/0050 applied locally · client tsc ✅ · test 1132/1132 · browser (Docker :5174): rules pills right; template with Bangla-only reply saved, switched off
 - 2026-11-29 AR-T1 (auto-reply module): backend tsc ✅ · unit 2633/2633 · e2e 1373/1373 (new `auto-reply.e2e-spec.ts`) · oxlint ✅ · prettier ✅ · migration 0048 applied locally (old switched-on reply → catch-all template + switch on; plans 0/5/10/30) · client tsc ✅ · test 1131/1131 · admin test 466/466 · browser (Docker :5174, light + dark): create template, phrases normalised, switch on, 1/5 shown, /rules has no auto-reply

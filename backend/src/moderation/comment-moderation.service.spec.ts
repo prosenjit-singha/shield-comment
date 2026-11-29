@@ -54,6 +54,9 @@ vi.mock('./moderation-policy.service.js', () => ({
   workspacePlanFeatures: vi.fn(async () => ({
     customBlocklist: true,
     autoHideScams: true,
+    aiContextCommentOnly: true,
+    aiContextPageName: true,
+    aiContextPostCaption: true,
   })),
 }));
 
@@ -411,6 +414,9 @@ describe('CommentModerationService static rules (M6-T2)', () => {
       vi.mocked(workspacePlanFeatures).mockResolvedValueOnce({
         customBlocklist: true,
         autoHideScams: true,
+        aiContextCommentOnly: true,
+        aiContextPageName: true,
+        aiContextPostCaption: true,
         ...missing,
       });
       withMessage(message);
