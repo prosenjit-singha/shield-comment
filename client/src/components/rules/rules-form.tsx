@@ -445,26 +445,25 @@ function CategoryCard({
   const { description, example } = categoryCopy(category, content)
   return (
     <Card role="region" aria-labelledby={titleId} data-testid={`category-${category}`} className="gap-0 rounded-2xl p-2">
-      <div className="flex flex-col gap-1 px-4 pt-3.5 pb-4">
-        <h2 id={titleId} className="text-xl font-medium">
-          {categoryLabel(category, content)}
-        </h2>
-        <p className="text-sm text-pretty text-muted-foreground">{description}</p>
-        <p className="text-sm">
-          <span className="text-muted-foreground">{content('Example: ', 'উদাহরণ: ')}</span>
-          <q className="italic">{example}</q>
-        </p>
-      </div>
-      <div className="grid gap-2.5">
-      <Card variant="inner" className={itemClass}>
-      <ChoiceGroup<PolicyAction>
-        inline
-        legend={content('Action', 'অ্যাকশন')}
-        options={actionOptions(content)}
-        value={rule.action}
-        onChange={(action) => onChange({ action })}
-      />
-      </Card>
+      {/* Text on the left, the action pills on the right (stacked on narrow screens). */}
+      <div className="flex flex-col gap-4 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 id={titleId} className="text-xl font-medium">
+            {categoryLabel(category, content)}
+          </h2>
+          <p className="text-sm text-pretty text-muted-foreground">{description}</p>
+          <p className="text-sm">
+            <span className="text-muted-foreground">{content('Example: ', 'উদাহরণ: ')}</span>
+            <q className="italic">{example}</q>
+          </p>
+        </div>
+        <ChoiceGroup<PolicyAction>
+          inline
+          legend={content('Action', 'অ্যাকশন')}
+          options={actionOptions(content)}
+          value={rule.action}
+          onChange={(action) => onChange({ action })}
+        />
       </div>
     </Card>
   )

@@ -18,7 +18,7 @@ export function ChoiceGroup<T extends string>({
   value: T
   onChange: (value: T) => void
   hint?: ReactNode
-  /** Label on the left, the pills on the right (one row; wraps on narrow screens). */
+  /** The legend is for screen readers only (the surrounding card names the choice). */
   inline?: boolean
 }) {
   const name = useId()
@@ -44,18 +44,9 @@ export function ChoiceGroup<T extends string>({
       </div>
   )
   return (
-    <fieldset className="flex min-w-0 flex-col gap-2">
+    <fieldset className={inline ? 'flex shrink-0 flex-col gap-2' : 'flex min-w-0 flex-col gap-2'}>
       <legend className={inline ? 'sr-only' : 'mb-2 text-sm font-medium'}>{legend}</legend>
-      {inline ? (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span aria-hidden className="text-sm font-medium">
-            {legend}
-          </span>
-          {rail}
-        </div>
-      ) : (
-        rail
-      )}
+      {rail}
       {hint ? <p className="text-xs text-pretty text-muted-foreground">{hint}</p> : null}
     </fieldset>
   )
