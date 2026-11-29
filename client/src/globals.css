@@ -246,6 +246,30 @@
   box-decoration-break: clone;
 }
 
+/* Active sidebar item: a 1% primary tint over the pill's own fill. */
+@utility nav-active-tint {
+  background-image: linear-gradient(oklch(from var(--primary) l c h / 1%), oklch(from var(--primary) l c h / 1%));
+}
+
+/*
+ * Active sidebar label glow. Light: primary text + a soft primary shadow. Dark: a white → primary
+ * gradient fill with a bright primary glow. The glow is `drop-shadow` because a text-shadow would
+ * paint over gradient (background-clip) text.
+ */
+@utility nav-glow-text {
+  color: var(--primary);
+  text-shadow: 0 0 10px oklch(from var(--primary) l c h / 30%);
+  @variant dark {
+    background-image: linear-gradient(100deg, oklch(1 0 0) 0%, oklch(from var(--primary) 0.85 c h) 45%, var(--primary) 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 3px oklch(from var(--primary) l c h / 90%)) drop-shadow(0 0 9px oklch(from var(--primary) l c h / 75%))
+      drop-shadow(0 0 20px oklch(from var(--primary) l c h / 50%));
+  }
+}
+
 /* A soft highlight sweeping left to right across a filled button (the popular plan's button). */
 @utility sheen-sweep {
   position: relative;
