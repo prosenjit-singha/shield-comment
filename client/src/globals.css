@@ -210,6 +210,13 @@
     }
   html {
     @apply font-sans;
+    /* Always reserve the scrollbar's space so pages don't jump when it appears or goes. */
+    scrollbar-gutter: stable;
+    }
+  /* The gutter is already reserved, so stop Radix's scroll lock adding a second scrollbar-width offset. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
     }
 }
 
