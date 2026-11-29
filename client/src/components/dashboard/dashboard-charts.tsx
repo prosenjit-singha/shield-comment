@@ -1,5 +1,6 @@
+import { Link } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
-import { ChartPie, EyeOff, MessageSquareText, RotateCcw, ScanSearch, ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { ChartPie, EyeOff, FlaskConical, MessageSquareText, RotateCcw, ScanSearch, ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import {
   Bar,
@@ -141,15 +142,51 @@ export function ChartSkeleton() {
   )
 }
 
-export function EmptyOverlay({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
+/** Empty state laid over a dimmed chart; same look as `EmptyState` (icon chip, title, body, one next step). */
+export function EmptyOverlay({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
-      <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <Icon className="size-5" aria-hidden />
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <Icon className="size-6" aria-hidden />
       </span>
-      <p className="text-sm font-semibold">{title}</p>
-      <p className="max-w-xs text-xs text-balance text-muted-foreground">{body}</p>
+      <div className="flex max-w-sm flex-col gap-1">
+        <p className="text-base font-semibold text-balance">{title}</p>
+        <p className="text-sm text-pretty text-muted-foreground">{body}</p>
+      </div>
+      {action}
     </div>
+  )
+}
+
+/** Small outline pill link for an overlay's next step. */
+function OverlayLink({ to, icon: Icon, children }: { to: '/pages' | '/playground'; icon: LucideIcon; children: ReactNode }) {
+  return (
+    <Button asChild variant="outline" size="sm" className="h-9 px-4">
+      <Link to={to}>
+        <Icon aria-hidden />
+        {children}
+      </Link>
+    </Button>
+  )
+}
+
+/** Nothing flagged is good news (dashboard bar + `/analytics` history). */
+export function NothingFlaggedOverlay() {
+  const { content } = useLanguage()
+  return (
+    <EmptyOverlay
+      icon={ShieldCheck}
+      title={content('Clean slate — nothing needed hiding', 'সব পরিষ্কার — কিছুই হাইড করতে হয়নি')}
+      body={content(
+        'No scams, spam or abuse in this range. Curious what gets caught? Try a comment in the Playground.',
+        'এই সময়ে কোনো স্ক্যাম, স্প্যাম বা গালিগালাজ আসেনি। কী ধরা পড়ে দেখতে চান? প্লেগ্রাউন্ডে একটা কমেন্ট দিয়ে দেখুন।',
+      )}
+      action={
+        <OverlayLink to="/playground" icon={FlaskConical}>
+          {content('Open the Playground', 'প্লেগ্রাউন্ড খুলুন')}
+        </OverlayLink>
+      }
+    />
   )
 }
 
@@ -268,11 +305,16 @@ export function ActivityChart({
           {empty && (
             <EmptyOverlay
               icon={ScanSearch}
-              title={content('No comments scanned in this range', 'এই সময়ে কোনো কমেন্ট স্ক্যান হয়নি')}
+              title={content('All quiet in this range', 'এই সময়ে সব চুপচাপ')}
               body={content(
-                'Numbers appear once moderation runs on your connected Pages.',
-                'কানেক্টেড পেজে মডারেশন চালু হলে এখানে সংখ্যা দেখা যাবে।',
+                'Nothing scanned yet. Check that moderation is on for your Pages, or pick a longer range.',
+                'এখনো কিছু স্ক্যান হয়নি। পেজে মডারেশন চালু আছে কিনা দেখুন, বা আরও লম্বা সময় বেছে নিন।',
               )}
+              action={
+                <OverlayLink to="/pages" icon={ScanSearch}>
+                  {content('Check your Pages', 'আপনার পেজ দেখুন')}
+                </OverlayLink>
+              }
             />
           )}
         </div>
@@ -318,13 +360,7 @@ export function FlaggedChart({ data }: { data: CategoryCount[] | undefined }) {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          {empty && (
-            <EmptyOverlay
-              icon={ShieldCheck}
-              title={content('Nothing flagged in this range', 'এই সময়ে কিছু চিহ্নিত হয়নি')}
-              body={content('Scams, spam, abuse and poaching show up here.', 'স্ক্যাম, স্প্যাম, গালিগালাজ ও প্রতিযোগীর প্রচার এখানে দেখা যাবে।')}
-            />
-          )}
+          {empty && <NothingFlaggedOverlay />}
         </div>
       )}
     </ChartCard>
@@ -378,8 +414,11 @@ export function IntentsChart({ data }: { data: CategoryCount[] | undefined }) {
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
               {empty ? (
                 <>
-                  <ChartPie className="mb-1 size-5 text-muted-foreground" aria-hidden />
+                  <span className="mb-1.5 flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                    <ChartPie className="size-5" aria-hidden />
+                  </span>
                   <p className="text-sm font-semibold">{content('No comments yet', 'এখনো কোনো কমেন্ট নেই')}</p>
+                  <p className="text-xs text-muted-foreground">{content('The mix shows up here', 'ধরনগুলো এখানে দেখাবে')}</p>
                 </>
               ) : (
                 <>

@@ -1,16 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { LifeBuoy, Plus } from 'lucide-react'
+import { LifeBuoy, Plus, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { DashboardError } from '@/components/dashboard/dashboard-charts'
 import { NewReplyBadge, NewTicketForm, ReadOnlyNotice, SECTION_TITLE, StatusPill, TicketThread } from '@/components/support/ticket-views'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import { toApiError } from '@/lib/api'
 import { formatCommentTime } from '@/lib/comments-feed'
-import { categoryLabel, loadErrorMessage, ticketsQueryOptions, validateSupportSearch } from '@/lib/support-tickets'
+import type { ContentFn } from '@/lib/auth-errors'
+import { categoryLabel, loadErrorMessage, ticketsQueryOptions, validateSupportSearch, type TicketCategory } from '@/lib/support-tickets'
 
 /**
  * C13 `/support` (M7-T12; Module 7 D1–D5). `?ticket=<id>` opens a thread (the reply email links there).
@@ -30,7 +32,8 @@ function SupportPage() {
   const { ticket } = Route.useSearch()
   const navigate = Route.useNavigate()
   // Lives here so the "New ticket" button can sit in the page header; closed again whenever a ticket opens.
-  const [creating, setCreating] = useState(false)
+  // `true` = blank form; a draft = prefilled from a starter topic on the empty list.
+  const [creating, setCreating] = useState<boolean | TicketDraft>(false)
   const open = (id: string | undefined) => {
     setCreating(false)
     void navigate({ search: { ticket: id } })
@@ -63,16 +66,39 @@ function SupportPage() {
           {impersonated ? (
             <ReadOnlyNotice />
           ) : creating ? (
-            <NewTicketForm workspaceId={workspaceId} onCancel={() => setCreating(false)} onCreated={open} />
+            <NewTicketForm
+              workspaceId={workspaceId}
+              initial={creating === true ? undefined : creating}
+              onCancel={() => setCreating(false)}
+              onCreated={open}
+            />
           ) : null}
-          <TicketList workspaceId={workspaceId} onOpen={open} />
+          <TicketList workspaceId={workspaceId} onOpen={open} onNew={impersonated || creating ? undefined : (draft) => setCreating(draft ?? true)} />
         </>
       )}
     </div>
   )
 }
 
-function TicketList({ workspaceId, onOpen }: { workspaceId: string; onOpen: (id: string) => void }) {
+type TicketDraft = { category: TicketCategory; subject: string }
+
+/** Common reasons people write in; picking one prefills the new ticket. */
+const starterTopics = (content: ContentFn): TicketDraft[] => [
+  { category: 'TECHNICAL', subject: content('Connecting my Facebook Page', 'আমার ফেসবুক পেজ কানেক্ট করা') },
+  { category: 'BILLING', subject: content('Billing & plans', 'বিলিং ও প্ল্যান') },
+  { category: 'TECHNICAL', subject: content('A comment was hidden by mistake', 'একটি কমেন্ট ভুল করে হাইড হয়েছে') },
+]
+
+function TicketList({
+  workspaceId,
+  onOpen,
+  onNew,
+}: {
+  workspaceId: string
+  onOpen: (id: string) => void
+  /** Missing while read-only (impersonated) or while the form is already open. */
+  onNew?: (draft?: TicketDraft) => void
+}) {
   const { content, language } = useLanguage()
   const list = useQuery(ticketsQueryOptions(workspaceId))
   const items = list.data?.items ?? []
@@ -100,14 +126,45 @@ function TicketList({ workspaceId, onOpen }: { workspaceId: string; onOpen: (id:
           ))}
         </div>
       ) : items.length === 0 ? (
-        <Card variant="inner" className="flex-row items-center gap-3 rounded-xl p-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-foreground/6">
-            <LifeBuoy className="size-4" aria-hidden />
-          </span>
-          <p className="text-sm text-pretty text-muted-foreground">
-            {content('No tickets yet. Open one when you need help.', 'এখনো কোনো টিকিট নেই। সাহায্য দরকার হলে একটি টিকিট খুলুন।')}
-          </p>
-        </Card>
+        <EmptyState
+          testId="tickets-empty"
+          icon={LifeBuoy}
+          title={content('No tickets, no trouble', 'টিকিট নেই, ঝামেলাও নেই')}
+          body={content(
+            'Looks like everything’s running smoothly. Stuck on something? Open a ticket and our team will reply right here.',
+            'মনে হচ্ছে সব ঠিকঠাক চলছে। কোথাও আটকে গেলে একটি টিকিট খুলুন, আমাদের টিম এখানেই উত্তর দেবে।',
+          )}
+          action={
+            onNew ? (
+              <Button className="h-10 px-5" onClick={() => onNew()}>
+                <Plus aria-hidden />
+                {content('Ask for help', 'সাহায্য চান')}
+              </Button>
+            ) : undefined
+          }
+        >
+          {onNew ? (
+            <div className="flex w-full max-w-2xl flex-col gap-2 text-left">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <Sparkles className="size-3.5" aria-hidden />
+                {content('Or start from a common topic', 'অথবা একটি সাধারণ বিষয় দিয়ে শুরু করুন')}
+              </p>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {starterTopics(content).map((topic) => (
+                  <button
+                    key={topic.subject}
+                    type="button"
+                    onClick={() => onNew(topic)}
+                    className="flex flex-col gap-1 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    <span className="text-sm font-medium text-pretty">{topic.subject}</span>
+                    <span className="text-xs text-muted-foreground">{categoryLabel(topic.category, content)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </EmptyState>
       ) : (
         <ul aria-label={content('Tickets', 'টিকিট')} className="flex flex-col gap-2.5">
           {items.map((item) => (

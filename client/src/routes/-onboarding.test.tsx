@@ -35,7 +35,7 @@ const copy = {
     skip: 'Skip for now',
     finish: 'Finish setup',
     finishHint: 'Switch on at least one Page to finish.',
-    empty: 'Your Pages will show up here after you connect Facebook.',
+    empty: 'Your Pages will land here',
     emptyAfterConnect: 'Facebook didn’t share any Pages with us.',
     protect: (name: string) => `Protect ${name}`,
     limit: (active: number, limit: number) => `${active} / ${limit} Pages on`,
@@ -83,7 +83,7 @@ const copy = {
     skip: 'এখন থাক',
     finish: 'সেটআপ শেষ করুন',
     finishHint: 'শেষ করতে অন্তত একটি পেজ চালু করুন।',
-    empty: 'ফেসবুক কানেক্ট করার পর আপনার পেজগুলো এখানে দেখাবে।',
+    empty: 'আপনার পেজগুলো এখানে আসবে',
     emptyAfterConnect: 'ফেসবুক আমাদের সাথে কোনো পেজ শেয়ার করেনি।',
     protect: (name: string) => `${name} সুরক্ষিত রাখুন`,
     limit: (active: number, limit: number) =>
@@ -152,7 +152,10 @@ describe.each(['en', 'bn'] as const)('/onboarding (%s)', (language) => {
       renderOnboarding('/onboarding', language)
 
       expect(await screen.findByRole('heading', { name: t.title })).toBeTruthy()
-      expect(await screen.findByText(t.empty)).toBeTruthy()
+      const empty = await screen.findByTestId('onboarding-pages-empty')
+      expect(within(empty).getByRole('heading', { name: t.empty })).toBeTruthy()
+      // The connect CTA lives in step 1, not in the empty state.
+      expect(within(empty).queryByRole('button')).toBeNull()
       expect(screen.getByRole('list', { name: /Setup steps|সেটআপের ধাপ/ }).querySelector('[aria-current="step"]')?.textContent).toBe(
         language === 'en' ? 'Connect' : 'কানেক্ট',
       )
@@ -228,6 +231,8 @@ describe.each(['en', 'bn'] as const)('/onboarding (%s)', (language) => {
       mockApi({ '/api/auth/get-session': () => json(200, SESSION), ...pagesApi([]) })
       renderOnboarding('/onboarding?meta=connected', language)
       expect(await screen.findByText((text) => text.startsWith(t.emptyAfterConnect))).toBeTruthy()
+      const empty = screen.getByTestId('onboarding-pages-empty')
+      expect(within(empty).getByRole('button', { name: t.reconnect })).toBeTruthy()
     })
 
     it.each(Object.keys(copy.en.reasons) as MetaOAuthErrorReason[])('explains ?meta=error&reason=%s', async (reason) => {

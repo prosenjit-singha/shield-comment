@@ -27,7 +27,9 @@ vi.mock('@/server/session', () => ({ getServerSession: vi.fn() }))
 const copy = {
   en: {
     newTicket: 'New ticket',
-    empty: 'No tickets yet. Open one when you need help.',
+    empty: 'No tickets, no trouble',
+    askHelp: 'Ask for help',
+    topic: 'A comment was hidden by mistake',
     open: 'Open',
     inProgress: 'In progress',
     resolved: 'Resolved',
@@ -63,7 +65,9 @@ const copy = {
   },
   bn: {
     newTicket: 'নতুন টিকিট',
-    empty: 'এখনো কোনো টিকিট নেই। সাহায্য দরকার হলে একটি টিকিট খুলুন।',
+    empty: 'টিকিট নেই, ঝামেলাও নেই',
+    askHelp: 'সাহায্য চান',
+    topic: 'একটি কমেন্ট ভুল করে হাইড হয়েছে',
     open: 'খোলা',
     inProgress: 'চলমান',
     resolved: 'সমাধান হয়েছে',
@@ -168,6 +172,19 @@ describe.each(['en', 'bn'] as const)('M7-T12 /support (%s)', (language) => {
       renderAppRoute('/support', language)
       expect(await screen.findByText(t.empty)).toBeTruthy()
       expect(screen.getByRole('button', { name: t.newTicket })).toBeTruthy()
+      fireEvent.click(within(screen.getByTestId('tickets-empty')).getByRole('button', { name: t.askHelp }))
+      expect(((await screen.findByLabelText(t.subject)) as HTMLInputElement).value).toBe('')
+    })
+
+    it('a starter topic opens the new ticket with its subject and category filled in', async () => {
+      setup()
+      renderAppRoute('/support', language)
+      await screen.findByText(t.empty)
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(t.topic) }))
+      expect(((await screen.findByLabelText(t.subject)) as HTMLInputElement).value).toBe(t.topic)
+      expect((screen.getByLabelText(t.category) as HTMLSelectElement).value).toBe('TECHNICAL')
+      // The form is open, so the empty state stops offering it again.
+      expect(within(screen.getByTestId('tickets-empty')).queryByRole('button')).toBeNull()
     })
 
     it('a failed load shows an alert with a retry', async () => {

@@ -82,7 +82,7 @@ export function AppSidebar() {
             <Button key={to} asChild variant={active ? 'outline' : 'ghost'} className={cn(row, active ? 'nav-active-tint border-transparent text-primary' : 'text-(--glass-icon)')}>
               {/* ponytail: native title as the rail tooltip; swap for ui/tooltip if the delay bothers anyone */}
               <Link to={to} activeOptions={{ includeSearch: false }} title={collapsed ? label(content) : undefined}>
-                <Icon strokeWidth={2.2} aria-hidden />
+                <Icon strokeWidth={2.2} aria-hidden className={cn(active && 'nav-glow-icon')} />
                 <span className={cn(text, active && 'nav-glow-text')}>{label(content)}</span>
               </Link>
             </Button>

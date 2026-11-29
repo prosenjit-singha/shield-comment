@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check, Inbox, SearchX } from 'lucide-react'
 import { FacebookIcon } from '@/components/meta/brand-icons'
 import {
   ImpersonationConnectNotice,
@@ -12,6 +12,7 @@ import { PageLimitPill } from '@/components/meta/page-identity'
 import { PageToggleRow } from '@/components/meta/page-toggle-row'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import { useMetaConnect } from '@/hooks/use-meta-connect'
@@ -205,19 +206,33 @@ function OnboardingWizard({
         ) : pages.isError ? (
           <PagesLoadErrorNotice error={pages.error} retrying={pages.isFetching} onRetry={() => void pages.refetch()} />
         ) : items.length === 0 ? (
-          <Card variant="inner" className="rounded-xl px-6 py-8">
-            <p className="mx-auto max-w-md text-center text-sm text-pretty text-muted-foreground">
-              {search.meta === 'connected'
-                ? content(
-                    'Facebook didn’t share any Pages with us. Reconnect and select at least one Page in the Facebook window.',
-                    'ফেসবুক আমাদের সাথে কোনো পেজ শেয়ার করেনি। আবার কানেক্ট করে ফেসবুকের উইন্ডোতে অন্তত একটি পেজ সিলেক্ট করুন।',
-                  )
-                : content(
-                    'Your Pages will show up here after you connect Facebook.',
-                    'ফেসবুক কানেক্ট করার পর আপনার পেজগুলো এখানে দেখাবে।',
-                  )}
-            </p>
-          </Card>
+          search.meta === 'connected' ? (
+            <EmptyState
+              testId="onboarding-pages-empty"
+              icon={SearchX}
+              title={content('Facebook came back empty-handed', 'ফেসবুক খালি হাতে ফিরেছে')}
+              body={content(
+                'Facebook didn’t share any Pages with us. Reconnect and tick at least one Page in the Facebook window.',
+                'ফেসবুক আমাদের সাথে কোনো পেজ শেয়ার করেনি। আবার কানেক্ট করে ফেসবুকের উইন্ডোতে অন্তত একটি পেজে টিক দিন।',
+              )}
+              action={
+                impersonated ? undefined : (
+                  <MetaConnectButton connect={connect} className="h-10 px-5" label={content('Reconnect Facebook', 'আবার ফেসবুক কানেক্ট করুন')} />
+                )
+              }
+            />
+          ) : (
+            // The connect CTA is step 1 right above, so this one only points there.
+            <EmptyState
+              testId="onboarding-pages-empty"
+              icon={Inbox}
+              title={content('Your Pages will land here', 'আপনার পেজগুলো এখানে আসবে')}
+              body={content(
+                'Your Pages will show up here after you connect Facebook. Then flip a switch and ShieldComment starts guarding the comments.',
+                'ফেসবুক কানেক্ট করার পর আপনার পেজগুলো এখানে দেখাবে। তারপর একটা সুইচ চালু করলেই ShieldComment কমেন্ট পাহারা দেওয়া শুরু করবে।',
+              )}
+            />
+          )
         ) : (
           <ul className="flex flex-col gap-2.5" aria-label={content('Your Pages', 'আপনার পেজসমূহ')}>
             {items.map((page) => (

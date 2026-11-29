@@ -1,8 +1,7 @@
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, EyeOff, FlaskConical, Unplug } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { FacebookIcon } from '@/components/meta/brand-icons'
 import {
   ImpersonationConnectNotice,
   MetaConnectButton,
@@ -15,6 +14,7 @@ import { PageToggleRow, type PageToggleError } from '@/components/meta/page-togg
 import { AiAnalysisCard } from '@/components/moderation/ai-analysis-card'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import { useMetaConnect } from '@/hooks/use-meta-connect'
@@ -264,38 +264,80 @@ function PagesView({
   )
 }
 
-/** Finding (a): impersonated sessions can't connect, so no CTA (the impersonation notice above explains). */
+/**
+ * Finding (a): impersonated sessions can't connect, so no CTA (the impersonation notice above explains).
+ * Otherwise: one Connect CTA, the Playground as a try-first alternative, and what gets hidden once connected.
+ */
 function EmptyPages({ impersonated }: { impersonated: boolean }) {
   const { content } = useLanguage()
+  const hides = [
+    {
+      title: content('bKash & Nagad scams', 'বিকাশ ও নগদ স্ক্যাম'),
+      body: content('Fake payment numbers and “you won a prize” bait.', 'ভুয়া পেমেন্ট নম্বর আর “আপনি পুরস্কার জিতেছেন” টাইপের ফাঁদ।'),
+    },
+    {
+      title: content('Competitor poaching', 'প্রতিযোগীর কাস্টমার টানা'),
+      body: content('“Inbox us, we sell it cheaper” under your own ad.', 'আপনার নিজের অ্যাডের নিচেই “ইনবক্স করুন, আমরা আরও কমে দিই”।'),
+    },
+    {
+      title: content('Abuse and slurs', 'গালাগালি ও অপমান'),
+      body: content('In Bangla, Banglish or English.', 'বাংলা, বাংলিশ বা ইংরেজি, যে ভাষাতেই হোক।'),
+    },
+  ]
   return (
-    <Card className="rounded-2xl p-2" data-testid="pages-empty">
-      <Card variant="inner" className="items-center gap-4 rounded-xl px-6 py-12 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <FacebookIcon className="size-6" />
-      </span>
-      <div className="flex max-w-md flex-col gap-1.5">
-        <h2 className="text-lg font-semibold">{content('No Pages connected yet', 'এখনো কোনো পেজ কানেক্ট করা হয়নি')}</h2>
-        <p className="text-sm text-pretty text-muted-foreground">
-          {impersonated
+    <Card className="gap-0 rounded-2xl p-2">
+      <h2 className="px-4 pt-3.5 pb-4 text-xl font-medium">{content('Pages and Instagram accounts', 'পেজ ও ইনস্টাগ্রাম অ্যাকাউন্ট')}</h2>
+      <EmptyState
+        testId="pages-empty"
+        icon={Unplug}
+        title={content('No Pages connected yet', 'এখনো কোনো পেজ কানেক্ট করা হয়নি')}
+        body={
+          impersonated
             ? content(
                 'The workspace owner has to connect Facebook before Pages show up here.',
                 'এখানে পেজ দেখাতে হলে ওয়ার্কস্পেসের মালিককে ফেসবুক কানেক্ট করতে হবে।',
               )
             : content(
-                'Connect Facebook to bring in your Pages and the Instagram accounts linked to them.',
-                'আপনার পেজ ও সেগুলোর সাথে যুক্ত ইনস্টাগ্রাম অ্যাকাউন্ট আনতে ফেসবুক কানেক্ট করুন।',
-              )}
-        </p>
-      </div>
-      {impersonated ? null : (
-        <Button asChild className="h-10 px-5">
-          <Link to="/onboarding">
-            {content('Connect Facebook', 'ফেসবুক কানেক্ট করুন')}
-            <ArrowRight aria-hidden />
-          </Link>
-        </Button>
-      )}
-      </Card>
+                'Connect Facebook to bring in your Pages and their linked Instagram accounts. A few clicks, and scammers will have to find another comment section.',
+                'আপনার পেজ ও সেগুলোর সাথে যুক্ত ইনস্টাগ্রাম অ্যাকাউন্ট আনতে ফেসবুক কানেক্ট করুন। মাত্র কয়েকটা ক্লিক, তারপর স্ক্যামারদের অন্য কমেন্ট সেকশন খুঁজতে হবে।',
+              )
+        }
+        action={
+          impersonated ? undefined : (
+            <div className="flex flex-col items-center gap-2 sm:flex-row">
+              <Button asChild className="h-10 px-5">
+                <Link to="/onboarding">
+                  {content('Connect Facebook', 'ফেসবুক কানেক্ট করুন')}
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" className="h-10 px-5">
+                <Link to="/playground">
+                  <FlaskConical aria-hidden />
+                  {content('Try the Playground first', 'আগে প্লেগ্রাউন্ডে দেখে নিন')}
+                </Link>
+              </Button>
+            </div>
+          )
+        }
+      >
+        {impersonated ? null : (
+          <div className="flex w-full max-w-2xl flex-col gap-2 text-left">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <EyeOff className="size-3.5" aria-hidden />
+              {content('What ShieldComment hides once you connect', 'কানেক্ট করলে ShieldComment যা হাইড করবে')}
+            </p>
+            <ul className="grid gap-2 sm:grid-cols-3">
+              {hides.map((item) => (
+                <li key={item.title} className="flex flex-col gap-1 rounded-lg border border-border bg-card p-3">
+                  <span className="text-sm font-medium">{item.title}</span>
+                  <span className="text-xs text-pretty text-muted-foreground">{item.body}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </EmptyState>
     </Card>
   )
 }

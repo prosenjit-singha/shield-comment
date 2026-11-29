@@ -270,6 +270,17 @@
   }
 }
 
+/* The same glow on the active sidebar icon (an SVG stroke can't take gradient text, so dark mode brightens the stroke). */
+@utility nav-glow-icon {
+  color: var(--primary);
+  filter: drop-shadow(0 0 4px oklch(from var(--primary) l c h / 35%));
+  @variant dark {
+    color: oklch(from var(--primary) 0.88 c h);
+    filter: drop-shadow(0 0 3px oklch(from var(--primary) l c h / 90%)) drop-shadow(0 0 9px oklch(from var(--primary) l c h / 75%))
+      drop-shadow(0 0 20px oklch(from var(--primary) l c h / 50%));
+  }
+}
+
 /* A soft highlight sweeping left to right across a filled button (the popular plan's button). */
 @utility sheen-sweep {
   position: relative;

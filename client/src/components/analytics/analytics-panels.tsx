@@ -1,10 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Download, LoaderCircle, ShieldCheck } from 'lucide-react'
+import { Download, LoaderCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { axisProps, CATEGORY_COLORS, CHART_HEIGHT } from '@/components/dashboard/chart-theme'
-import { ChartCard, ChartSkeleton, ChartTooltip, EmptyOverlay, LegendItem } from '@/components/dashboard/dashboard-charts'
+import { ChartCard, ChartSkeleton, ChartTooltip, LegendItem, NothingFlaggedOverlay } from '@/components/dashboard/dashboard-charts'
 import { buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -82,13 +82,7 @@ export function FlaggedHistoryChart({
               </BarChart>
             </ResponsiveContainer>
           </div>
-          {empty && (
-            <EmptyOverlay
-              icon={ShieldCheck}
-              title={content('Nothing flagged in this range', 'এই সময়ে কিছু চিহ্নিত হয়নি')}
-              body={content('Scams, spam, abuse and poaching show up here.', 'স্ক্যাম, স্প্যাম, গালিগালাজ ও প্রতিযোগীর প্রচার এখানে দেখা যাবে।')}
-            />
-          )}
+          {empty && <NothingFlaggedOverlay />}
         </div>
       )}
     </ChartCard>

@@ -8,6 +8,7 @@ import { IntervalSwitch, PlanCard } from '@/components/plans/plan-card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
@@ -843,12 +844,24 @@ function InvoicesSection({ workspaceId }: { workspaceId: string }) {
       {invoices.isPending ? (
         <Skeleton className="h-32 w-full rounded-xl bg-foreground/6" />
       ) : invoices.data.items.length === 0 ? (
-        <Card variant="inner" className="flex-row items-center gap-3 rounded-xl p-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-foreground/6">
-            <ReceiptText className="size-4" aria-hidden />
-          </span>
-          <p className="text-sm text-pretty text-muted-foreground">{content('No invoices yet. Each payment adds one here.', 'এখনো কোনো ইনভয়েস নেই। প্রতিটি পেমেন্টের ইনভয়েস এখানে দেখাবে।')}</p>
-        </Card>
+        <EmptyState
+          icon={ReceiptText}
+          testId="invoices-empty"
+          className="py-8"
+          title={content('No invoices yet', 'এখনো কোনো ইনভয়েস নেই')}
+          body={content(
+            'Nothing to file yet. Each payment drops a printable invoice here, starting with your first plan.',
+            'এখনো জমা রাখার কিছু নেই। প্রতিটি পেমেন্টের প্রিন্ট করার মতো ইনভয়েস এখানে আসবে, আপনার প্রথম প্ল্যান থেকেই।',
+          )}
+          action={
+            <Button asChild variant="outline" className="h-10 px-5">
+              <a href="#plans">
+                <CreditCard aria-hidden />
+                {content('See plans', 'প্ল্যান দেখুন')}
+              </a>
+            </Button>
+          }
+        />
       ) : (
         <>
           {/* Table in a section: opaque shell; three columns, so it fits a 375px screen without scrolling. */}

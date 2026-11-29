@@ -67,6 +67,7 @@ const copy = {
     connect503: 'Facebook connection isn’t set up on our server yet.',
     empty: 'No Pages connected yet',
     emptyCta: 'Connect Facebook',
+    emptyPlayground: 'Try the Playground first',
     onboarding: 'Connect your Facebook Page and Instagram',
     loadFailed: 'Couldn’t load your Pages.',
     retry: 'Try again',
@@ -133,6 +134,7 @@ const copy = {
     connect503: 'আমাদের সার্ভারে ফেসবুক কানেকশন এখনো সেট আপ করা হয়নি।',
     empty: 'এখনো কোনো পেজ কানেক্ট করা হয়নি',
     emptyCta: 'ফেসবুক কানেক্ট করুন',
+    emptyPlayground: 'আগে প্লেগ্রাউন্ডে দেখে নিন',
     onboarding: 'আপনার ফেসবুক পেজ ও ইনস্টাগ্রাম কানেক্ট করুন',
     loadFailed: 'আপনার পেজগুলো লোড করা যায়নি।',
     retry: 'আবার চেষ্টা করুন',
@@ -260,6 +262,7 @@ describe.each(['en', 'bn'] as const)('/pages (%s)', (language) => {
       expect(screen.queryByRole('button', { name: t.reconnect })).toBeNull()
 
       expect(within(empty).queryByText(t.impersonatedEmpty)).toBeNull()
+      expect(within(empty).getByRole('link', { name: t.emptyPlayground }).getAttribute('href')).toBe('/playground')
 
       fireEvent.click(within(empty).getByRole('link', { name: t.emptyCta }))
       expect(await screen.findByRole('heading', { name: t.onboarding })).toBeTruthy()

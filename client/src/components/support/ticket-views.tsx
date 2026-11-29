@@ -129,12 +129,23 @@ function MessageField({
 }
 
 /** New ticket (D3 a: category, subject, message; D4 b screenshots). On success opens the thread. */
-export function NewTicketForm({ workspaceId, onCancel, onCreated }: { workspaceId: string; onCancel: () => void; onCreated: (id: string) => void }) {
+export function NewTicketForm({
+  workspaceId,
+  initial,
+  onCancel,
+  onCreated,
+}: {
+  workspaceId: string
+  /** Prefill from a starter topic on the empty list. */
+  initial?: { category: TicketCategory; subject: string }
+  onCancel: () => void
+  onCreated: (id: string) => void
+}) {
   const { content } = useLanguage()
   const queryClient = useQueryClient()
   const id = useId()
-  const [category, setCategory] = useState<TicketCategory | ''>('')
-  const [subject, setSubject] = useState('')
+  const [category, setCategory] = useState<TicketCategory | ''>(initial?.category ?? '')
+  const [subject, setSubject] = useState(initial?.subject ?? '')
   const [body, setBody] = useState('')
   const [touched, setTouched] = useState(false)
   const picked = usePickedImages()

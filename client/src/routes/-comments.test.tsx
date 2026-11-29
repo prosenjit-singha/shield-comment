@@ -59,8 +59,9 @@ const copy = {
     search: 'Search comments',
     searchBtn: 'Search',
     clear: 'Clear filters',
-    empty: 'No comments yet. They show up here as soon as your Pages get comments.',
-    emptyFiltered: 'No comments match these filters.',
+    empty: 'All quiet on your Pages',
+    emptyFiltered: 'Nothing matches these filters',
+    playground: 'Try the Playground',
     loadFailed: 'Couldn’t load comments',
     retry: 'Try again',
     errors: {
@@ -113,8 +114,9 @@ const copy = {
     search: 'কমেন্ট খুঁজুন',
     searchBtn: 'খুঁজুন',
     clear: 'ফিল্টার মুছুন',
-    empty: 'এখনো কোনো কমেন্ট নেই। আপনার পেজে কমেন্ট এলেই এখানে দেখা যাবে।',
-    emptyFiltered: 'এই ফিল্টারে কোনো কমেন্ট নেই।',
+    empty: 'আপনার পেজে এখন সব শান্ত',
+    emptyFiltered: 'এই ফিল্টারে কিছু মিলল না',
+    playground: 'প্লেগ্রাউন্ডে চেষ্টা করুন',
     loadFailed: 'কমেন্ট লোড করা যায়নি',
     retry: 'আবার চেষ্টা করুন',
     errors: {
@@ -224,7 +226,20 @@ describe.each(['en', 'bn'] as const)('/comments (%s)', (language: Language) => {
     expect(within(alert).getByText(t.errors.server)).toBeTruthy()
     fail = false
     fireEvent.click(within(alert).getByRole('button', { name: t.retry }))
-    expect(await screen.findByText(t.empty)).toBeTruthy()
+    const empty = within(await screen.findByTestId('comments-empty'))
+    expect(empty.getByRole('heading', { name: t.empty })).toBeTruthy()
+    expect(empty.getByRole('link', { name: t.playground }).getAttribute('href')).toBe('/playground')
+  })
+
+  it('offers "Clear filters" when the filters match nothing', async () => {
+    setup([], { onList: (url) => json(200, { items: url.searchParams.size > 0 ? [] : [comment()], nextCursor: null }) })
+    const { history } = renderAppRoute('/comments?status=HIDDEN', language)
+
+    const empty = within(await screen.findByTestId('comments-empty-filtered'))
+    expect(empty.getByRole('heading', { name: t.emptyFiltered })).toBeTruthy()
+    fireEvent.click(empty.getByRole('button', { name: t.clear }))
+    await waitFor(() => expect(history.location.search).toBe(''))
+    expect(await screen.findByTestId('comment-c1')).toBeTruthy()
   })
 
   it('puts filters in the URL and the API query, and drops invalid ones', async () => {

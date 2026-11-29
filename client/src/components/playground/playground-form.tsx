@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FlaskConical, LoaderCircle, MessageSquareReply, ScanSearch } from 'lucide-react'
+import { FlaskConical, LoaderCircle, MessageSquareReply, ScanSearch, Sparkles } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { STATUS_PILLS } from '@/components/comments/comment-row'
 import { MetaNotice } from '@/components/meta/meta-notice'
@@ -7,9 +7,11 @@ import { ChoiceGroup } from '@/components/rules/rule-controls'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
 import type { ApiError } from '@/lib/api'
+import type { ContentFn } from '@/lib/auth-errors'
 import { type CommentPlatform, reasonText, statusLabel } from '@/lib/comments-feed'
 import { categoryLabel, formatCount } from '@/lib/dashboard-summary'
 import {
@@ -52,6 +54,12 @@ export function PlaygroundForm({ workspaceId }: { workspaceId: string }) {
 
   const noneLeft = usage.data?.testsLeft === 0
   const length = text.trim().length
+
+  const tryExample = (example: string) => {
+    setText(example)
+    setTextError(null)
+    document.getElementById(textId)?.focus()
+  }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -157,20 +165,49 @@ export function PlaygroundForm({ workspaceId }: { workspaceId: string }) {
               <Skeleton className="h-11 w-full bg-foreground/8" />
             </Card>
           ) : (
-            <Card variant="inner" className="items-center gap-3 rounded-xl px-5 py-10 text-center">
-              <span className="flex size-10 items-center justify-center rounded-full bg-foreground/6 text-muted-foreground">
-                <ScanSearch className="size-5" aria-hidden />
-              </span>
-              <p className="max-w-xs text-sm text-pretty text-muted-foreground">
-                {content('Test a comment to see the result here.', 'ফলাফল এখানে দেখতে একটি কমেন্ট টেস্ট করুন।')}
-              </p>
-            </Card>
+            <EmptyState
+              testId="playground-empty"
+              icon={ScanSearch}
+              title={content('No verdict yet', 'এখনো কোনো রায় নেই')}
+              body={content(
+                'Paste a comment from one of your ads and press Test, or borrow a classic below. Nothing gets posted, promise.',
+                'আপনার কোনো বিজ্ঞাপনের একটি কমেন্ট বসিয়ে টেস্ট চাপুন, অথবা নিচের পরিচিত কমেন্টগুলোর একটি নিন। কথা দিচ্ছি, কিছুই পোস্ট হবে না।',
+              )}
+            >
+              <div className="flex w-full flex-col gap-2 text-left">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Sparkles className="size-3.5" aria-hidden />
+                  {content('Try one of these', 'এগুলোর একটি দিয়ে দেখুন')}
+                </p>
+                <div className="grid gap-2">
+                  {starterComments(content).map((example) => (
+                    <button
+                      key={example.text}
+                      type="button"
+                      onClick={() => tryExample(example.text)}
+                      className="flex flex-col gap-1 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      <span className="text-xs text-muted-foreground">{example.label}</span>
+                      <span className="text-sm font-medium text-pretty wrap-anywhere">“{example.text}”</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </EmptyState>
           )}
         </div>
       </Card>
     </div>
   )
 }
+
+/** Starter comments for the empty result: a scam, a competitor poach and a real buyer. The comment text is
+ * what shoppers actually write (Banglish / Bangla), so it stays the same in both languages. */
+const starterComments = (content: ContentFn) => [
+  { label: content('bKash scam', 'বিকাশ স্ক্যাম'), text: 'bkash e 500 tk pathan, double pabe' },
+  { label: content('Competitor poaching', 'প্রতিযোগীর কাস্টমার টানা'), text: 'একই জিনিস আমাদের পেজে ৩০০ টাকা কমে পাবেন, ইনবক্স করুন' },
+  { label: content('Genuine price question', 'আসল দামের প্রশ্ন'), text: 'dam koto? M size ache?' },
+]
 
 // Item card inside a glass section (rounded-2xl + p-2 → rounded-xl).
 const itemClass = 'gap-3 rounded-xl p-4 sm:p-5'

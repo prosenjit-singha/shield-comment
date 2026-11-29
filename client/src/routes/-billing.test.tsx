@@ -612,7 +612,7 @@ const VIEW: InvoiceView = {
 const invoiceCopy = {
   en: {
     invoices: 'Invoices',
-    none: 'No invoices yet. Each payment adds one here.',
+    none: 'No invoices yet',
     paid: 'Paid',
     refunded: 'Refunded',
     row: (d: string) => `${d} · Starter · Monthly`,
@@ -643,7 +643,7 @@ const invoiceCopy = {
   },
   bn: {
     invoices: 'ইনভয়েস',
-    none: 'এখনো কোনো ইনভয়েস নেই। প্রতিটি পেমেন্টের ইনভয়েস এখানে দেখাবে।',
+    none: 'এখনো কোনো ইনভয়েস নেই',
     paid: 'পরিশোধিত',
     refunded: 'ফেরত দেওয়া হয়েছে',
     row: (d: string) => `${d} · Starter · মাসিক`,
@@ -719,6 +719,7 @@ describe.each(['en', 'bn'] as const)('/billing invoices + checkout hand-off (%s,
     billingApi()
     renderAppRoute('/billing', language)
     expect(await screen.findByText(t.none)).toBeTruthy()
+    expect(within(screen.getByTestId('invoices-empty')).getByRole('link').getAttribute('href')).toBe('#plans')
   })
 
   it('opens an invoice: seller, plan, term, method, promotion lines with "k of N", credit, total, VAT note but no VAT line; Back returns', async () => {

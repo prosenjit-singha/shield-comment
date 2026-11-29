@@ -166,6 +166,18 @@ describe.each(['en', 'bn'] as const)('/playground (%s)', (language: Language) =>
     expect(callsTo(PLAYGROUND_USAGE)).toHaveLength(1)
   })
 
+  it('before the first test the result shows starter comments; picking one fills the comment box', async () => {
+    setup()
+    await openPlayground(language)
+
+    const empty = within(screen.getByTestId('playground-empty'))
+    fireEvent.click(empty.getByRole('button', { name: /bkash e 500 tk pathan/ }))
+    const box = screen.getByLabelText(t.comment) as HTMLTextAreaElement
+    expect(box.value).toBe('bkash e 500 tk pathan, double pabe')
+    expect(document.activeElement).toBe(box)
+    expect(posts()).toEqual([])
+  })
+
   it('checks the text before sending: empty and over 2,000 characters', async () => {
     setup()
     await openPlayground(language)

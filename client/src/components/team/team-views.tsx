@@ -9,6 +9,7 @@ import { SettingsSection as Section, TILE_CLASS } from '@/components/settings/se
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
@@ -317,12 +318,35 @@ function TeamManager({
       <Section title={content('Pending invites', 'অপেক্ষমাণ আমন্ত্রণ')}>
         {inviteChange.isError ? <TeamError kind="invite-action-error" error={inviteChange.error} /> : null}
         {team.invitations.length === 0 ? (
-          <Card variant="inner" className="flex-row items-center gap-3 rounded-xl p-4">
-            <span aria-hidden className={TILE_CLASS}>
-              <MailCheck />
-            </span>
-            <p className="text-sm text-muted-foreground">{content('No pending invites.', 'কোনো অপেক্ষমাণ আমন্ত্রণ নেই।')}</p>
-          </Card>
+          <EmptyState
+            icon={MailCheck}
+            testId="invites-empty"
+            className="py-8"
+            title={content('No invites waiting', 'কোনো আমন্ত্রণ অপেক্ষায় নেই')}
+            body={
+              roles.length && !inviteBlocked
+                ? content(
+                    'Moderating solo is a lot. Invite a teammate to help review comments; their invite waits here until they accept.',
+                    'একা মডারেশন সামলানো অনেক কাজ। কমেন্ট রিভিউয়ে সাহায্যের জন্য কাউকে আমন্ত্রণ জানান; গ্রহণ না করা পর্যন্ত আমন্ত্রণটি এখানে থাকবে।',
+                  )
+                : content('Invites show up here until they’re accepted.', 'গ্রহণ না করা পর্যন্ত আমন্ত্রণ এখানে দেখাবে।')
+            }
+            action={
+              roles.length && !inviteBlocked ? (
+                <Button
+                  variant="outline"
+                  className="h-10 px-5"
+                  onClick={() => {
+                    setNotice(null)
+                    setInviting(true)
+                  }}
+                >
+                  <UserPlus aria-hidden />
+                  {content('Invite a teammate', 'সহকর্মীকে আমন্ত্রণ জানান')}
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
           <ul aria-label={content('Pending invites', 'অপেক্ষমাণ আমন্ত্রণ')} className="flex flex-col gap-2.5">
             {team.invitations.map((invite) => {

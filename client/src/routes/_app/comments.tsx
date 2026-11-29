@@ -1,11 +1,12 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
-import { ArrowUp, CheckCircle2, LoaderCircle, Search } from 'lucide-react'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { ArrowUp, CheckCircle2, FilterX, FlaskConical, LoaderCircle, MessagesSquare, Search, SearchX } from 'lucide-react'
 import { useState } from 'react'
 import { CommentRow } from '@/components/comments/comment-row'
 import { DashboardError } from '@/components/dashboard/dashboard-charts'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLanguage } from '@/hooks/use-language'
@@ -164,14 +165,49 @@ function CommentsView({ workspaceId }: { workspaceId: string }) {
               ))}
             </div>
           ) : items.length === 0 ? (
-            <Card variant="inner" className="rounded-xl px-6 py-12 text-center text-sm text-balance text-muted-foreground">
-              {Object.keys(filters).length > 0
-                ? content('No comments match these filters.', 'এই ফিল্টারে কোনো কমেন্ট নেই।')
-                : content(
-                    'No comments yet. They show up here as soon as your Pages get comments.',
-                    'এখনো কোনো কমেন্ট নেই। আপনার পেজে কমেন্ট এলেই এখানে দেখা যাবে।',
-                  )}
-            </Card>
+            Object.keys(filters).length > 0 ? (
+              <EmptyState
+                testId="comments-empty-filtered"
+                icon={SearchX}
+                title={content('Nothing matches these filters', 'এই ফিল্টারে কিছু মিলল না')}
+                body={content(
+                  'Try another status or category, or fewer words in the search. Or clear the filters to see every comment again.',
+                  'অন্য স্ট্যাটাস বা ক্যাটাগরি বেছে দেখুন, অথবা কম শব্দে খুঁজুন। কিংবা ফিল্টার মুছে আবার সব কমেন্ট দেখুন।',
+                )}
+                action={
+                  <Button className="h-10 px-5" onClick={() => void navigate({ search: {} })}>
+                    <FilterX aria-hidden />
+                    {content('Clear filters', 'ফিল্টার মুছুন')}
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                testId="comments-empty"
+                icon={MessagesSquare}
+                title={content('All quiet on your Pages', 'আপনার পেজে এখন সব শান্ত')}
+                body={
+                  <>
+                    {content(
+                      'No comments yet. New ones land here the moment they arrive, already checked by the AI. Meanwhile, see how it handles a tricky comment in the Playground.',
+                      'এখনো কোনো কমেন্ট আসেনি। নতুন কমেন্ট এলেই AI যাচাই করে এখানে দেখাবে। ততক্ষণে প্লেগ্রাউন্ডে দেখে নিন, কঠিন একটা কমেন্ট AI কীভাবে সামলায়।',
+                    )}{' '}
+                    {content('Page not connected yet?', 'পেজ এখনো কানেক্ট করেননি?')}{' '}
+                    <Link to="/pages" className="font-medium text-primary underline-offset-4 hover:underline">
+                      {content('Connect it in Pages', 'পেজ থেকে কানেক্ট করুন')}
+                    </Link>
+                  </>
+                }
+                action={
+                  <Button asChild className="h-10 px-5">
+                    <Link to="/playground">
+                      <FlaskConical aria-hidden />
+                      {content('Try the Playground', 'প্লেগ্রাউন্ডে চেষ্টা করুন')}
+                    </Link>
+                  </Button>
+                }
+              />
+            )
           ) : (
             <div className="flex flex-col gap-2.5">
               {items.map((item) => (

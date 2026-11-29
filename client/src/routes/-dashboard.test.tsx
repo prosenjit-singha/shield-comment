@@ -20,8 +20,10 @@ const copy = {
     activity: 'Comments scanned vs. auto-hidden',
     flagged: 'Blocked categories',
     intents: 'Comment intent breakdown',
-    emptyActivity: 'No comments scanned in this range',
-    emptyFlagged: 'Nothing flagged in this range',
+    emptyActivity: 'All quiet in this range',
+    emptyFlagged: 'Clean slate — nothing needed hiding',
+    checkPages: 'Check your Pages',
+    playground: 'Open the Playground',
     emptyIntents: 'No comments yet',
     scam: 'Scam / phishing',
     safe: 'Safe inquiry',
@@ -45,8 +47,10 @@ const copy = {
     activity: 'স্ক্যান করা বনাম অটো-হাইড কমেন্ট',
     flagged: 'ব্লক করা ক্যাটাগরি',
     intents: 'কমেন্টের ধরন বিশ্লেষণ',
-    emptyActivity: 'এই সময়ে কোনো কমেন্ট স্ক্যান হয়নি',
-    emptyFlagged: 'এই সময়ে কিছু চিহ্নিত হয়নি',
+    emptyActivity: 'এই সময়ে সব চুপচাপ',
+    emptyFlagged: 'সব পরিষ্কার — কিছুই হাইড করতে হয়নি',
+    checkPages: 'আপনার পেজ দেখুন',
+    playground: 'প্লেগ্রাউন্ড খুলুন',
     emptyIntents: 'এখনো কোনো কমেন্ট নেই',
     scam: 'স্ক্যাম / ফিশিং',
     safe: 'সাধারণ জিজ্ঞাসা',
@@ -133,6 +137,8 @@ describe.each(['en', 'bn'] as const)('/dashboard (%s)', (language: Language) => 
     expect(await screen.findByText(t.emptyActivity)).toBeTruthy()
     expect(screen.getByText(t.emptyFlagged)).toBeTruthy()
     expect(screen.getByText(t.emptyIntents)).toBeTruthy()
+    expect(screen.getByRole('link', { name: t.checkPages }).getAttribute('href')).toBe('/pages')
+    expect(screen.getByRole('link', { name: t.playground }).getAttribute('href')).toBe('/playground')
     expect(screen.getByTestId('activity-chart').firstElementChild?.getAttribute('aria-hidden')).toBe('true')
     expect(screen.getByTestId('flagged-chart')).toBeTruthy()
     expect(screen.getByTestId('intents-chart')).toBeTruthy()
