@@ -79,10 +79,8 @@ export function isAiContextLevel(value: unknown): value is AiContextLevel {
  * richest offered level below it, else comment only. An upgrade never raises it.
  */
 export function effectiveAiContextLevel(level: AiContextLevel, available: readonly AiContextLevel[]): AiContextLevel {
-  for (let i = AI_CONTEXT_LEVELS.indexOf(level); i > 0; i--) {
-    if (available.includes(AI_CONTEXT_LEVELS[i])) return AI_CONTEXT_LEVELS[i]
-  }
-  return 'comment_only'
+  const upToSaved = AI_CONTEXT_LEVELS.slice(1, AI_CONTEXT_LEVELS.indexOf(level) + 1)
+  return upToSaved.reverse().find((l) => available.includes(l)) ?? 'comment_only'
 }
 
 const policyPath =(workspaceId: string) => `/api/workspaces/${encodeURIComponent(workspaceId)}/moderation/policy`

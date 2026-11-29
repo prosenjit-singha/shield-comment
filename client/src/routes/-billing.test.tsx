@@ -30,6 +30,9 @@ const features: PublicPlan['features'] = {
   messengerAlerts: false,
   whiteLabelReports: false,
   prioritySupportApi: false,
+  aiContextCommentOnly: true,
+  aiContextPageName: false,
+  aiContextPostCaption: false,
 }
 
 const STARTER: PublicPlan = {

@@ -30,6 +30,7 @@ function policy(overrides: Partial<ModerationPolicy> = {}): ModerationPolicy {
     mode: 'AUTO',
     confidenceThreshold: 0.7,
     aiContextLevel: 'comment_only',
+    aiContextLevelsAvailable: ['comment_only', 'page_name', 'post_caption'],
     categories: {
       SAFE_INQUIRY: { ...rule, action: 'NONE' },
       COMPETITOR_POACH: rule,
