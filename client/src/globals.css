@@ -190,7 +190,7 @@
     --glass-edge-top: oklch(1 0 0 / 14%);
     --glass-edge-soft: oklch(1 0 0 / 6%);
     --glass-soft-top: oklch(1 0 0 / 24%);
-    --card-inner: oklch(0.275 0 0);           /* #292929, brighter than the section behind it */
+    --card-inner: oklch(0.24 0 0);            /* #1f1f1f, still brighter than the section behind it */
     --glass-shade: rgb(0 0 0 / 0.6);
     --glass-icon: var(--muted-foreground);
     --ring-pill: oklch(1 0 0 / 14%);

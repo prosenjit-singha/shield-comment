@@ -18,7 +18,7 @@ A soft, tinted page with frosted section cards floating on it. Depth comes from 
 |---|---|---|---|---|
 | 0 Page | body background | `--page` (set on `body`, fixed) | cool-to-warm gradient with a blue glow top-left and a pink glow top-right | black with the same glows at 12–14% |
 | 1 Section | groups content | `<Card>` (variant `glass`) | 40% white + `backdrop-blur-sm` | 4.5% white |
-| 2 Item | one thing inside a section | `<Card variant="inner">` | pure white | `#292929`, brighter than the section |
+| 2 Item | one thing inside a section | `<Card variant="inner">` | pure white | `#1f1f1f`, brighter than the section |
 | 2 Standalone | opaque card not inside a section (auth card, data table shell) | `<Card variant="solid">` | white | `#222222` |
 | Feature | hero / promo panels | `<Card variant="dark">`, `<Card variant="ink">` | dark in both themes, white text | same |
 | Controls on the page | icon buttons, search | `Button variant="glass"`, `glass-soft` | 20% white | 6% white |
@@ -39,7 +39,7 @@ Rules:
 | `--accent` | cyan | cyan | sparingly; not for neutral tiles |
 | `--background` | white | black `oklch(0 0 0)` | flat fallback under `--page` |
 | `--card` | white | `oklch(0.25 0 0)` | standalone opaque cards, popovers, outline buttons |
-| `--card-inner` | white | `oklch(0.275 0 0)` | item cards inside a section (`bg-card-inner`) |
+| `--card-inner` | white | `oklch(0.24 0 0)` | item cards inside a section (`bg-card-inner`) |
 | `--muted` | `#F8FAFC` | `oklch(0.29 0 0)` | table header rows, quiet fills |
 | `--muted-foreground` | slate | `oklch(0.72 0 0)` | secondary text |
 | `--border` | `#E2E8F0` | white 8% | hairlines inside opaque cards |
