@@ -30,3 +30,6 @@ dist-ssr
 
 # TanStack Start / router generator cache
 .tanstack
+
+# impeccable design-hook cache
+.impeccable/hook.cache.json

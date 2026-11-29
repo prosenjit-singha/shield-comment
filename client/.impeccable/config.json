@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/globals.css"
+        ],
+        "createdAt": "2026-11-29T14:20:55.960Z",
+        "reason": "user requested: gradient + glow text on the active sidebar label (2026-11-29 chat)"
+      }
+    ]
+  }
+}
