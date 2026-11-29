@@ -79,7 +79,17 @@ export function AppSidebar() {
         {NAV_ITEMS.map(({ to, icon: Icon, label }) => {
           const active = isActive(pathname, to)
           return (
-            <Button key={to} asChild variant={active ? 'outline' : 'ghost'} className={cn(row, active ? 'border-transparent' : 'text-(--glass-icon)')}>
+            <Button
+              key={to}
+              asChild
+              variant={active ? 'outline' : 'ghost'}
+              className={cn(
+                row,
+                active
+                  ? 'border-transparent shadow-[0_0_0_1px_color-mix(in_oklch,var(--primary)_35%,transparent),0_8px_24px_-6px_color-mix(in_oklch,var(--primary)_60%,transparent)] [&_svg]:text-primary'
+                  : 'text-(--glass-icon)',
+              )}
+            >
               {/* ponytail: native title as the rail tooltip; swap for ui/tooltip if the delay bothers anyone */}
               <Link to={to} activeOptions={{ includeSearch: false }} title={collapsed ? label(content) : undefined}>
                 <Icon strokeWidth={2.2} aria-hidden />
