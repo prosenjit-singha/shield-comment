@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import { Dialog as DialogPrimitive } from "radix-ui"
+import { Dialog as DialogPrimitive } from "@animate-ui/react/primitives/radix-ui"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
@@ -64,7 +64,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-200 data-[state=closed]:ease-[cubic-bezier(0.5,1,0.89,1)] ease-[cubic-bezier(0.23,1,0.32,1)] fixed inset-0 isolate z-50 bg-foreground/20 supports-backdrop-filter:backdrop-blur-sm",
+        "data-[state=closed]:ease-[cubic-bezier(0.5,1,0.89,1)] ease-[cubic-bezier(0.23,1,0.32,1)] fixed inset-0 isolate z-50 bg-foreground/20 supports-backdrop-filter:backdrop-blur-sm",
         className
       )}
       {...props}
@@ -86,7 +86,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-80 data-[state=open]:duration-250 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-90 data-[state=closed]:duration-200 data-[state=closed]:ease-[cubic-bezier(0.5,1,0.89,1)] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:zoom-in-100 motion-reduce:zoom-out-100 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground shadow-2xl ring-1 ring-foreground/5 outline-none sm:max-w-sm",
+          "data-[state=open]:duration-250 data-[state=closed]:ease-[cubic-bezier(0.5,1,0.89,1)] ease-[cubic-bezier(0.23,1,0.32,1)] fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground shadow-2xl ring-1 ring-foreground/5 outline-none sm:max-w-sm",
           className
         )}
         {...props}
