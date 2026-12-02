@@ -96,6 +96,7 @@ function MessageField({
   error,
   onChange,
   disabled,
+  placeholder,
 }: {
   id: string
   label: string
@@ -103,6 +104,7 @@ function MessageField({
   error: string | null
   onChange: (value: string) => void
   disabled?: boolean
+  placeholder?: string
 }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -112,6 +114,7 @@ function MessageField({
       <textarea
         id={id}
         rows={4}
+        placeholder={placeholder}
         value={value}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
@@ -210,6 +213,7 @@ export function NewTicketForm({
             </label>
             <Input
               id={`${id}-subject`}
+              placeholder={content('e.g. Comments are not being hidden', 'যেমন: কমেন্ট লুকানো হচ্ছে না')}
               value={subject}
               maxLength={SUBJECT_MAX}
               aria-invalid={show(errors.subject) ? true : undefined}
@@ -218,7 +222,7 @@ export function NewTicketForm({
             />
             {show(errors.subject) ? <span className="text-xs text-destructive">{errors.subject}</span> : null}
           </div>
-          <MessageField id={`${id}-body`} label={content('Message', 'মেসেজ')} value={body} error={show(errors.body)} onChange={setBody} />
+          <MessageField id={`${id}-body`} label={content('Message', 'মেসেজ')} placeholder={content('Tell us what happened and what you expected…', 'কী হয়েছে এবং আপনি কী আশা করেছিলেন, লিখুন…')} value={body} error={show(errors.body)} onChange={setBody} />
           <AttachmentPicker picked={picked} />
           {create.isError ? <WriteError kind="create-error" error={create.error} /> : null}
           <div className="flex flex-wrap justify-end gap-2">
@@ -265,7 +269,7 @@ function ReplyBox({ workspaceId, ticket }: { workspaceId: string; ticket: Ticket
   return (
     <Card variant="inner" className="rounded-xl p-4">
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <MessageField id={`${id}-reply`} label={content('Your reply', 'আপনার উত্তর')} value={body} error={error} onChange={setBody} />
+        <MessageField id={`${id}-reply`} label={content('Your reply', 'আপনার উত্তর')} placeholder={content('Write your reply…', 'আপনার উত্তর লিখুন…')} value={body} error={error} onChange={setBody} />
         {ticket.status === 'RESOLVED' ? (
           <p className="text-xs text-muted-foreground">
             {content('This ticket is resolved. Replying opens it again.', 'এই টিকিটটি সমাধান হয়েছে। উত্তর দিলে এটি আবার খুলবে।')}

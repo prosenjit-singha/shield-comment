@@ -704,6 +704,7 @@ function CheckoutPanel({
           <div className="flex gap-2">
             <Input
               id={couponId}
+              placeholder={content('e.g. EID2026', 'যেমন: EID2026')}
               value={code}
               maxLength={64}
               autoComplete="off"

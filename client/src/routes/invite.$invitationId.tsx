@@ -172,6 +172,7 @@ function SignedOut({ invitationId }: { invitationId: string }) {
         <fieldset className="flex flex-col gap-4" disabled={signUp.isPending}>
           <FormField
             id="name"
+            placeholder={content('e.g. Rahim Uddin', 'যেমন: রহিম উদ্দিন')}
             label={content('Your name', 'আপনার নাম')}
             autoComplete="name"
             value={values.name}
@@ -180,6 +181,7 @@ function SignedOut({ invitationId }: { invitationId: string }) {
           />
           <FormField
             id="email"
+            placeholder={content('you@example.com', 'you@example.com')}
             label={content('Email', 'ইমেইল')}
             type="email"
             autoComplete="email"
@@ -191,6 +193,7 @@ function SignedOut({ invitationId }: { invitationId: string }) {
           />
           <FormField
             id="password"
+            placeholder={content('Create a strong password', 'একটি শক্ত পাসওয়ার্ড দিন')}
             label={content('Password', 'পাসওয়ার্ড')}
             type="password"
             autoComplete="new-password"

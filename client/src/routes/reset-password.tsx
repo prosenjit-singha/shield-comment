@@ -98,6 +98,7 @@ function ResetPasswordPage() {
           <fieldset className="flex flex-col gap-4" disabled={reset.isPending}>
             <FormField
               id="password"
+              placeholder={content('Create a strong password', 'একটি শক্ত পাসওয়ার্ড দিন')}
               label={content('New password', 'নতুন পাসওয়ার্ড')}
               type="password"
               autoComplete="new-password"
@@ -108,6 +109,7 @@ function ResetPasswordPage() {
             />
             <FormField
               id="confirmPassword"
+              placeholder={content('Type it again', 'আবার লিখুন')}
               label={content('Confirm new password', 'নতুন পাসওয়ার্ড আবার লিখুন')}
               type="password"
               autoComplete="new-password"

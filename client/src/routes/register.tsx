@@ -112,6 +112,7 @@ function RegisterPage() {
         <fieldset className="flex flex-col gap-4" disabled={signUp.isPending}>
           <FormField
             id="name"
+            placeholder={content('e.g. Rahim Uddin', 'যেমন: রহিম উদ্দিন')}
             label={content('Your name', 'আপনার নাম')}
             autoComplete="name"
             value={values.name}
@@ -120,6 +121,7 @@ function RegisterPage() {
           />
           <FormField
             id="businessName"
+            placeholder={content('e.g. Dhaka Fashion House', 'যেমন: ঢাকা ফ্যাশন হাউস')}
             label={content('Business name', 'ব্যবসার নাম')}
             autoComplete="organization"
             value={values.businessName}
@@ -129,6 +131,7 @@ function RegisterPage() {
           />
           <FormField
             id="email"
+            placeholder={content('you@example.com', 'you@example.com')}
             label={content('Email', 'ইমেইল')}
             type="email"
             autoComplete="email"
@@ -139,6 +142,7 @@ function RegisterPage() {
           />
           <FormField
             id="password"
+            placeholder={content('Create a strong password', 'একটি শক্ত পাসওয়ার্ড দিন')}
             label={content('Password', 'পাসওয়ার্ড')}
             type="password"
             autoComplete="new-password"

@@ -238,6 +238,7 @@ export function PlanEditorCard({
                     id={`${id}-${key}`}
                     inputMode="numeric"
                     autoComplete="off"
+                    placeholder="e.g. 10"
                     value={draft.limits[key]}
                     onChange={(e) => setLimit(key, e.target.value)}
                     aria-invalid={errors.limits[key] !== undefined || undefined}

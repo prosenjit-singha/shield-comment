@@ -189,6 +189,7 @@ function AlertSettingsForm({
           <Label htmlFor={thresholdId}>{content('Alert after this many scam comments in 60 minutes', '৬০ মিনিটে এতগুলো স্ক্যাম কমেন্ট হলে অ্যালার্ট')}</Label>
           <Input
             id={thresholdId}
+            placeholder={content('e.g. 5', 'যেমন: ৫')}
             type="number"
             inputMode="numeric"
             min={MIN_SPIKE_THRESHOLD}

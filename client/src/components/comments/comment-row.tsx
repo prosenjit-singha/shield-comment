@@ -247,12 +247,13 @@ export function CommentRow({
                 <Label htmlFor={replyId}>{content('Reply', 'উত্তর')}</Label>
                 <textarea
                   id={replyId}
+                  placeholder={content('Write a friendly reply…', 'একটি সুন্দর উত্তর লিখুন…')}
                   rows={4}
                   value={replyText}
                   aria-invalid={replyError ? true : undefined}
                   aria-describedby={`${replyId}-count`}
                   onChange={(event) => setReplyText(event.target.value)}
-                  className="w-full rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-xs dark:bg-input/30 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+                  className="w-full rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground dark:bg-input/30 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
                 />
                 <p id={`${replyId}-count`} className="text-right text-xs text-muted-foreground">
                   {language === 'bn'

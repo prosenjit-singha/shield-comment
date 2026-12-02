@@ -259,6 +259,7 @@ function PromotionForm({ promotion, onClose }: { promotion: AdminPromotion | nul
                 id={`${id}-value`}
                 inputMode="numeric"
                 autoComplete="off"
+                placeholder={draft.discountType === 'PERCENT' ? 'e.g. 20' : 'e.g. 500'}
                 value={draft.discountValue}
                 onChange={(e) => set({ discountValue: e.target.value })}
                 aria-invalid={errors.discountValue ? true : undefined}
@@ -297,6 +298,7 @@ function PromotionForm({ promotion, onClose }: { promotion: AdminPromotion | nul
                       id={`${id}-months`}
                       inputMode="numeric"
                       autoComplete="off"
+                      placeholder="e.g. 3"
                       value={draft.durationMonths}
                       onChange={(e) => set({ durationMonths: e.target.value })}
                       aria-invalid={errors.durationMonths ? true : undefined}

@@ -86,6 +86,7 @@ function LimitForm({ settings }: { settings: PlatformSettings }) {
           min={0}
           max={PLAYGROUND_DAILY_LIMIT_MAX}
           step={1}
+          placeholder="e.g. 20"
           value={value}
           onChange={(e) => {
             setValue(e.target.value)

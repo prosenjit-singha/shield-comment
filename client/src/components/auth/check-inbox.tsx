@@ -97,6 +97,7 @@ export function ResendVerification({ email: fixedEmail }: { email?: string }) {
       {fixedEmail === undefined && (
         <FormField
           id="resend-email"
+          placeholder={content('you@example.com', 'you@example.com')}
           label={content('Email', 'ইমেইল')}
           type="email"
           autoComplete="email"

@@ -61,6 +61,7 @@ function ForgotPasswordPage() {
           <fieldset className="flex flex-col gap-4" disabled={request.isPending}>
             <FormField
               id="email"
+              placeholder={content('you@example.com', 'you@example.com')}
               label={content('Email', 'ইমেইল')}
               type="email"
               autoComplete="email"

@@ -139,6 +139,7 @@ function LoginPage() {
         <fieldset className="flex flex-col gap-4" disabled={signIn.isPending}>
           <FormField
             id="email"
+            placeholder={content('you@example.com', 'you@example.com')}
             label={content('Email', 'ইমেইল')}
             type="email"
             autoComplete="username"
@@ -150,6 +151,7 @@ function LoginPage() {
           />
           <FormField
             id="password"
+            placeholder={content('Enter your password', 'আপনার পাসওয়ার্ড লিখুন')}
             label={content('Password', 'পাসওয়ার্ড')}
             type="password"
             autoComplete="current-password"

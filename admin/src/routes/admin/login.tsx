@@ -171,6 +171,7 @@ function LoginPage() {
                     autoComplete="username"
                     autoFocus
                     required
+                    placeholder="admin@example.com"
                     className="h-10"
                     aria-invalid={badCredentials || undefined}
                     value={email}
@@ -187,6 +188,7 @@ function LoginPage() {
                     type="password"
                     autoComplete="current-password"
                     required
+                    placeholder="Enter your password"
                     className="h-10"
                     aria-invalid={badCredentials || undefined}
                     aria-describedby={signIn.error ? 'sign-in-error' : undefined}

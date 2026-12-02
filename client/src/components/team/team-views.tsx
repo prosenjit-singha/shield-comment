@@ -548,6 +548,7 @@ function InviteDialog({
             </label>
             <Input
               id={`${id}-email`}
+              placeholder={content('teammate@example.com', 'teammate@example.com')}
               type="email"
               autoComplete="off"
               value={email}
@@ -837,13 +838,14 @@ function TransferDialog({
           ) : method.data.method === 'password' ? (
             <>
               {field('password', content('Current password', 'বর্তমান পাসওয়ার্ড'), (props) => (
-                <Input {...props} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-10 px-4" />
+                <Input {...props} type="password" autoComplete="current-password" placeholder={content('Enter your password', 'আপনার পাসওয়ার্ড লিখুন')} value={password} onChange={(event) => setPassword(event.target.value)} className="h-10 px-4" />
               ))}
               {field('passwordConfirm', content('Current password again', 'বর্তমান পাসওয়ার্ড আবার'), (props) => (
                 <Input
                   {...props}
                   type="password"
                   autoComplete="current-password"
+                  placeholder={content('Type it again', 'আবার লিখুন')}
                   value={passwordConfirm}
                   onChange={(event) => setPasswordConfirm(event.target.value)}
                   className="h-10 px-4"
@@ -882,6 +884,7 @@ function TransferDialog({
                       inputMode="numeric"
                       autoComplete="one-time-code"
                       maxLength={6}
+                      placeholder="123456"
                       value={code}
                       onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
                       className="h-10 px-4 tracking-widest tabular-nums"
