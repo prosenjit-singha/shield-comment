@@ -3,7 +3,7 @@
 Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committed. Resume with `/orchestration --continue`. No secrets here.
 
 ## Run
-- Scope: **TT-PLAN only** = plan the "link TikTok ad account" feature for the client app (user, 2026-12-02: `/orchestration create a plan to implement link "tiktok ad account" feature to our client module.`). Pause after it for the plan's open decisions.
+- Scope: **TT-PLAN, then TT-DROP** = plan the "link TikTok ad account" feature (user, 2026-12-02), then drop it: no ad-comment webhook, user chose Meta only (chat, 2026-12-02).
 - Sub-agent reads: AGENTS.md, MEMORY.md, TASKS.md header + IL section (the model), `docs/plans/2026-11-25-instagram-login.md`, the Meta connection code it names, TikTok API for Business docs (web).
 - Standing approvals: docs only (plan file, TASKS.md, MEMORY.md, journal). No code, no `admin/`/`client/` change, no live TikTok calls, no account sign-ups.
 - Row cap per session: 10 · Budget stop: 400k (est.)
@@ -11,42 +11,14 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Previous runs (Modules 3–9, PW, PR, IL-T0 paused, M9-T14b/c/d): see `## Log` and git history.
 
 ## State
-verified TT-PLAN (cf9b043) · paused: needs decision TT-D1…TT-D6 + 👤 TikTok for Business developer app/keys before TT-T0 (run scope TT-PLAN done)
+dispatched TT-DROP (2026-12-02) · commit: "docs(plan): drop TikTok ad accounts, Meta only (TT-DROP)"
 
 ## Resume
-`/orchestration --continue` (asks TT-D1…TT-D6 and whether the TikTok developer app + `.env` keys are ready; widen the scope, e.g. "until TT-GATE", in your reply)
+`/orchestration --continue`
 
-## Next prompt (TT-T0)
+## Next prompt
 
-PRE-CHECK: needs user decisions TT-D1, TT-D2, TT-D3, TT-D4, TT-D5, TT-D6 before dispatch (plan `docs/plans/2026-12-02-tiktok-ads.md` §3; recommended = (a) each). TT-T0 is also a 👤 row: the user must first create the TikTok for Business developer account + app (plan §4.9 steps 1–4) and put `TIKTOK_APP_ID`, `TIKTOK_APP_SECRET`, `TIKTOK_OAUTH_REDIRECT_URI` into the local `.env` (never in chat or git). Ask before dispatch whether that is done; if not, pause the run.
-
-You are doing exactly ONE task row, **TT-T0** (agent spike part; the user part must already be done), in the ShieldComment BD repo at `D:\Personal\Projects\shield-comment` (Windows 11; use the Bash tool with `/d/Personal/Projects/shield-comment` paths, Node 24, npm 11, Docker Desktop). Work directly; do not spawn sub-agents. Be token-lean: don't read the whole docs/ folder. MEMORY.md and TASKS.md are large: use `grep -n` / `sed -n` / `cut -c`, never read them whole.
-
-**Read first (only these)**
-1. `AGENTS.md`.
-2. `docs/progress/MEMORY.md`: the "TikTok ad accounts (TT …)" line (`grep -n TikTok`).
-3. `docs/progress/TASKS.md`: lines 1–4 and the "TikTok ad accounts (TT)" section (TT-T0 row + decisions line).
-4. `docs/plans/2026-12-02-tiktok-ads.md` (all; §2 is the checklist).
-5. No app code needed. TikTok SDK docs for request shapes: `https://raw.githubusercontent.com/tiktok/tiktok-business-api-sdk/main/python_sdk/docs/CommentsApi.md`, `.../AuthenticationApi.md` and the `*Body.md` models.
-
-**Recorded decisions:** TT-D0a "Link + moderate" and TT-D0b "Counts as a Page" (user, 2026-12-02). TT-D1…TT-D6: copy the user's answers here when the orchestrator records them.
-
-**Task (TT-T0): confirm the TikTok API for Business facts**
-- Using the user's app keys from the local `.env` (read them into shell variables; never print, log or commit them), the user's own authorized advertiser (sandbox or a real test ad), run read-mostly calls with `curl`: build the auth URL (F4) and have the user approve it in their browser, exchange the `auth_code` (F2), `oauth2/advertiser/get` (F3), `comment/list` (F7: date format, max range, `search_field` values, max `page_size`, response fields), then on ONE comment the user names on their own test ad: hide → unhide (F8 operation values), one reply (F9) and delete that reply (F10), plus delete on a viewer's comment only if the user agrees (F10). Note error bodies for a bad token, a bad param and (if seen) rate limiting (F14). Check the portal once for any comment webhook (F13), the sandbox base URL (F15), a revoke endpoint (F16) and id formats (F17).
-- Write each answer into plan §2 (status → "confirmed (TT-T0)" or corrected) and any design change into plan §4 / TASKS.md rows. Never paste tokens, auth codes, app secret or personal data from comments into docs; use made-up example values.
-- No code, no tests.
-
-**Rules:** docs only (plan, TASKS.md, MEMORY.md, journal). Calls only against the user's own app + advertiser, only the actions listed above, nothing on other advertisers' content. No account sign-ups by the agent. Never stop or kill the user's processes.
-
-**Verify:** `CHECKS: docs only`; `git show --stat HEAD` lists only docs files.
-
-**If a decision is missing:** if TT-T0 answers change a TT-D option (e.g. delete works → TT-D3 c becomes possible, tokens expire → refresh row), report `STATUS: done` and list the question under DECISION NEEDED.
-
-**Finish (in this order)**
-1. TASKS.md: TT-T0 → `✅ <date>` + notes; Verification log entry at the TOP of `## Verification log`. MEMORY.md: update the TikTok line with the confirmed key facts (token lifetime, poll params, delete) and point "Next" at TT-T1.
-2. Journal: one `## Log` line; `- TT-T0: …` under `## Choices to confirm`; replace this section with `## Next prompt (TT-T1)` in the contract format (`.claude/skills/orchestration/subagent-prompt.md`).
-3. Commit everything, journal included: `docs(plan): confirm TikTok API facts (TT-T0)` + optional 2–4 bullets, last line the Co-Authored-By trailer from the dispatch message.
-4. Return the report in the contract format.
+RUN COMPLETE
 
 ## Parked prompt (IL-T0)
 
@@ -547,6 +519,7 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 (user, question tool): extend the run to M9-T14c → "Yes, run M9-T14c now"; admin/ label-map edit → "Yes, this row".
 - 2026-11-25 (user, next-step box after M9-T14c): "Yes, deploy + re-check" → run M9-T14d (staging deploy backend + admin, sandbox cancel + fail re-check).
 - 2026-12-02 TT-PLAN (user, question tool): scope → "Link + moderate (Recommended)"; plan slot → "Counts as a Page (Recommended)".
+- 2026-12-02 TT-DROP (user, chat, after TT-PLAN): "If tiktok don't have webhook if we need manual pooling in our backend then leave as it is we will work only with meta products such as facebook and instagram only." → plan F13 = no webhook → TikTok dropped; TT-D1…D6 not asked.
 
 ## Log
 - 2026-11-18 M3-T8 ✅ 1e341c6 · client 131 · login + register, workspaceName via fetchOptions.body
@@ -713,3 +686,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T14c ✅ 2a24d57 · backend build ✅ · tsc ✅ · unit 2652/2652 (was 2650) · e2e 1380/1380 (was 1378) · lint ✅ · prettier ✅ · admin build ✅ · test 466/466 (was 465) · lint ✅ · failed/cancelled/expired/unattempted IPNs without val_id close the PENDING row; new non-failed ALREADY_CLOSED outcome, no A4 rows for them
 - 2026-11-25 M9-T14d ✅ 38c9f90 · smoke 12/12 before + after · api v7 + admin v2 deployed · sandbox cancel `SCjuige3rgoQqCg3N7` + fail `SCdI8OlEaj7KxgKQAC`: IPN 200 → CANCELLED/FAILED, return → ALREADY_CLOSED, A4 0 for them · old exploration PENDINGs expired.
 - 2026-12-02 TT-PLAN ✅ cf9b043 · docs only · plan `docs/plans/2026-12-02-tiktok-ads.md` + TASKS.md section TT (12 rows) · polling (no ad-comment webhook) · open TT-D1…TT-D6, next TT-T0 (👤 TikTok developer app first)
+- 2026-12-02 TT-DROP ✅ · docs only · TikTok dropped, Meta only

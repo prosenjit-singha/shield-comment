@@ -1,5 +1,7 @@
 # Plan: link a TikTok ad account and moderate its ad comments
 
+**Status: dropped 2026-12-02 (TT-DROP).** No ad-comment webhook (F13) → would need backend polling; the user chose Meta (Facebook + Instagram) only. Kept as research.
+
 Status: **draft 2026-12-02 (TT-PLAN).** TT-D0a "Link + moderate" and TT-D0b "Counts as a Page" answered by the user 2026-12-02. **TT-D1…TT-D6 are open (§3).** Row prefix: **TT**. Rows are in `docs/progress/TASKS.md` § "TikTok ad accounts (TT)". Start at **TT-T0** once the decisions are answered.
 
 ---
