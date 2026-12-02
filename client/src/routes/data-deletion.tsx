@@ -39,6 +39,13 @@ function DataDeletionPage() {
   const { content } = useLanguage()
   return (
     <AuthScreen
+      aside={{
+        heading: content('Your data, your call.', 'আপনার ডেটা, আপনার সিদ্ধান্ত।'),
+        text: content(
+          'Track a Facebook data deletion request here. We remove what you asked us to and tell you when it is done.',
+          'এখানে ফেসবুক ডেটা মুছে ফেলার অনুরোধের অবস্থা দেখুন। আপনি যা চেয়েছেন আমরা তা মুছে ফেলি এবং শেষ হলে জানাই।',
+        ),
+      }}
       title={content('Data deletion request', 'ডেটা মুছে ফেলার অনুরোধ')}
       description={content(
         'The status of your request to delete your Facebook data from ShieldComment BD.',

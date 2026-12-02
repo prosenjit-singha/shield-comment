@@ -78,6 +78,13 @@ function ResetPasswordPage() {
 
   return (
     <AuthScreen
+      aside={{
+        heading: content('A fresh start, one strong password away.', 'একটি শক্ত পাসওয়ার্ডেই নতুন শুরু।'),
+        text: content(
+          'Choose something only you know. Moderation keeps running in the background the whole time.',
+          'এমন কিছু বেছে নিন যা শুধু আপনি জানেন। পুরো সময় মডারেশন পেছনে চলতেই থাকবে।',
+        ),
+      }}
       title={content('Choose a new password', 'নতুন পাসওয়ার্ড বেছে নিন')}
       description={content(
         'You’ll be logged out everywhere, then you can log in with the new password.',

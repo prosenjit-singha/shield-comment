@@ -19,6 +19,13 @@ export function CheckInbox({ email, reason, footer }: { email: string; reason: '
   const { content } = useLanguage()
   return (
     <AuthScreen
+      aside={{
+        heading: content('Almost there. Just one click left.', 'প্রায় হয়ে গেছে। শুধু একটি ক্লিক বাকি।'),
+        text: content(
+          'Verifying your email keeps your workspace safe. After that, connect your first Page and we start guarding it.',
+          'ইমেইল যাচাই করলে আপনার ওয়ার্কস্পেস নিরাপদ থাকে। এরপর প্রথম পেজ যুক্ত করুন, আমরা পাহারা শুরু করব।',
+        ),
+      }}
       title={content('Check your inbox', 'আপনার ইনবক্স দেখুন')}
       description={
         reason === 'sign-up'

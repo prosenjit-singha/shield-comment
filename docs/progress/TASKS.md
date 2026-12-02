@@ -556,8 +556,10 @@ User request 2026-11-29: the `/pages` AI analysis levels follow the plan (Starte
 | TT-T9 | 👤 user step — live TikTok test on staging with an approved app and a real test ad: scam → hidden within one poll interval, question → auto-reply as the ad identity, revoke on TikTok → Reconnect pill + alert. | ➖ dropped | Done when: the three checks pass; latencies logged. |
 | TT-GATE | All TT rows ✅, backend + client + admin suites green, Facebook Page live test re-run unchanged. | ➖ dropped | |
 | TT-DROP | Drop TikTok: no ad-comment webhook, Meta only (user). | ✅ | Done 2026-12-02. Docs only. Plan kept as research; TT-T0…T9 + TT-GATE set to ➖ dropped. |
+| UI-AUTH | Client auth redesign (user): `AuthScreen` = rounded glass frame over React Bits **GhostFibers** (`src/components/ghost-fibers/`, verbatim JS + CSS + `.d.ts`; glow on dark, ink `lightMode` on light), brand + per-screen `aside` copy left, glass form card right, language pill + legal links bottom-left. | ✅ | Done 2026-12-02. All 7 auth screens pass their own `aside`. |
 
 ## Verification log
+- 2026-12-02 UI-AUTH: client `tsc` ✅ · `npx vitest run` 1147/1147 (register legal-link test scoped to the form: footer now repeats the links) · Docker client rebuilt · built-in browser `/login` 1024 px dark + light, `/register` 375 px light: layout as the reference, no horizontal scroll.
 - 2026-12-02 TT-DROP: docs only · TikTok dropped (no ad-comment webhook) · Meta only
 - 2026-12-02 TT-PLAN (TikTok ad accounts plan): docs only · plan + 12 rows (TT-PLAN, TT-T0…T9, TT-GATE) · no ad-comment webhook → polling · open decisions TT-D1…TT-D6
 - 2026-11-30 AI-T1 + AR-T1…T3 staging deploy: health 200 ×3 before · migrations 0048–0051 applied (`ep-morning-meadow-a17o9g0x`) · api v8, app v8, admin v3 · health 200 ×3 after · staging `/api/plans` flags Starter 1 / Growth 2 / Pro 3 levels · smoke not run (Windows has no `e2e/node_modules` / Playwright browser) · `/pages` card not opened on staging (login)

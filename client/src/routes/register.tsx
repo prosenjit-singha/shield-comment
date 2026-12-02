@@ -99,6 +99,13 @@ function RegisterPage() {
         'Protect your Facebook and Instagram ads from scam comments.',
         'আপনার ফেসবুক ও ইনস্টাগ্রাম অ্যাডকে স্ক্যাম কমেন্ট থেকে সুরক্ষিত রাখুন।',
       )}
+      aside={{
+        heading: content('Stop scams before your customers see them.', 'কাস্টমার দেখার আগেই স্ক্যাম থামান।'),
+        text: content(
+          'Connect your Facebook Page in minutes. Fake bKash numbers, competitor links and abuse get hidden automatically, around the clock.',
+          'কয়েক মিনিটে আপনার ফেসবুক পেজ যুক্ত করুন। ভুয়া বিকাশ নম্বর, প্রতিযোগীর লিংক আর গালাগালি দিনরাত নিজে থেকেই লুকানো হবে।',
+        ),
+      }}
       footer={
         <p>
           {content('Already have an account?', 'আগে থেকেই অ্যাকাউন্ট আছে?')}{' '}

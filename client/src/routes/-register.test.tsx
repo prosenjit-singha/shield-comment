@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { callsTo, fetchMock, json, mockApi, renderAuthRoute } from '@/test/auth-routes'
 
@@ -202,9 +202,11 @@ describe.each(['en', 'bn'] as const)('/register (%s)', (language) => {
   it('says that creating an account accepts the Terms and Privacy Policy, linked (M9-T7)', async () => {
     mockApi({})
     renderAuthRoute('/register', language)
-    const terms = await screen.findByRole('link', { name: LEGAL_LINKS[language].terms[0] })
+    // The page footer repeats the legal links, so look inside the form's agreement sentence.
+    const form = within((await screen.findByRole('button', { name: t.submit })).closest('form')!)
+    const terms = form.getByRole('link', { name: LEGAL_LINKS[language].terms[0] })
     expect(terms.getAttribute('href')).toBe(LEGAL_LINKS[language].terms[1])
-    expect(screen.getByRole('link', { name: LEGAL_LINKS[language].privacy[0] }).getAttribute('href')).toBe(LEGAL_LINKS[language].privacy[1])
+    expect(form.getByRole('link', { name: LEGAL_LINKS[language].privacy[0] }).getAttribute('href')).toBe(LEGAL_LINKS[language].privacy[1])
     expect(terms.closest('p')?.textContent).toBe(
       language === 'en'
         ? 'By creating an account you agree to our Terms of Service and Privacy Policy.'

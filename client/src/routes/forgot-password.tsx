@@ -39,6 +39,13 @@ function ForgotPasswordPage() {
 
   return (
     <AuthScreen
+      aside={{
+        heading: content('Locked out? It happens to the best of us.', 'লক হয়ে গেছেন? এমন সবারই হয়।'),
+        text: content(
+          'We will email you a secure link. Your Pages stay protected while you reset.',
+          'আমরা আপনাকে একটি নিরাপদ লিংক ইমেইল করব। রিসেট করার সময়ও আপনার পেজ সুরক্ষিত থাকবে।',
+        ),
+      }}
       title={content('Reset your password', 'পাসওয়ার্ড রিসেট করুন')}
       description={content(
         'Enter your account email and we’ll send you a link to choose a new password.',

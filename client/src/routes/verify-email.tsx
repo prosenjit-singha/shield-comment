@@ -37,6 +37,13 @@ function VerifyEmailPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { content } = useLanguage()
+  const verifyAside = {
+    heading: content('One link between you and calmer comments.', 'শান্ত কমেন্ট থেকে আপনি মাত্র একটি লিংক দূরে।'),
+    text: content(
+      'Once your email is verified you can connect a Facebook Page and let ShieldComment start moderating.',
+      'ইমেইল যাচাই হলেই ফেসবুক পেজ যুক্ত করে ShieldComment-কে মডারেশন শুরু করতে দিতে পারবেন।',
+    ),
+  }
   const started = useRef(false)
 
   const verify = useMutation<Verified, AuthError, string>({
@@ -75,6 +82,7 @@ function VerifyEmailPage() {
   if (verify.data?.next === 'log-in' || verify.data?.next === 'open-invite') {
     return (
       <AuthScreen
+        aside={verifyAside}
         title={content('Email verified', 'ইমেইল যাচাই হয়েছে')}
         description={
           verify.data.next === 'log-in'
@@ -103,6 +111,7 @@ function VerifyEmailPage() {
   if (!token || verify.error?.kind === 'invalid-token') {
     return (
       <AuthScreen
+        aside={verifyAside}
         title={content('This link doesn’t work', 'এই লিংকটি কাজ করছে না')}
         description={content(
           'Verification links work once, for 1 hour. Enter your email and we’ll send a new one.',
@@ -124,7 +133,8 @@ function VerifyEmailPage() {
 
   if (verify.error) {
     return (
-      <AuthScreen 
+      <AuthScreen
+        aside={verifyAside}
         title={content('We couldn’t verify your email', 'ইমেইল যাচাই করা যায়নি')}
         description={content('The link may still work. Try again.', 'লিংকটি হয়তো এখনও কাজ করবে। আবার চেষ্টা করুন।')}
         footer={loginLink}
@@ -141,6 +151,7 @@ function VerifyEmailPage() {
 
   return (
     <AuthScreen
+      aside={verifyAside}
       title={content('Verifying your email…', 'ইমেইল যাচাই হচ্ছে…')}
       description={content('This takes a second.', 'এক মুহূর্ত অপেক্ষা করুন।')}
       footer={null}

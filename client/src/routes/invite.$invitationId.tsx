@@ -82,6 +82,13 @@ function InviteFrame({ footer, children }: { footer: ReactNode; children: ReactN
   const { content } = useLanguage()
   return (
     <AuthScreen
+      aside={{
+        heading: content('Your team is one step away.', 'আপনার টিম মাত্র এক ধাপ দূরে।'),
+        text: content(
+          'Join the workspace to review hidden comments, reply to customers and share the moderation load.',
+          'ওয়ার্কস্পেসে যোগ দিয়ে লুকানো কমেন্ট দেখুন, কাস্টমারকে উত্তর দিন আর মডারেশনের কাজ ভাগ করে নিন।',
+        ),
+      }}
       title={content('You’ve been invited to a workspace', 'আপনাকে একটি ওয়ার্কস্পেসে আমন্ত্রণ জানানো হয়েছে')}
       description={content(
         'Join your team on ShieldComment to keep scam comments off your ads.',
