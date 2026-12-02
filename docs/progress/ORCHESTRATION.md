@@ -7,14 +7,14 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Sub-agent reads: AGENTS.md, MEMORY.md, TASKS.md header + IL section (the model), `docs/plans/2026-11-25-instagram-login.md`, the Meta connection code it names, TikTok API for Business docs (web).
 - Standing approvals: docs only (plan file, TASKS.md, MEMORY.md, journal). No code, no `admin/`/`client/` change, no live TikTok calls, no account sign-ups.
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #23 (2026-12-02) · rows this session: 0 · estimate: 40k
+- Session: #23 (2026-12-02) · rows this session: 1 · estimate: 50k
 - Previous runs (Modules 3–9, PW, PR, IL-T0 paused, M9-T14b/c/d): see `## Log` and git history.
 
 ## State
-dispatched TT-PLAN (2026-12-02) · commit: "docs(plan): plan TikTok ad account link and moderation (TT-PLAN)"
+verified TT-PLAN (cf9b043) · paused: needs decision TT-D1…TT-D6 + 👤 TikTok for Business developer app/keys before TT-T0 (run scope TT-PLAN done)
 
 ## Resume
-`/orchestration --continue`
+`/orchestration --continue` (asks TT-D1…TT-D6 and whether the TikTok developer app + `.env` keys are ready; widen the scope, e.g. "until TT-GATE", in your reply)
 
 ## Next prompt (TT-T0)
 
@@ -712,4 +712,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T14b ✅ dc9bf43 · smoke 12/12 before + after · user steps answered (panel: success IPN only simulated; Finding 1 → M9-T14c) · sandbox upgrade Growth → Pro ৳2,600 PAID `SC-2026-00001` via return + VALID, cancel/fail IPN 200 → CANCELLED/FAILED · docs only; next prompt = M9-T14c (needs scope approval).
 - 2026-11-25 M9-T14c ✅ 2a24d57 · backend build ✅ · tsc ✅ · unit 2652/2652 (was 2650) · e2e 1380/1380 (was 1378) · lint ✅ · prettier ✅ · admin build ✅ · test 466/466 (was 465) · lint ✅ · failed/cancelled/expired/unattempted IPNs without val_id close the PENDING row; new non-failed ALREADY_CLOSED outcome, no A4 rows for them
 - 2026-11-25 M9-T14d ✅ 38c9f90 · smoke 12/12 before + after · api v7 + admin v2 deployed · sandbox cancel `SCjuige3rgoQqCg3N7` + fail `SCdI8OlEaj7KxgKQAC`: IPN 200 → CANCELLED/FAILED, return → ALREADY_CLOSED, A4 0 for them · old exploration PENDINGs expired.
-- 2026-12-02 TT-PLAN ✅ · docs only · plan `docs/plans/2026-12-02-tiktok-ads.md` + TASKS.md section TT (12 rows) · polling (no ad-comment webhook) · open TT-D1…TT-D6, next TT-T0 (👤 TikTok developer app first)
+- 2026-12-02 TT-PLAN ✅ cf9b043 · docs only · plan `docs/plans/2026-12-02-tiktok-ads.md` + TASKS.md section TT (12 rows) · polling (no ad-comment webhook) · open TT-D1…TT-D6, next TT-T0 (👤 TikTok developer app first)
