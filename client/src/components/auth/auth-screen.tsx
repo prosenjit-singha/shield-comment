@@ -53,7 +53,8 @@ export function AuthScreen({
   }
   return (
     <main className="min-h-svh p-2 sm:p-3">
-      <div className="glass relative isolate flex min-h-[calc(100svh-1rem)] flex-col overflow-hidden rounded-3xl sm:min-h-[calc(100svh-1.5rem)]">
+      {/* No blur on the frame: a backdrop-filter here would stop the form card's own blur from reaching the fibers. */}
+      <div className="glass relative isolate flex min-h-[calc(100svh-1rem)] flex-col overflow-hidden rounded-3xl backdrop-blur-none sm:min-h-[calc(100svh-1.5rem)]">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
           <GhostFibers
             glowColor={dark ? '#3b82f6' : '#005cda'}
