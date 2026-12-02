@@ -3,22 +3,50 @@
 Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committed. Resume with `/orchestration --continue`. No secrets here.
 
 ## Run
-- Scope: **M9-T14d only** = deploy M9-T14c (2a24d57) to staging + SSLCommerz sandbox re-check (user, 2026-11-25, next-step box: "Yes, deploy + re-check"). Earlier this session: M9-T14b ✅ dc9bf43, M9-T14c ✅ 2a24d57.
-- Sub-agent reads: AGENTS.md, MEMORY.md, TASKS.md rows M9-T14b/M9-T14c, `docs/project-documentation/deploy.md` §staging redeploy, the code M9-T14c changed.
-- Standing approvals (user, "Yes, deploy + re-check"): staging deploy of **backend + admin** (both changed in 2a24d57; no client deploy, no migration); live SSLCommerz **sandbox** calls for one cancel + one fail checkout (no success payment). Read-only `fly` otherwise. No code change without asking, no production anything. Never print secrets or `e2e/.env.staging` values.
+- Scope: **TT-PLAN only** = plan the "link TikTok ad account" feature for the client app (user, 2026-12-02: `/orchestration create a plan to implement link "tiktok ad account" feature to our client module.`). Pause after it for the plan's open decisions.
+- Sub-agent reads: AGENTS.md, MEMORY.md, TASKS.md header + IL section (the model), `docs/plans/2026-11-25-instagram-login.md`, the Meta connection code it names, TikTok API for Business docs (web).
+- Standing approvals: docs only (plan file, TASKS.md, MEMORY.md, journal). No code, no `admin/`/`client/` change, no live TikTok calls, no account sign-ups.
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #22 (2026-11-25) · rows this session: 3 · estimate: 200k
-- Previous runs (Modules 3–9, PW, PR, IL-T0 paused, M9-T14b/c): see `## Log` and git history.
+- Session: #23 (2026-12-02) · rows this session: 0 · estimate: 40k
+- Previous runs (Modules 3–9, PW, PR, IL-T0 paused, M9-T14b/c/d): see `## Log` and git history.
 
 ## State
-done: M9-T14d (2026-11-25, 38c9f90): M9-T14c fix live on staging (api v7, admin v2) and re-checked with the sandbox. Open, no decision: a new checkout doesn't cancel an older PENDING one; success IPN to re-check on the live store (M9-T18). Elsewhere: Module 9 paused before M9-T17 (production host + domain), M9-T15b + M9-T16 parked, IL paused at IL-T0 (no Business portfolio).
+dispatched TT-PLAN (2026-12-02) · commit: "docs(plan): plan TikTok ad account link and moderation (TT-PLAN)"
 
 ## Resume
-New run: `/orchestration <instructions>` (e.g. M9-T17 with the production host + domain, IL-T0 once a Business portfolio exists, or a row for the older-PENDING checkout question).
+`/orchestration --continue`
 
-## Next prompt
+## Next prompt (TT-T0)
 
-RUN COMPLETE
+PRE-CHECK: needs user decisions TT-D1, TT-D2, TT-D3, TT-D4, TT-D5, TT-D6 before dispatch (plan `docs/plans/2026-12-02-tiktok-ads.md` §3; recommended = (a) each). TT-T0 is also a 👤 row: the user must first create the TikTok for Business developer account + app (plan §4.9 steps 1–4) and put `TIKTOK_APP_ID`, `TIKTOK_APP_SECRET`, `TIKTOK_OAUTH_REDIRECT_URI` into the local `.env` (never in chat or git). Ask before dispatch whether that is done; if not, pause the run.
+
+You are doing exactly ONE task row, **TT-T0** (agent spike part; the user part must already be done), in the ShieldComment BD repo at `D:\Personal\Projects\shield-comment` (Windows 11; use the Bash tool with `/d/Personal/Projects/shield-comment` paths, Node 24, npm 11, Docker Desktop). Work directly; do not spawn sub-agents. Be token-lean: don't read the whole docs/ folder. MEMORY.md and TASKS.md are large: use `grep -n` / `sed -n` / `cut -c`, never read them whole.
+
+**Read first (only these)**
+1. `AGENTS.md`.
+2. `docs/progress/MEMORY.md`: the "TikTok ad accounts (TT …)" line (`grep -n TikTok`).
+3. `docs/progress/TASKS.md`: lines 1–4 and the "TikTok ad accounts (TT)" section (TT-T0 row + decisions line).
+4. `docs/plans/2026-12-02-tiktok-ads.md` (all; §2 is the checklist).
+5. No app code needed. TikTok SDK docs for request shapes: `https://raw.githubusercontent.com/tiktok/tiktok-business-api-sdk/main/python_sdk/docs/CommentsApi.md`, `.../AuthenticationApi.md` and the `*Body.md` models.
+
+**Recorded decisions:** TT-D0a "Link + moderate" and TT-D0b "Counts as a Page" (user, 2026-12-02). TT-D1…TT-D6: copy the user's answers here when the orchestrator records them.
+
+**Task (TT-T0): confirm the TikTok API for Business facts**
+- Using the user's app keys from the local `.env` (read them into shell variables; never print, log or commit them), the user's own authorized advertiser (sandbox or a real test ad), run read-mostly calls with `curl`: build the auth URL (F4) and have the user approve it in their browser, exchange the `auth_code` (F2), `oauth2/advertiser/get` (F3), `comment/list` (F7: date format, max range, `search_field` values, max `page_size`, response fields), then on ONE comment the user names on their own test ad: hide → unhide (F8 operation values), one reply (F9) and delete that reply (F10), plus delete on a viewer's comment only if the user agrees (F10). Note error bodies for a bad token, a bad param and (if seen) rate limiting (F14). Check the portal once for any comment webhook (F13), the sandbox base URL (F15), a revoke endpoint (F16) and id formats (F17).
+- Write each answer into plan §2 (status → "confirmed (TT-T0)" or corrected) and any design change into plan §4 / TASKS.md rows. Never paste tokens, auth codes, app secret or personal data from comments into docs; use made-up example values.
+- No code, no tests.
+
+**Rules:** docs only (plan, TASKS.md, MEMORY.md, journal). Calls only against the user's own app + advertiser, only the actions listed above, nothing on other advertisers' content. No account sign-ups by the agent. Never stop or kill the user's processes.
+
+**Verify:** `CHECKS: docs only`; `git show --stat HEAD` lists only docs files.
+
+**If a decision is missing:** if TT-T0 answers change a TT-D option (e.g. delete works → TT-D3 c becomes possible, tokens expire → refresh row), report `STATUS: done` and list the question under DECISION NEEDED.
+
+**Finish (in this order)**
+1. TASKS.md: TT-T0 → `✅ <date>` + notes; Verification log entry at the TOP of `## Verification log`. MEMORY.md: update the TikTok line with the confirmed key facts (token lifetime, poll params, delete) and point "Next" at TT-T1.
+2. Journal: one `## Log` line; `- TT-T0: …` under `## Choices to confirm`; replace this section with `## Next prompt (TT-T1)` in the contract format (`.claude/skills/orchestration/subagent-prompt.md`).
+3. Commit everything, journal included: `docs(plan): confirm TikTok API facts (TT-T0)` + optional 2–4 bullets, last line the Co-Authored-By trailer from the dispatch message.
+4. Return the report in the contract format.
 
 ## Parked prompt (IL-T0)
 
@@ -324,6 +352,7 @@ You are implementing exactly ONE task row, **M9-T16**, in the ShieldComment BD r
 - M9-T15e: (1) gated in the shared helper `metaReturnNotices(search, content, connection?)` (used by `/pages` and `/onboarding`), not by stripping `?meta=connected` from the URL. (2) `connection === undefined` (list still loading) keeps the notice, so ACTIVE users see no flash; `null` (no connection) hides it like REVOKED / NEEDS_REAUTH. (3) Skipped-Pages + `?meta=error` notices unchanged (they don't contradict the banner). (4) Staging client redeployed (approved at the pre-check): v7, `/` 200, `fb:app_id`, smoke 12/12.
 - M9-T15c retry: (1) `fly ssh console` failed twice ("tunnel unavailable"; `fly doctor`: WireGuard gateway ping fails, UDP 51820 blocked); not a permission refusal, so the same no-secret script ran via `fly machine exec e82dd024f26048 "sh -c 'echo <base64> | base64 -d | sh'"` (Machines API over HTTPS; secret read from the machine env only). Did not run `fly wireguard websockets enable` / `fly agent restart` (changes the user's fly setup). (2) The script took the single `meta_connections.facebook_user_id` on the machine instead of reading it on the dev machine (guard: exactly 1 row). (3) Posted to the public api URL (full edge path), UA `shieldcomment-agent-simulated/M9-T15c`. (4) The job finished 8 ms after the request, so *pending* was not seen by a poll; recorded from the row timestamps. (5) Before/after state via a read-only staging DB query (endpoint id checked, `default_transaction_read_only`). (6) No restore: the owner reconnects Facebook for M9-T15b (smoke needs no connection).
 - M9-T14b: (1) the sandbox checkout was an upgrade Growth → Pro monthly (the only checkout `/billing` offered; renewal not open), so the staging owner is now on Pro monthly to 2026-12-25 and `/billing` Pro answers `RENEWAL_NOT_OPEN` (expected, `paid-term.ts`); (2) order cancel → fail → success so the upgrade could not block the other paths; (3) public test Visa 4111111111111111 12/26 CVV 111 on the testbox OTP page (Success / Failed buttons; no captcha, headless worked); (4) closed ✅ without a delivered success IPN (sandbox panel shows a simulated one only; success settled via return + validation API) → re-check on the live store (M9-T18); (5) two exploration checkouts (`SCj-ztjcI0636qfKXe`, `SC70HhIezFX9aHP4Dw`) left PENDING for the 60-min expiry job; (6) Finding 1 → new row M9-T14c (user: "Follow-up row (full fix)").
+- TT-PLAN: (1) TikTok's portal docs render only with JavaScript, so facts come from TikTok's own SDK repo (`tiktok/tiktok-business-api-sdk`, endpoint table + body models) and the Ads help centre; 12 facts marked unverified for TT-T0. (2) Data model recommended = reuse `social_pages` (`connection_kind` `tiktok_ads`, nullable `page_id`) + new `tiktok_connections` (one per workspace like `meta_connections`), so pages list/toggle/plan count/comments FK keep working; left open as TT-D1. (3) Ingestion = BullMQ polling (no ad-comment webhook found), reusing the `comment-ingest` job + `webhook_events` dedupe. (4) The plan limit key in code is `limits.connectedPages` (the prompt said `limits.pages`). (5) Admin has no per-workspace Pages list; TT-T8 covers the AI feed/charts instead. (6) Six open decisions TT-D1…D6 (model, interval, DELETE, replies, first poll, when).
 
 ## Decisions asked
 - 2026-11-18 M3-T10: D13 0-Pages redirect → entry points only (recorded in TASKS.md D13)
@@ -517,6 +546,7 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T14b panel IPN (user, screenshot): "IPN Log (Simulated)" with the SUCCESS payload, no delivery record. Renewal error question answered: expected (same plan + interval).
 - 2026-11-25 (user, question tool): extend the run to M9-T14c → "Yes, run M9-T14c now"; admin/ label-map edit → "Yes, this row".
 - 2026-11-25 (user, next-step box after M9-T14c): "Yes, deploy + re-check" → run M9-T14d (staging deploy backend + admin, sandbox cancel + fail re-check).
+- 2026-12-02 TT-PLAN (user, question tool): scope → "Link + moderate (Recommended)"; plan slot → "Counts as a Page (Recommended)".
 
 ## Log
 - 2026-11-18 M3-T8 ✅ 1e341c6 · client 131 · login + register, workspaceName via fetchOptions.body
@@ -682,3 +712,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T14b ✅ dc9bf43 · smoke 12/12 before + after · user steps answered (panel: success IPN only simulated; Finding 1 → M9-T14c) · sandbox upgrade Growth → Pro ৳2,600 PAID `SC-2026-00001` via return + VALID, cancel/fail IPN 200 → CANCELLED/FAILED · docs only; next prompt = M9-T14c (needs scope approval).
 - 2026-11-25 M9-T14c ✅ 2a24d57 · backend build ✅ · tsc ✅ · unit 2652/2652 (was 2650) · e2e 1380/1380 (was 1378) · lint ✅ · prettier ✅ · admin build ✅ · test 466/466 (was 465) · lint ✅ · failed/cancelled/expired/unattempted IPNs without val_id close the PENDING row; new non-failed ALREADY_CLOSED outcome, no A4 rows for them
 - 2026-11-25 M9-T14d ✅ 38c9f90 · smoke 12/12 before + after · api v7 + admin v2 deployed · sandbox cancel `SCjuige3rgoQqCg3N7` + fail `SCdI8OlEaj7KxgKQAC`: IPN 200 → CANCELLED/FAILED, return → ALREADY_CLOSED, A4 0 for them · old exploration PENDINGs expired.
+- 2026-12-02 TT-PLAN ✅ · docs only · plan `docs/plans/2026-12-02-tiktok-ads.md` + TASKS.md section TT (12 rows) · polling (no ad-comment webhook) · open TT-D1…TT-D6, next TT-T0 (👤 TikTok developer app first)
