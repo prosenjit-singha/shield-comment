@@ -7,14 +7,14 @@ Run state for `/orchestration` (skill: `.claude/skills/orchestration/`). Committ
 - Sub-agent reads: AGENTS.md, MEMORY.md, TASKS.md header + IL section (the model), `docs/plans/2026-11-25-instagram-login.md`, the Meta connection code it names, TikTok API for Business docs (web).
 - Standing approvals: docs only (plan file, TASKS.md, MEMORY.md, journal). No code, no `admin/`/`client/` change, no live TikTok calls, no account sign-ups.
 - Row cap per session: 10 · Budget stop: 400k (est.)
-- Session: #23 (2026-12-02) · rows this session: 1 · estimate: 50k
+- Session: #23 (2026-12-02) · rows this session: 2 · estimate: 60k
 - Previous runs (Modules 3–9, PW, PR, IL-T0 paused, M9-T14b/c/d): see `## Log` and git history.
 
 ## State
-dispatched TT-DROP (2026-12-02) · commit: "docs(plan): drop TikTok ad accounts, Meta only (TT-DROP)"
+done: TT-PLAN + TT-DROP (2026-12-02, cf9b043 + 2363e3b): TikTok planned, then dropped (no ad-comment webhook; user: Meta only). Elsewhere unchanged: Module 9 paused before M9-T17, M9-T15b + M9-T16 parked, IL paused at IL-T0.
 
 ## Resume
-`/orchestration --continue`
+New run: `/orchestration <instructions>` (e.g. M9-T17 with the production host + domain, or IL-T0 once a Business portfolio exists).
 
 ## Next prompt
 
@@ -686,4 +686,4 @@ One distinction: if you use Cloudflare's proxy, configure SSL/TLS mode as Full (
 - 2026-11-25 M9-T14c ✅ 2a24d57 · backend build ✅ · tsc ✅ · unit 2652/2652 (was 2650) · e2e 1380/1380 (was 1378) · lint ✅ · prettier ✅ · admin build ✅ · test 466/466 (was 465) · lint ✅ · failed/cancelled/expired/unattempted IPNs without val_id close the PENDING row; new non-failed ALREADY_CLOSED outcome, no A4 rows for them
 - 2026-11-25 M9-T14d ✅ 38c9f90 · smoke 12/12 before + after · api v7 + admin v2 deployed · sandbox cancel `SCjuige3rgoQqCg3N7` + fail `SCdI8OlEaj7KxgKQAC`: IPN 200 → CANCELLED/FAILED, return → ALREADY_CLOSED, A4 0 for them · old exploration PENDINGs expired.
 - 2026-12-02 TT-PLAN ✅ cf9b043 · docs only · plan `docs/plans/2026-12-02-tiktok-ads.md` + TASKS.md section TT (12 rows) · polling (no ad-comment webhook) · open TT-D1…TT-D6, next TT-T0 (👤 TikTok developer app first)
-- 2026-12-02 TT-DROP ✅ · docs only · TikTok dropped, Meta only
+- 2026-12-02 TT-DROP ✅ 2363e3b · docs only · TikTok dropped, Meta only
