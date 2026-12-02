@@ -89,7 +89,7 @@ export function AuthScreen({
             <p className="mt-5 text-lg text-pretty text-muted-foreground">{copy.text}</p>
           </div>
 
-          <Card className="w-full gap-7 self-center rounded-3xl py-8 backdrop-blur-2xl sm:py-10 lg:col-start-2 lg:row-span-3 lg:row-start-1 dark:bg-background/50">
+          <Card className="w-full gap-7 self-center rounded-3xl py-8 sm:py-10 lg:col-start-2 lg:row-span-3 lg:row-start-1 dark:bg-background/50">
             <CardHeader className="gap-2 px-6 sm:px-10">
               <CardTitle>
                 <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{title}</h1>
