@@ -17,8 +17,9 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
+import WakeSlider from '@/components/wake-slider/WakeSlider'
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 import { LegalLinks } from '@/components/legal/legal-links'
 import { FacebookIcon, InstagramIcon } from '@/components/meta/brand-icons'
@@ -440,8 +441,8 @@ function Problem() {
 
 function RoasCalculator() {
   const { content, language } = useLanguage()
-  const inputId = useId()
   const [spend, setSpend] = useState<number>(AD_SPEND.initial)
+  const spendLabel = content('Monthly ad spend', 'মাসিক অ্যাড খরচ')
   return (
     <Card className="gap-6 rounded-3xl p-6 sm:p-8">
       <div className="flex flex-col gap-2">
@@ -450,21 +451,23 @@ function RoasCalculator() {
       </div>
       <div className="grid items-center gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-3">
-          <label htmlFor={inputId} className="flex items-baseline justify-between gap-3 text-sm font-medium">
-            {content('Monthly ad spend', 'মাসিক অ্যাড খরচ')}
+          <div className="flex items-baseline justify-between gap-3 text-sm font-medium">
+            {spendLabel}
             <span className="text-lg font-semibold tabular-nums" data-testid="ad-spend">
               {formatTaka(spend, language)}
             </span>
-          </label>
-          <input
-            id={inputId}
-            type="range"
+          </div>
+          <WakeSlider
+            value={spend}
+            onChange={setSpend}
             min={AD_SPEND.min}
             max={AD_SPEND.max}
             step={AD_SPEND.step}
-            value={spend}
-            onChange={(event) => setSpend(Number(event.target.value))}
-            className="h-11 w-full cursor-pointer accent-primary"
+            height={48}
+            fillColor="var(--primary)"
+            trackColor="color-mix(in oklch, var(--primary) 15%, transparent)"
+            ariaLabel={spendLabel}
+            formatValue={(value) => formatTaka(value, language)}
           />
           <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
             <span>{formatTaka(AD_SPEND.min, language)}</span>

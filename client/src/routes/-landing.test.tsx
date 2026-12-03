@@ -347,7 +347,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
 
     expect(screen.getByTestId('ad-spend').textContent).toBe(t.spend)
     expect(screen.getByTestId('protected-sales').textContent).toBe(t.sales)
-    fireEvent.change(screen.getByRole('slider'), { target: { value: '100000' } })
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'PageUp' }) // +10 steps: ৳50,000 → ৳100,000
     expect(screen.getByTestId('protected-sales').textContent).toBe(t.salesAfter)
   })
 })
