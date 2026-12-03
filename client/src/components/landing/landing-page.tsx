@@ -440,13 +440,6 @@ function Problem() {
   )
 }
 
-/** A Taka amount whose digits roll on change. NumberFlow only spins Latin digits, so Bangla stays static text. */
-function AnimatedTaka({ value, className }: { value: number; className: string }) {
-  const { language } = useLanguage()
-  if (language === 'bn') return <span className={className}>{formatTaka(value, 'bn')}</span>
-  return <NumberFlow value={value} locales="en-BD" prefix="৳" className={className} />
-}
-
 function RoasCalculator() {
   const { content, language } = useLanguage()
   const [spend, setSpend] = useState<number>(AD_SPEND.initial)
@@ -461,9 +454,8 @@ function RoasCalculator() {
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3 text-sm font-medium">
             {spendLabel}
-            <span data-testid="ad-spend">
-              <AnimatedTaka value={spend} className="text-lg font-semibold tabular-nums" />
-            </span>
+            {/* English digits in both languages: NumberFlow only spins 0–9. */}
+            <NumberFlow value={spend} locales="en-BD" prefix="৳" className="text-lg font-semibold tabular-nums" data-testid="ad-spend" />
           </div>
           <WakeSlider
             value={spend}
@@ -484,9 +476,13 @@ function RoasCalculator() {
         </div>
         <div className="flex flex-col gap-1 rounded-2xl bg-primary/10 p-5 text-center" aria-live="polite">
           <p className="text-sm text-muted-foreground">{content('Sales you could protect each month', 'প্রতি মাসে যত সেল রক্ষা করতে পারেন')}</p>
-          <span aria-hidden>
-            <AnimatedTaka value={protectedSales(spend)} className="text-4xl font-semibold text-primary tabular-nums" />
-          </span>
+          <NumberFlow
+            value={protectedSales(spend)}
+            locales="en-BD"
+            prefix="৳"
+            className="text-4xl font-bold text-primary tabular-nums"
+            aria-hidden
+          />
           {/* The live region announces plain text, not the animated digits. */}
           <span className="sr-only" data-testid="protected-sales">
             {formatTaka(protectedSales(spend), language)}

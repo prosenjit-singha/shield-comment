@@ -120,7 +120,7 @@ const copy = {
     choosePro: 'Pro বেছে নিন',
     yearly: 'বার্ষিক বিল',
     seePlans: 'প্ল্যান দেখুন',
-    spend: '৳৫০,০০০',
+    spend: '৳50,000', // NumberFlow shows English digits in both languages
     sales: '৳১২,০০০',
     salesAfter: '৳২৪,০০০',
     faq: 'কীভাবে পেমেন্ট করব?',
