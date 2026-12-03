@@ -97,11 +97,13 @@ export function LandingPage() {
 const CTA_CLASS = 'h-11 px-5 text-sm'
 /** Flat item card (reference: WorkOS Atlas): a quiet grey fill, no glass, no shadow. */
 const FLAT_CARD = 'bg-muted/60 shadow-none'
+/** Soft brand tint rising from a section's bottom edge (reference: WorkOS Atlas hero). Only the hero and how it works. */
+const TINT = 'bg-linear-to-t to-transparent'
 
 /** Section titles: large, medium weight, tight tracking (Latin only; Bangla needs its normal spacing). */
 function titleClass(bn: boolean) {
   return cn(
-    'reveal-text text-4xl font-medium text-balance sm:text-5xl lg:text-[3.25rem]',
+    'reveal-text text-4xl font-semibold text-balance sm:text-5xl lg:text-[3.25rem]',
     bn ? 'leading-tight tracking-normal' : 'leading-[1.08] tracking-[-0.04em]',
   )
 }
@@ -171,12 +173,12 @@ function Section({
   return (
     <section id={id} aria-labelledby={headingId} className={cn('scroll-mt-20 px-4 py-20 sm:px-6 sm:py-32', className)}>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 sm:gap-16">
-        <header className="flex max-w-3xl flex-col items-start gap-4">
+        <header className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           {eyebrow ? <p className="reveal-text text-sm font-medium text-primary">{eyebrow}</p> : null}
           <h2 id={headingId} className={titleClass(language === 'bn')}>
             {title}
           </h2>
-          {intro ? <p className="reveal-text max-w-xl text-lg text-pretty text-muted-foreground">{intro}</p> : null}
+          {intro ? <p className="reveal-text mx-auto max-w-xl text-lg text-pretty text-muted-foreground">{intro}</p> : null}
         </header>
         {children}
       </div>
@@ -246,7 +248,7 @@ function Hero() {
     { icon: Wallet, label: content('Pay in Taka via SSLCommerz', 'SSLCommerz-এ টাকায় পেমেন্ট') },
   ]
   return (
-    <section aria-labelledby="hero-title" className="px-4 pt-8 pb-16 sm:px-6 sm:pt-16 lg:pt-20">
+    <section aria-labelledby="hero-title" className={cn('px-4 pt-8 pb-16 sm:px-6 sm:pt-16 sm:pb-24 lg:pt-20', TINT, 'from-primary/12')}>
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
         {/* The H1, subhead and CTA never animate: they are the LCP and must paint with the HTML. */}
         <div className="mx-auto flex w-full max-w-2xl flex-col items-start gap-5 sm:gap-6 lg:mx-0 lg:max-w-none">
@@ -257,7 +259,7 @@ function Hero() {
           <h1
             id="hero-title"
             className={cn(
-              'font-medium text-balance',
+              'font-semibold text-balance',
               bn
                 ? 'text-3xl leading-tight tracking-normal sm:text-4xl lg:text-5xl'
                 : 'text-4xl leading-[1.04] tracking-[-0.045em] sm:text-5xl lg:text-6xl',
@@ -536,6 +538,7 @@ function HowItWorks() {
   return (
     <Section
       id="how-it-works"
+      className={cn(TINT, 'from-secondary/10')}
       eyebrow={content('How it works', 'যেভাবে কাজ করে')}
       title={content('How do I set it up?', 'কীভাবে চালু করব?')}
       intro={content('Three steps, no code.', 'তিন ধাপ, কোনো কোড লাগে না।')}
@@ -558,7 +561,7 @@ function HowItWorks() {
           </li>
         ))}
       </ol>
-      <div className="reveal flex flex-col items-stretch gap-2 text-center sm:items-start sm:text-left">
+      <div className="reveal flex flex-col items-stretch gap-2 text-center sm:items-center">
         <PrimaryCta cta="how-primary" />
       </div>
     </Section>
@@ -660,7 +663,7 @@ function Pricing() {
       {data && data.items.length > 0 ? (
         <>
           {hasYearly ? (
-            <IntervalSwitch interval={interval} onChange={setBillingInterval} savePercent={data.yearlySaveUpToPercent} className="reveal sm:justify-start" />
+            <IntervalSwitch interval={interval} onChange={setBillingInterval} savePercent={data.yearlySaveUpToPercent} className="reveal" />
           ) : null}
           {/* The billing page's layout: one glass section, each plan an inner card (rounded-2xl − p-2 = rounded-xl). The
               popular plan glows pink. No card is blue here: the landing doesn't know a visitor's running plan. */}
