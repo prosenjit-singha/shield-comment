@@ -790,6 +790,18 @@ export function stubAppGlobals(): void {
       disconnect() {}
     },
   )
+  // motion's `whileInView` (landing FAQ illustration) observes visibility.
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return []
+      }
+    },
+  )
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: false,
     media: query,

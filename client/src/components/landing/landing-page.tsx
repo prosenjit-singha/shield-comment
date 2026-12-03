@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react'
 import { Accordion } from '@animate-ui/react/primitives/base-ui/accordion'
+import { MotionConfig, motion, type MotionProps } from 'motion/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
 import WakeSlider from '@/components/wake-slider/WakeSlider'
@@ -796,40 +797,89 @@ function Faq() {
   )
 }
 
-/** Decorative: an ad's comment thread where the scam reply is hidden and the buyer question is kept. */
+/** Maps a flat shape centred on (0, 0) onto the isometric floor plane at (x, y). */
+const iso = (x: number, y: number) => `matrix(0.866 0.5 -0.866 0.5 ${x} ${y})`
+
+const FAQ_TILES = [
+  { x: 200, y: 285, w: 160, h: 100, opacity: 0.22, delay: 0 },
+  { x: 380, y: 215, w: 100, h: 100, opacity: 0.14, delay: 0.1 },
+  { x: 360, y: 320, w: 70, h: 70, opacity: 0.08, delay: 0.2 },
+]
+
+/** Rises into place once, the first time the illustration scrolls into view. */
+function rise(delay: number): MotionProps {
+  return {
+    initial: { opacity: 0, y: 28 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.4 },
+    transition: { duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] },
+  }
+}
+
+function float(distance: number, duration: number): MotionProps {
+  return { animate: { y: [0, -distance, 0] }, transition: { duration, repeat: Infinity, ease: 'easeInOut' } }
+}
+
+/** Decorative isometric scene: floor tiles, a floating answer card and a "?" disc. Reduced motion keeps only the fades. */
 function FaqIllustration() {
   return (
-    <div aria-hidden className="relative hidden h-60 w-80 md:block">
-      <div className="absolute inset-x-6 inset-y-4 -rotate-6 rounded-[2.5rem] bg-primary/10" />
-      <div className="absolute top-4 left-0 flex w-60 flex-col gap-2 rounded-2xl border bg-card p-3 shadow-lg">
-        <div className="flex items-center gap-2">
-          <span className="size-6 rounded-full bg-primary/20" />
-          <span className="h-2 w-20 rounded-full bg-muted-foreground/25" />
-          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-            <ShieldCheck className="size-3" />
-          </span>
-        </div>
-        <span className="h-2 w-44 rounded-full bg-muted-foreground/20" />
-        <span className="h-2 w-32 rounded-full bg-muted-foreground/20" />
-      </div>
-      <div className="absolute right-0 bottom-6 flex w-60 flex-col gap-2 rounded-2xl border bg-card p-3 opacity-90 shadow-lg">
-        <div className="flex items-center gap-2">
-          <span className="size-6 rounded-full bg-secondary/20" />
-          <span className="h-2 w-16 rounded-full bg-muted-foreground/25" />
-          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 text-secondary">
-            <EyeOff className="size-3" />
-          </span>
-        </div>
-        <span className="h-2 w-40 rounded-full bg-secondary/30" />
-        <span className="h-2 w-28 rounded-full bg-secondary/30" />
-      </div>
-      <span className="absolute -top-1 right-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
-        <MessageCircleQuestion className="size-7" />
-      </span>
-      <span className="absolute bottom-0 left-4 flex size-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-md">
-        <ShieldAlert className="size-5" />
-      </span>
-    </div>
+    <MotionConfig reducedMotion="user">
+      <svg viewBox="40 40 440 330" aria-hidden className="hidden h-auto w-80 md:block lg:w-[26rem]">
+        <defs>
+          <linearGradient id="faq-card" x1="0" y1="1" x2="0.4" y2="0">
+            <stop offset="0" style={{ stopColor: 'color-mix(in oklch, var(--primary) 35%, var(--muted-foreground))' }} />
+            <stop offset="1" style={{ stopColor: 'var(--primary)' }} />
+          </linearGradient>
+          <linearGradient id="faq-disc" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" style={{ stopColor: 'var(--primary)' }} />
+            <stop offset="1" style={{ stopColor: 'color-mix(in oklch, var(--primary) 55%, white)' }} />
+          </linearGradient>
+        </defs>
+        {FAQ_TILES.map((t) => (
+          <motion.g key={t.x} {...rise(t.delay)}>
+            <rect transform={iso(t.x, t.y)} x={-t.w / 2} y={-t.h / 2} width={t.w} height={t.h} rx={18} className="fill-muted-foreground" fillOpacity={t.opacity} />
+          </motion.g>
+        ))}
+        <motion.g {...rise(0.25)}>
+          <motion.g {...float(4, 4)}>
+            <g transform="translate(0 6)">
+              <circle transform={iso(360, 290)} r={16} className="fill-secondary" />
+              <circle transform={iso(360, 290)} r={16} fill="black" fillOpacity={0.25} />
+            </g>
+            <circle transform={iso(360, 290)} r={16} className="fill-secondary" />
+          </motion.g>
+        </motion.g>
+        <motion.g {...rise(0.35)}>
+          <motion.g {...float(6, 5)}>
+            <rect transform={iso(200, 187)} x={-85} y={-60} width={170} height={120} rx={20} className="fill-primary" />
+            <rect transform={iso(200, 187)} x={-85} y={-60} width={170} height={120} rx={20} fill="black" fillOpacity={0.3} />
+            <g transform={iso(200, 175)}>
+              <rect x={-85} y={-60} width={170} height={120} rx={20} fill="url(#faq-card)" stroke="white" strokeOpacity={0.25} />
+              <circle cx={-58} cy={-33} r={13} fill="white" fillOpacity={0.9} />
+              <rect x={-36} y={-42} width={90} height={9} rx={4.5} fill="white" fillOpacity={0.7} />
+              <rect x={-36} y={-27} width={58} height={9} rx={4.5} fill="white" fillOpacity={0.7} />
+              {[130, 110, 80].map((width, i) => (
+                <rect key={width} x={-65} y={i * 16} width={width} height={8} rx={4} fill="white" fillOpacity={0.35} />
+              ))}
+            </g>
+          </motion.g>
+        </motion.g>
+        <motion.g {...rise(0.6)}>
+          <motion.g {...float(10, 3.2)}>
+            <g transform="translate(0 7)">
+              <circle transform={iso(335, 88)} r={40} className="fill-primary" />
+              <circle transform={iso(335, 88)} r={40} fill="black" fillOpacity={0.3} />
+            </g>
+            <g transform={iso(335, 88)}>
+              <circle r={40} fill="url(#faq-disc)" />
+              <text textAnchor="middle" dominantBaseline="central" fontSize={46} fontWeight={700} fill="white">
+                ?
+              </text>
+            </g>
+          </motion.g>
+        </motion.g>
+      </svg>
+    </MotionConfig>
   )
 }
 
