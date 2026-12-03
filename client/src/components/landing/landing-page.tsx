@@ -97,7 +97,7 @@ export function LandingPage() {
 const CTA_CLASS = 'h-11 px-5 text-sm'
 /** Flat item card (reference: WorkOS Atlas): a quiet grey fill, no glass, no shadow. */
 const FLAT_CARD = 'bg-muted/60 shadow-none'
-/** Soft brand tint rising from a section's bottom edge (reference: WorkOS Atlas hero). Only the hero and how it works. */
+/** Soft primary tint rising from a section's bottom edge (reference: WorkOS Atlas hero). Only the hero and how it works. */
 const TINT = 'bg-linear-to-t to-transparent'
 
 /** Section titles: large, medium weight, tight tracking (Latin only; Bangla needs its normal spacing). */
@@ -538,7 +538,7 @@ function HowItWorks() {
   return (
     <Section
       id="how-it-works"
-      className={cn(TINT, 'from-secondary/10')}
+      className={cn(TINT, 'from-primary/10')}
       eyebrow={content('How it works', 'যেভাবে কাজ করে')}
       title={content('How do I set it up?', 'কীভাবে চালু করব?')}
       intro={content('Three steps, no code.', 'তিন ধাপ, কোনো কোড লাগে না।')}
@@ -893,11 +893,12 @@ function FooterCta() {
   const { language, content } = useLanguage()
   return (
     <section aria-labelledby="cta-title" className="px-4 pb-10 sm:px-6">
-      {/* One solid dark band in both themes (audit B2; no gradient). `dark` scopes the dark-theme tokens to it, so the
-          CTA is the light primary with dark text: ≥ 3:1 against the band and 4.5:1 for its label in both themes. */}
+      {/* One solid dark band in both themes (audit B2) with the selected plan card's blue glow-wave. `dark` scopes the
+          dark-theme tokens to it, so the CTA is the light primary with dark text: ≥ 3:1 against the band and 4.5:1 for
+          its label in both themes. */}
       <div
         data-testid="closing-band"
-        className="dark reveal mx-auto flex w-full max-w-6xl flex-col items-center gap-6 rounded-3xl bg-card px-6 py-16 text-center text-foreground sm:py-24"
+        className="dark reveal glow-wave mx-auto flex w-full max-w-6xl flex-col items-center gap-6 rounded-3xl bg-card px-6 pt-16 pb-24 text-center text-foreground shadow-[0_14px_32px_-12px_color-mix(in_oklch,var(--primary)_60%,transparent)] sm:pt-24 sm:pb-32"
       >
         <h2 id="cta-title" className={cn(titleClass(language === 'bn'), 'max-w-3xl')}>
           {content('Protect your next ad before the scammers find it', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন')}
