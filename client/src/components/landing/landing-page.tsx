@@ -893,13 +893,13 @@ function FooterCta() {
   const { language, content } = useLanguage()
   return (
     <section aria-labelledby="cta-title" className="px-4 pb-10 sm:px-6">
-      {/* One solid dark band in both themes (audit B2) over the login page's fiber backdrop. `dark` scopes the dark-theme
-          tokens to it, so the CTA is the light primary with dark text: ≥ 3:1 against the band and 4.5:1 for its label. */}
+      {/* One pure black band in both themes (audit B2) over a primary dither horizon. `dark` scopes the dark-theme tokens to
+          it, so the CTA is the light primary with dark text: ≥ 3:1 against the band and 4.5:1 for its label. */}
       <div
         data-testid="closing-band"
-        className="dark reveal relative isolate mx-auto flex w-full max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-3xl bg-card px-6 py-16 text-center text-foreground sm:py-24"
+        className="dark reveal relative isolate mx-auto flex w-full max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-3xl bg-background px-6 pt-16 pb-48 text-center text-foreground ring-1 ring-border sm:pt-24 sm:pb-64"
       >
-        <ClosingFibers />
+        <ClosingDither />
         <h2 id="cta-title" className={cn(titleClass(language === 'bn'), 'max-w-3xl')}>
           {content('Protect your next ad before the scammers find it', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন')}
         </h2>
@@ -926,10 +926,13 @@ function FooterCta() {
   )
 }
 
-const GhostFibers = lazy(() => import('@/components/ghost-fibers/GhostFibers'))
+const Dither = lazy(() => import('@/components/ui/dither').then((m) => ({ default: m.Dither })))
 
-/** The login page's fiber backdrop (dark colours: the band is always dark). WebGL, so it loads only once the band is near. */
-function ClosingFibers() {
+/**
+ * Dithered primary horizon in the closing band's bottom padding, faded at its top edge so no dot sits behind the copy.
+ * WebGL, so its chunk loads only once the band is near.
+ */
+function ClosingDither() {
   const ref = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
   useEffect(() => {
@@ -947,30 +950,14 @@ function ClosingFibers() {
     return () => observer.disconnect()
   }, [])
   return (
-    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+    <div
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-48 mask-t-from-50% sm:h-64"
+    >
       {near ? (
         <Suspense fallback={null}>
-          <GhostFibers
-            glowColor="#3b82f6"
-            secondaryColor="#f43f5e"
-            lightMode={false}
-            brightness={0.9}
-            layers={3}
-            twist={1.2}
-            threads={64}
-            fiberStyle="dots"
-            depthOfField={0.85}
-            hoverEffect="focus"
-            speed={0.35}
-            flow={0.3}
-            particles={0.35}
-            sparkle={0.4}
-            glow={0.7}
-            vignette={0.45}
-            grain={0.04}
-            intro
-            mouseInteraction
-          />
+          <Dither pattern="horizon" colors="var(--primary)" interactive />
         </Suspense>
       ) : null}
     </div>
