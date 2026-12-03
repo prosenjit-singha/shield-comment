@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import { Accordion } from '@animate-ui/react/primitives/base-ui/accordion'
 import { MotionConfig, motion, type MotionProps } from 'motion/react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
 import WakeSlider from '@/components/wake-slider/WakeSlider'
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
@@ -893,13 +893,13 @@ function FooterCta() {
   const { language, content } = useLanguage()
   return (
     <section aria-labelledby="cta-title" className="px-4 pb-10 sm:px-6">
-      {/* One solid dark band in both themes (audit B2) with the selected plan card's blue glow-wave. `dark` scopes the
-          dark-theme tokens to it, so the CTA is the light primary with dark text: ≥ 3:1 against the band and 4.5:1 for
-          its label in both themes. */}
+      {/* One solid dark band in both themes (audit B2) over the login page's fiber backdrop. `dark` scopes the dark-theme
+          tokens to it, so the CTA is the light primary with dark text: ≥ 3:1 against the band and 4.5:1 for its label. */}
       <div
         data-testid="closing-band"
-        className="dark reveal glow-wave mx-auto flex w-full max-w-6xl flex-col items-center gap-6 rounded-3xl bg-card px-6 pt-16 pb-24 text-center text-foreground shadow-[0_14px_32px_-12px_color-mix(in_oklch,var(--primary)_60%,transparent)] sm:pt-24 sm:pb-32"
+        className="dark reveal relative isolate mx-auto flex w-full max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-3xl bg-card px-6 py-16 text-center text-foreground sm:py-24"
       >
+        <ClosingFibers />
         <h2 id="cta-title" className={cn(titleClass(language === 'bn'), 'max-w-3xl')}>
           {content('Protect your next ad before the scammers find it', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন')}
         </h2>
@@ -923,6 +923,57 @@ function FooterCta() {
         </div>
       </footer>
     </section>
+  )
+}
+
+const GhostFibers = lazy(() => import('@/components/ghost-fibers/GhostFibers'))
+
+/** The login page's fiber backdrop (dark colours: the band is always dark). WebGL, so it loads only once the band is near. */
+function ClosingFibers() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        setNear(true)
+        observer.disconnect()
+      },
+      { rootMargin: '600px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      {near ? (
+        <Suspense fallback={null}>
+          <GhostFibers
+            glowColor="#3b82f6"
+            secondaryColor="#f43f5e"
+            lightMode={false}
+            brightness={0.9}
+            layers={3}
+            twist={1.2}
+            threads={64}
+            fiberStyle="dots"
+            depthOfField={0.85}
+            hoverEffect="focus"
+            speed={0.35}
+            flow={0.3}
+            particles={0.35}
+            sparkle={0.4}
+            glow={0.7}
+            vignette={0.45}
+            grain={0.04}
+            intro
+            mouseInteraction
+          />
+        </Suspense>
+      ) : null}
+    </div>
   )
 }
 
