@@ -16,14 +16,20 @@ export function LanguagePill({ page = 'landing' }: { page?: PublicPage }) {
       onClick={() => setLanguage(lang)}
       className={cn(
         'inline-flex h-8 min-w-11 items-center justify-center rounded-full px-3 text-xs font-medium transition-colors',
-        language === lang ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+        language === lang
+          ? 'bg-background text-foreground shadow-sm dark:bg-muted dark:inset-shadow-[0_1px_0_0_var(--glass-soft-top)]'
+          : 'text-muted-foreground hover:text-foreground',
       )}
     >
       {label}
     </Link>
   )
   return (
-    <nav aria-label={content('Language', 'ভাষা')} className="flex items-center rounded-full bg-muted p-0.5">
+    /* Dark mode matches the rules ChoiceGroup rail: sunken track, raised pill with a top highlight. */
+    <nav
+      aria-label={content('Language', 'ভাষা')}
+      className="flex items-center rounded-full bg-muted p-0.5 dark:gap-1 dark:bg-background/40 dark:p-1"
+    >
       {item('en', 'EN')}
       {item('bn', 'বাং')}
     </nav>
