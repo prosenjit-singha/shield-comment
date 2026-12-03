@@ -471,6 +471,54 @@ html[data-theme-vt]::view-transition-group(root) {
     }
   }
 }
+/*
+ * Landing reveals. Scroll-driven, so no JS: without support, without the view timeline or with reduced motion the
+ * content is simply there. `reveal-text` lifts headings and copy, `reveal` lifts one block, `reveal-stagger` lifts
+ * each child in turn (`--i`). Every range ends by `entry 100%`, so nothing rests half-faded once fully on screen.
+ * `reveal-load-stagger` is the time-based version for the hero (no scroll needed there; never on the LCP text).
+ */
+@layer components {
+  .reveal-stagger > :nth-child(2), .reveal-load-stagger > :nth-child(2) { --i: 1; }
+  .reveal-stagger > :nth-child(3), .reveal-load-stagger > :nth-child(3) { --i: 2; }
+  .reveal-stagger > :nth-child(4), .reveal-load-stagger > :nth-child(4) { --i: 3; }
+  .reveal-stagger > :nth-child(n + 5), .reveal-load-stagger > :nth-child(n + 5) { --i: 4; }
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-load-stagger > * {
+      animation: reveal-up 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(300ms + var(--i, 0) * 90ms);
+    }
+    @supports (animation-timeline: view()) {
+      .reveal-text,
+      .reveal,
+      .reveal-stagger > * {
+        animation: reveal-up linear both;
+        animation-timeline: view();
+      }
+      .reveal-text {
+        animation-name: reveal-text;
+        animation-range: entry 0% entry 100%;
+      }
+      .reveal {
+        animation-range: entry 0% entry 70%;
+      }
+      .reveal-stagger > * {
+        animation-range: entry calc(var(--i, 0) * 10%) entry calc(60% + var(--i, 0) * 10%);
+      }
+    }
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(3rem) scale(0.97);
+  }
+}
+@keyframes reveal-text {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
 @keyframes sim-chip-in {
   from {
     opacity: 0;

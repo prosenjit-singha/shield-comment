@@ -77,7 +77,7 @@ export function LandingPage() {
   }, [])
 
   return (
-    <div className={cn('flex min-h-svh flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0', language === 'en' && 'font-latin')}>
+    <div className={cn('flex min-h-svh flex-col bg-background pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0', language === 'en' && 'font-latin')}>
       <Navbar />
       <main className="flex flex-col">
         <Hero />
@@ -95,6 +95,16 @@ export function LandingPage() {
 }
 
 const CTA_CLASS = 'h-11 px-5 text-sm'
+/** Flat item card (reference: WorkOS Atlas): a quiet grey fill, no glass, no shadow. */
+const FLAT_CARD = 'bg-muted/60 shadow-none'
+
+/** Section titles: large, medium weight, tight tracking (Latin only; Bangla needs its normal spacing). */
+function titleClass(bn: boolean) {
+  return cn(
+    'reveal-text text-4xl font-medium text-balance sm:text-5xl lg:text-[3.25rem]',
+    bn ? 'leading-tight tracking-normal' : 'leading-[1.08] tracking-[-0.04em]',
+  )
+}
 /** Full-strength primary CTA (spec T2): bigger, bolder, same `bg-cta` blue. */
 const PRIMARY_CTA_CLASS = 'h-12 px-7 text-base font-semibold has-data-[icon=inline-end]:pr-6'
 
@@ -159,20 +169,14 @@ function Section({
   const { language } = useLanguage()
   const headingId = `${id}-title`
   return (
-    <section id={id} aria-labelledby={headingId} className={cn('scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24', className)}>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
-        <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
-          {eyebrow ? <p className="text-sm font-medium text-primary">{eyebrow}</p> : null}
-          <h2
-            id={headingId}
-            className={cn(
-              'text-3xl font-semibold text-balance sm:text-4xl',
-              language === 'bn' ? 'leading-tight tracking-normal' : 'tracking-tight',
-            )}
-          >
+    <section id={id} aria-labelledby={headingId} className={cn('scroll-mt-20 px-4 py-20 sm:px-6 sm:py-32', className)}>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 sm:gap-16">
+        <header className="flex max-w-3xl flex-col items-start gap-4">
+          {eyebrow ? <p className="reveal-text text-sm font-medium text-primary">{eyebrow}</p> : null}
+          <h2 id={headingId} className={titleClass(language === 'bn')}>
             {title}
           </h2>
-          {intro ? <p className="text-pretty text-muted-foreground">{intro}</p> : null}
+          {intro ? <p className="reveal-text max-w-xl text-lg text-pretty text-muted-foreground">{intro}</p> : null}
         </header>
         {children}
       </div>
@@ -253,10 +257,10 @@ function Hero() {
           <h1
             id="hero-title"
             className={cn(
-              'font-semibold text-balance',
+              'font-medium text-balance',
               bn
                 ? 'text-3xl leading-tight tracking-normal sm:text-4xl lg:text-5xl'
-                : 'text-4xl leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl',
+                : 'text-4xl leading-[1.04] tracking-[-0.045em] sm:text-5xl lg:text-6xl',
             )}
           >
             {content('Stop bKash scam comments from stealing your ad sales', 'বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না')}
@@ -279,7 +283,7 @@ function Hero() {
           >
             {content('See plans and prices', 'প্ল্যান ও দাম দেখুন')}
           </a>
-          <ul className="grid w-full grid-cols-2 gap-x-4 gap-y-3 text-xs sm:gap-x-6 sm:text-sm">
+          <ul className="reveal-load-stagger grid w-full grid-cols-2 gap-x-4 gap-y-3 text-xs sm:gap-x-6 sm:text-sm">
             {trust.map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-2">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -357,7 +361,7 @@ function TrustStrip() {
       <h2 id="trust-title" className="sr-only">
         {content('Platforms and payments', 'প্ল্যাটফর্ম ও পেমেন্ট')}
       </h2>
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-4 text-center lg:flex-row lg:justify-between">
+      <div className="reveal-stagger mx-auto flex w-full max-w-6xl flex-col items-center gap-4 text-center lg:flex-row lg:justify-between">
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span className="text-sm text-muted-foreground">{content('Works with', 'যেখানে কাজ করে')}</span>
           <span className={pill}>
@@ -422,10 +426,10 @@ function Problem() {
         'আপনার অ্যাডের নিচে স্ক্যাম বা প্রতিযোগীর লিংক যত সময় থাকে, ক্রেতারা আপনার পেজকে তত কম বিশ্বাস করেন।',
       )}
     >
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="reveal-stagger grid gap-4 md:grid-cols-3">
         {tiles.map(({ icon: Icon, title, body }) => (
           <li key={title}>
-            <Card className="h-full gap-3 rounded-3xl p-6">
+            <Card variant="solid" className={cn(FLAT_CARD, 'h-full gap-3 rounded-3xl p-6')}>
               <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Icon className="size-5" aria-hidden />
               </span>
@@ -447,7 +451,7 @@ function RoasCalculator() {
   const [spend, setSpend] = useState<number>(AD_SPEND.initial)
   const spendLabel = content('Monthly ad spend', 'মাসিক অ্যাড খরচ')
   return (
-    <Card className="gap-6 rounded-3xl p-6 sm:p-8">
+    <Card variant="solid" className={cn(FLAT_CARD, 'gap-6 rounded-3xl p-6 sm:p-8')}>
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium text-primary">{content('ROAS calculator', 'ROAS ক্যালকুলেটর')}</p>
         <h3 className="text-lg font-semibold">{content('What could clean comments protect each month?', 'পরিষ্কার কমেন্ট প্রতি মাসে কত সেল বাঁচাতে পারে?')}</h3>
@@ -536,10 +540,10 @@ function HowItWorks() {
       title={content('How do I set it up?', 'কীভাবে চালু করব?')}
       intro={content('Three steps, no code.', 'তিন ধাপ, কোনো কোড লাগে না।')}
     >
-      <ol className="grid gap-4 md:grid-cols-3">
+      <ol className="reveal-stagger grid gap-4 md:grid-cols-3">
         {steps.map(({ icon: Icon, title, body }, index) => (
           <li key={title}>
-            <Card className="h-full gap-3 rounded-3xl p-6">
+            <Card variant="solid" className={cn(FLAT_CARD, 'h-full gap-3 rounded-3xl p-6')}>
               <div className="flex items-center gap-3">
                 <span className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground">
                   <Icon className="size-5" aria-hidden />
@@ -554,7 +558,7 @@ function HowItWorks() {
           </li>
         ))}
       </ol>
-      <div className="flex flex-col items-stretch gap-2 text-center sm:items-center">
+      <div className="reveal flex flex-col items-stretch gap-2 text-center sm:items-start sm:text-left">
         <PrimaryCta cta="how-primary" />
       </div>
     </Section>
@@ -610,10 +614,10 @@ function Comparison() {
       title={content('Why not just hide them yourself?', 'নিজে হাতে লুকালেই তো হয়?')}
       intro={content('Here’s what each option really costs a Bangladeshi shop.', 'একটা বাংলাদেশি দোকানের জন্য কোন উপায়ে আসলে কত খরচ, দেখে নিন।')}
     >
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-testid="comparison">
+      <ul className="reveal-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-testid="comparison">
         {options.map((option) => (
           <li key={option.name}>
-            <Card className={cn('h-full gap-4 rounded-3xl p-6', option.ours && 'glow-wave ring-1 ring-primary/30')}>
+            <Card variant="solid" className={cn(FLAT_CARD, 'h-full gap-4 rounded-3xl p-6', option.ours && 'glow-wave ring-1 ring-primary/30')}>
               <h3 className="text-lg font-semibold">{option.name}</h3>
               <p className={cn('text-2xl font-semibold tabular-nums', language === 'bn' && 'leading-snug')}>{option.cost}</p>
               <ul className="flex flex-col gap-3 text-sm">
@@ -655,11 +659,13 @@ function Pricing() {
     >
       {data && data.items.length > 0 ? (
         <>
-          {hasYearly ? <IntervalSwitch interval={interval} onChange={setBillingInterval} savePercent={data.yearlySaveUpToPercent} /> : null}
+          {hasYearly ? (
+            <IntervalSwitch interval={interval} onChange={setBillingInterval} savePercent={data.yearlySaveUpToPercent} className="reveal sm:justify-start" />
+          ) : null}
           {/* The billing page's layout: one glass section, each plan an inner card (rounded-2xl − p-2 = rounded-xl). The
               popular plan glows pink. No card is blue here: the landing doesn't know a visitor's running plan. */}
-          <Card className="gap-0 rounded-2xl p-2">
-            <ul className="grid gap-2.5 md:grid-cols-3">
+          <Card variant="solid" className={cn(FLAT_CARD, 'gap-0 rounded-2xl p-2')}>
+            <ul className="reveal-stagger grid gap-2.5 md:grid-cols-3">
               {data.items.map((plan) => (
                 <PlanCard key={plan.id} plan={plan} interval={interval} language={language} titleAs="h3" showOtherInterval>
                   <PlanAction plan={plan} interval={plan.yearly && interval === 'year' ? 'year' : 'month'} />
@@ -667,7 +673,7 @@ function Pricing() {
               ))}
             </ul>
           </Card>
-          <div className="flex flex-col items-center gap-3 text-center text-sm text-muted-foreground">
+          <div className="reveal flex flex-col items-center gap-3 text-center text-sm text-muted-foreground">
             {/* Proof within one scroll of the plan buttons. "Trial needs no payment" only while a trial is live. */}
             <p data-testid="pricing-reassurance">
               {hasTrial ? `${content('Trial needs no payment', 'ট্রায়ালে কোনো পেমেন্ট লাগে না')} · ` : null}
@@ -746,18 +752,15 @@ function Faq() {
     billing: content('Trial & billing', 'ট্রায়াল ও বিলিং'),
   }
   return (
-    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
+    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 px-4 py-20 sm:px-6 sm:py-32">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 sm:gap-16">
         <header className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
-          <div className="flex max-w-xl flex-col gap-3">
-            <p className="text-sm font-medium text-primary">{content('FAQ', 'প্রশ্নোত্তর')}</p>
-            <h2
-              id="faq-title"
-              className={cn('text-3xl font-semibold text-balance sm:text-4xl', language === 'bn' ? 'leading-tight tracking-normal' : 'tracking-tight')}
-            >
+          <div className="flex max-w-xl flex-col gap-4">
+            <p className="reveal-text text-sm font-medium text-primary">{content('FAQ', 'প্রশ্নোত্তর')}</p>
+            <h2 id="faq-title" className={titleClass(language === 'bn')}>
               {content('Questions, answered', 'আপনার প্রশ্নের উত্তর')}
             </h2>
-            <p className="text-pretty text-muted-foreground">
+            <p className="reveal-text text-lg text-pretty text-muted-foreground">
               {content(
                 'Wondering how ShieldComment connects, what it hides or how you pay? Here are the answers shop owners ask for most.',
                 'ShieldComment কীভাবে যুক্ত হয়, কী লুকায় বা কীভাবে পেমেন্ট করবেন? দোকান মালিকরা সবচেয়ে বেশি যা জানতে চান, তার উত্তর এখানে।',
@@ -766,7 +769,7 @@ function Faq() {
           </div>
           <FaqIllustration />
         </header>
-        <div className="flex flex-col">
+        <div className="reveal-stagger flex flex-col">
           {FAQ_GROUPS.map((group) => (
             <div key={group} className="grid gap-2 border-t py-6 first:border-t-0 md:grid-cols-[14rem_1fr] md:gap-10 lg:grid-cols-[18rem_1fr]">
               <h3 className="pt-3 text-lg font-semibold">{groupLabel[group]}</h3>
@@ -887,28 +890,23 @@ function FooterCta() {
   const { language, content } = useLanguage()
   return (
     <section aria-labelledby="cta-title" className="px-4 pb-10 sm:px-6">
-      {/* panel-dark is the same dark band in both themes (audit B2). `dark` scopes the dark-theme tokens to it, so the
-          CTA is the light primary with dark text: ≥ 3:1 against the panel and 4.5:1 for its label in both themes. */}
-      <div className="dark panel-dark relative mx-auto flex w-full max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-3xl px-6 py-14 text-center sm:py-20">
-        <div className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-primary/40 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -right-24 -bottom-24 size-72 rounded-full bg-accent/30 blur-3xl" aria-hidden />
-        <h2
-          id="cta-title"
-          className={cn(
-            'relative max-w-2xl text-3xl font-semibold text-balance sm:text-4xl',
-            language === 'bn' ? 'leading-tight tracking-normal' : 'tracking-tight',
-          )}
-        >
+      {/* One solid dark band in both themes (audit B2; no gradient). `dark` scopes the dark-theme tokens to it, so the
+          CTA is the light primary with dark text: ≥ 3:1 against the band and 4.5:1 for its label in both themes. */}
+      <div
+        data-testid="closing-band"
+        className="dark reveal mx-auto flex w-full max-w-6xl flex-col items-center gap-6 rounded-3xl bg-card px-6 py-16 text-center text-foreground sm:py-24"
+      >
+        <h2 id="cta-title" className={cn(titleClass(language === 'bn'), 'max-w-3xl')}>
           {content('Protect your next ad before the scammers find it', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন')}
         </h2>
-        <p className="relative max-w-xl text-pretty text-(--panel-dark-muted)">
+        <p className="reveal-text max-w-xl text-lg text-pretty text-muted-foreground">
           {content(
             'Connect your Page with Meta’s official login. Bangla, Banglish and English from day one.',
             'মেটার অফিসিয়াল লগইনে পেজ যুক্ত করুন। প্রথম দিন থেকেই বাংলা, বাংলিশ ও ইংরেজি।',
           )}
         </p>
-        <div className="relative flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-center">
-          <PrimaryCta cta="footer-primary" noteClassName="text-(--panel-dark-muted)" />
+        <div className="reveal-text flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-center">
+          <PrimaryCta cta="footer-primary" />
         </div>
       </div>
       <footer className="mx-auto mt-8 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">

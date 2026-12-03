@@ -221,8 +221,8 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     for (const tag of ['nav', 'hero-primary', 'hero-pricing-link', 'how-primary', 'plan-starter', 'plan-growth', 'plan-pro', 'agency-link', 'footer-primary', 'sticky-mobile']) {
       expect(tags).toContain(tag)
     }
-    // The closing band is the brand's dark panel in both themes (audit B2).
-    expect(screen.getByRole('heading', { level: 2, name: t.sections[6] }).closest('.panel-dark')).toBeTruthy()
+    // The closing band is one solid dark colour in both themes (audit B2).
+    expect(screen.getByRole('heading', { level: 2, name: t.sections[6] }).closest('[data-testid="closing-band"].dark')).toBeTruthy()
   })
 
   it('mobile bar: Log in always reachable; its trial CTA starts hidden and inert (no second primary in the first viewport)', async () => {
