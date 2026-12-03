@@ -22,6 +22,12 @@ vi.mock('@/server/plans', () => ({
   }),
 }))
 vi.mock('@/lib/request-context', () => ({ getSiteOrigin: () => 'http://app.test' }))
+// Vitest resolves number-flow's non-browser build, whose element never upgrades; render the formatted text instead.
+vi.mock('@number-flow/react', () => ({
+  default: ({ value, locales, prefix = '', ...rest }: { value: number; locales: string; prefix?: string }) => (
+    <span {...rest}>{prefix + new Intl.NumberFormat(locales).format(value)}</span>
+  ),
+}))
 
 const PLANS = '/api/plans'
 

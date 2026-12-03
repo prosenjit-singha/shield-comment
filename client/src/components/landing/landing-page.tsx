@@ -1,3 +1,4 @@
+import NumberFlow from '@number-flow/react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
@@ -439,6 +440,13 @@ function Problem() {
   )
 }
 
+/** A Taka amount whose digits roll on change. NumberFlow only spins Latin digits, so Bangla stays static text. */
+function AnimatedTaka({ value, className }: { value: number; className: string }) {
+  const { language } = useLanguage()
+  if (language === 'bn') return <span className={className}>{formatTaka(value, 'bn')}</span>
+  return <NumberFlow value={value} locales="en-BD" prefix="৳" className={className} />
+}
+
 function RoasCalculator() {
   const { content, language } = useLanguage()
   const [spend, setSpend] = useState<number>(AD_SPEND.initial)
@@ -453,8 +461,8 @@ function RoasCalculator() {
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3 text-sm font-medium">
             {spendLabel}
-            <span className="text-lg font-semibold tabular-nums" data-testid="ad-spend">
-              {formatTaka(spend, language)}
+            <span data-testid="ad-spend">
+              <AnimatedTaka value={spend} className="text-lg font-semibold tabular-nums" />
             </span>
           </div>
           <WakeSlider
@@ -476,9 +484,13 @@ function RoasCalculator() {
         </div>
         <div className="flex flex-col gap-1 rounded-2xl bg-primary/10 p-5 text-center" aria-live="polite">
           <p className="text-sm text-muted-foreground">{content('Sales you could protect each month', 'প্রতি মাসে যত সেল রক্ষা করতে পারেন')}</p>
-          <p className="text-4xl font-semibold text-primary tabular-nums" data-testid="protected-sales">
+          <span aria-hidden>
+            <AnimatedTaka value={protectedSales(spend)} className="text-4xl font-semibold text-primary tabular-nums" />
+          </span>
+          {/* The live region announces plain text, not the animated digits. */}
+          <span className="sr-only" data-testid="protected-sales">
             {formatTaka(protectedSales(spend), language)}
-          </p>
+          </span>
         </div>
       </div>
       <p className="text-xs text-pretty text-muted-foreground">
