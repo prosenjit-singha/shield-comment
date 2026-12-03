@@ -18,6 +18,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
+import { Accordion } from '@animate-ui/react/primitives/base-ui/accordion'
 import { useEffect, useState, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
 import WakeSlider from '@/components/wake-slider/WakeSlider'
@@ -40,14 +41,14 @@ import {
   trialPlan,
 } from '@/lib/landing'
 import { formatNumber, formatTaka, planButtonShimmer, planButtonVariant, type PublicPlan } from '@/lib/plans'
-import { LANDING_FAQ, PUBLIC_PAGES } from '@/lib/seo'
+import { LANDING_FAQ, PUBLIC_PAGES, type FaqGroup } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
 /**
  * Landing for `/` (en) and `/bn` (bn), server-rendered (spec: docs/landing/home/spec.md): navbar, hero with
  * the comment simulator, platforms band, problem bento + ROAS calculator, how it works, comparison, live
  * pricing, FAQ, closing CTA. Language is fixed by the URL (root `beforeLoad`). Everything works without JS:
- * pricing prints both intervals, the FAQ is native `<details>`, the simulator's SSR HTML is its end state.
+ * pricing prints both intervals, FAQ answers stay in the HTML (`hiddenUntilFound`), the simulator's SSR HTML is its end state.
  * No motion library here: the simulator is CSS-only and Lenis loads after first paint.
  */
 export function LandingPage() {
@@ -734,22 +735,101 @@ function PlanAction({ plan, interval }: { plan: PublicPlan; interval: Subscripti
   )
 }
 
+const FAQ_GROUPS: readonly FaqGroup[] = ['connect', 'product', 'billing']
+
 function Faq() {
-  const { content } = useLanguage()
+  const { language, content } = useLanguage()
+  const groupLabel: Record<FaqGroup, string> = {
+    connect: content('Connecting your Page', 'পেজ যুক্ত করা'),
+    product: content('How it works', 'কীভাবে কাজ করে'),
+    billing: content('Trial & billing', 'ট্রায়াল ও বিলিং'),
+  }
   return (
-    <Section id="faq" eyebrow={content('FAQ', 'প্রশ্নোত্তর')} title={content('Questions, answered', 'আপনার প্রশ্নের উত্তর')}>
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
-        {LANDING_FAQ.map((item) => (
-          <details key={item.q.en} className="group rounded-2xl border bg-card px-5 py-1 open:pb-4">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
-              <h3 className="text-base">{content(item.q.en, item.q.bn)}</h3>
-              <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
-            </summary>
-            <p className="text-sm text-pretty text-muted-foreground">{content(item.a.en, item.a.bn)}</p>
-          </details>
-        ))}
+    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 sm:gap-16">
+        <header className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+          <div className="flex max-w-xl flex-col gap-3">
+            <p className="text-sm font-medium text-primary">{content('FAQ', 'প্রশ্নোত্তর')}</p>
+            <h2
+              id="faq-title"
+              className={cn('text-3xl font-semibold text-balance sm:text-4xl', language === 'bn' ? 'leading-tight tracking-normal' : 'tracking-tight')}
+            >
+              {content('Questions, answered', 'আপনার প্রশ্নের উত্তর')}
+            </h2>
+            <p className="text-pretty text-muted-foreground">
+              {content(
+                'Wondering how ShieldComment connects, what it hides or how you pay? Here are the answers shop owners ask for most.',
+                'ShieldComment কীভাবে যুক্ত হয়, কী লুকায় বা কীভাবে পেমেন্ট করবেন? দোকান মালিকরা সবচেয়ে বেশি যা জানতে চান, তার উত্তর এখানে।',
+              )}
+            </p>
+          </div>
+          <FaqIllustration />
+        </header>
+        <div className="flex flex-col">
+          {FAQ_GROUPS.map((group) => (
+            <div key={group} className="grid gap-2 border-t py-6 first:border-t-0 md:grid-cols-[14rem_1fr] md:gap-10 lg:grid-cols-[18rem_1fr]">
+              <h3 className="pt-3 text-lg font-semibold">{groupLabel[group]}</h3>
+              {/* hiddenUntilFound keeps closed answers in the SSR HTML: crawlable, and Ctrl+F opens them. */}
+              <Accordion.Root hiddenUntilFound className="flex flex-col">
+                {LANDING_FAQ.filter((item) => item.group === group).map((item) => (
+                  <Accordion.Item key={item.q.en} value={item.q.en} className="border-b last:border-b-0">
+                    <Accordion.Header>
+                      <Accordion.Trigger className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-xl py-3 text-left text-base font-medium outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50">
+                        {content(item.q.en, item.q.bn)}
+                        <ChevronDown
+                          className="size-5 shrink-0 text-primary transition-transform duration-300 group-data-panel-open:rotate-180"
+                          aria-hidden
+                        />
+                      </Accordion.Trigger>
+                    </Accordion.Header>
+                    <Accordion.Panel>
+                      <p className="max-w-2xl pb-4 text-sm text-pretty text-muted-foreground">{content(item.a.en, item.a.bn)}</p>
+                    </Accordion.Panel>
+                  </Accordion.Item>
+                ))}
+              </Accordion.Root>
+            </div>
+          ))}
+        </div>
       </div>
-    </Section>
+    </section>
+  )
+}
+
+/** Decorative: an ad's comment thread where the scam reply is hidden and the buyer question is kept. */
+function FaqIllustration() {
+  return (
+    <div aria-hidden className="relative hidden h-60 w-80 md:block">
+      <div className="absolute inset-x-6 inset-y-4 -rotate-6 rounded-[2.5rem] bg-primary/10" />
+      <div className="absolute top-4 left-0 flex w-60 flex-col gap-2 rounded-2xl border bg-card p-3 shadow-lg">
+        <div className="flex items-center gap-2">
+          <span className="size-6 rounded-full bg-primary/20" />
+          <span className="h-2 w-20 rounded-full bg-muted-foreground/25" />
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+            <ShieldCheck className="size-3" />
+          </span>
+        </div>
+        <span className="h-2 w-44 rounded-full bg-muted-foreground/20" />
+        <span className="h-2 w-32 rounded-full bg-muted-foreground/20" />
+      </div>
+      <div className="absolute right-0 bottom-6 flex w-60 flex-col gap-2 rounded-2xl border bg-card p-3 opacity-90 shadow-lg">
+        <div className="flex items-center gap-2">
+          <span className="size-6 rounded-full bg-secondary/20" />
+          <span className="h-2 w-16 rounded-full bg-muted-foreground/25" />
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 text-secondary">
+            <EyeOff className="size-3" />
+          </span>
+        </div>
+        <span className="h-2 w-40 rounded-full bg-secondary/30" />
+        <span className="h-2 w-28 rounded-full bg-secondary/30" />
+      </div>
+      <span className="absolute -top-1 right-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
+        <MessageCircleQuestion className="size-7" />
+      </span>
+      <span className="absolute bottom-0 left-4 flex size-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-md">
+        <ShieldAlert className="size-5" />
+      </span>
+    </div>
   )
 }
 

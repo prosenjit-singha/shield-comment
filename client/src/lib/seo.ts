@@ -51,8 +51,11 @@ function alternateLinks(page: PublicPage, language: Language, origin: string) {
 export const OG_IMAGE = { path: '/og-image.png', width: 1200, height: 630 } as const
 
 /** The 10 landing FAQ items, objections first: rendered by the FAQ section and sent as `FAQPage` JSON-LD (same text). */
-export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Language, string> }[] = [
+export type FaqGroup = 'connect' | 'product' | 'billing'
+
+export const LANDING_FAQ: readonly { group: FaqGroup; q: Record<Language, string>; a: Record<Language, string> }[] = [
   {
+    group: 'connect',
     q: { en: 'Do you need my Facebook password?', bn: 'আপনাদের কি আমার ফেসবুক পাসওয়ার্ড লাগবে?' },
     a: {
       en: 'No. You connect through the official Meta login and choose which Pages to share. You can disconnect any time.',
@@ -60,6 +63,7 @@ export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Lang
     },
   },
   {
+    group: 'product',
     q: { en: 'Does it understand Bangla and Banglish?', bn: 'এটি কি বাংলা ও বাংলিশ বোঝে?' },
     a: {
       en: 'Yes. The AI reads Bangla script, Banglish (Bangla in English letters), English and mixes of them, including local scam patterns.',
@@ -67,6 +71,7 @@ export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Lang
     },
   },
   {
+    group: 'billing',
     q: { en: 'Can I try it before paying?', bn: 'পেমেন্টের আগে কি চেষ্টা করে দেখতে পারি?' },
     a: {
       en: 'When a free trial is running, its plan card says so. Create an account and start the trial from the Plans page, no payment needed.',
@@ -74,6 +79,7 @@ export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Lang
     },
   },
   {
+    group: 'billing',
     q: { en: 'Will I be charged when the trial ends?', bn: 'ট্রায়াল শেষ হলে কি টাকা কাটবে?' },
     a: {
       en: 'No. The trial needs no card or bKash details, so nothing is charged. When it ends, moderation pauses until you choose a plan.',
@@ -81,6 +87,7 @@ export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Lang
     },
   },
   {
+    group: 'billing',
     q: { en: 'How do I pay?', bn: 'কীভাবে পেমেন্ট করব?' },
     a: {
       en: 'Pay in Taka with bKash, Nagad, Visa or Mastercard through SSLCommerz’s secure checkout. You get an invoice for every payment.',
@@ -88,6 +95,7 @@ export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Lang
     },
   },
   {
+    group: 'product',
     q: { en: 'What happens to a hidden comment?', bn: 'লুকানো কমেন্টের কী হয়?' },
     a: {
       en: 'Meta hides it from everyone except the person who wrote it and their friends. Nothing is deleted unless you choose that, and you can unhide it from your dashboard.',
@@ -95,6 +103,7 @@ export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Lang
     },
   },
   {
+    group: 'billing',
     q: { en: 'Do I pay monthly or yearly?', bn: 'মাসিক না বার্ষিক পেমেন্ট?' },
     a: {
       en: 'Either. You pay for a month or a year at a time, and yearly costs less per month. You renew from Billing before the term ends.',
@@ -102,6 +111,7 @@ export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Lang
     },
   },
   {
+    group: 'connect',
     q: { en: 'Can I protect comments on my personal Facebook profile?', bn: 'আমার ব্যক্তিগত ফেসবুক প্রোফাইলের কমেন্ট কি সুরক্ষিত রাখা যাবে?' },
     a: {
       en: 'No. Meta does not let any outside app read or hide comments on personal profile posts. Tools that do it by logging in as you break Meta’s rules and can get your account restricted. The good news: Facebook ads always run from a Page, so your ad comments live on that Page and ShieldComment protects them. No Page yet? You can create one for free in a few minutes from your profile menu. For your personal posts, use Facebook’s own settings: filter comments by keyword, restrict people, or limit who can comment.',
@@ -109,6 +119,7 @@ export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Lang
     },
   },
   {
+    group: 'connect',
     q: { en: 'My profile is in Professional mode. Can I connect it?', bn: 'আমার প্রোফাইল প্রফেশনাল মোডে আছে। এটি কি যুক্ত করা যাবে?' },
     a: {
       en: 'Not yet. Professional mode adds creator tools to your profile, but it is still a profile, not a Page, and Meta only lets apps like ours manage Pages. If you run ads, connect the Page your ads run from. If you also want your own posts protected, create a Page for your brand or shop and post there.',
@@ -116,6 +127,7 @@ export const LANDING_FAQ: readonly { q: Record<Language, string>; a: Record<Lang
     },
   },
   {
+    group: 'connect',
     q: { en: 'Which Instagram accounts can I connect?', bn: 'কোন ইনস্টাগ্রাম অ্যাকাউন্ট যুক্ত করা যাবে?' },
     a: {
       en: 'Instagram Business and Creator accounts. Personal Instagram accounts cannot be connected, because Meta does not let apps manage their comments. Switching is free: in the Instagram app, open Settings, then Account type and tools, and switch to a professional account. For now, the Instagram account must also be linked to a Facebook Page you manage. It appears automatically when you connect that Page.',

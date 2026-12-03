@@ -162,7 +162,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(screen.getAllByRole('heading', { level: 3, name: /^(Starter|Growth|Pro)$/ })).toHaveLength(3)
     expect(within(screen.getByTestId('payment-methods')).getByText('bKash')).toBeTruthy()
     for (const method of ['Nagad', 'Visa', 'Mastercard']) expect(within(screen.getByTestId('payment-methods')).getByText(method)).toBeTruthy()
-    expect(document.querySelectorAll('details')).toHaveLength(10)
+    expect(document.querySelectorAll('#faq h3 > button')).toHaveLength(10)
     expect(screen.getByText(t.faq)).toBeTruthy()
     expect(callsTo(PLANS)).toHaveLength(1)
   })
