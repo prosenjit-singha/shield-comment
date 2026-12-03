@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
-import { ThemeToggle } from '@/components/theme-toggle'
+import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 import { LegalLinks } from '@/components/legal/legal-links'
 import { FacebookIcon, InstagramIcon } from '@/components/meta/brand-icons'
 import { IntervalSwitch, PlanCard } from '@/components/plans/plan-card'
@@ -204,7 +204,7 @@ function Navbar() {
             {content('Pricing', 'মূল্য')}
           </a>
           <LanguagePill />
-          <ThemeToggle />
+          <AnimatedThemeToggler variant="ghost" className="size-11 rounded-full [&_svg]:size-5!" />
           {/* Below md, Log in lives in the bottom bar, so the wordmark keeps one line at 375 (audit M-A). */}
           <Button variant="ghost" size="lg" asChild className="hidden h-11 px-4 md:inline-flex">
             <Link to="/login">{content('Log in', 'লগ ইন')}</Link>

@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { Languages, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react'
+import { Languages, LogOut, ShieldCheck } from 'lucide-react'
+import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { useLanguage } from '@/hooks/use-language'
-import { resolveTheme, useUiStore } from '@/stores/ui-store'
 
 /**
  * `_app` top bar (M3-T9): logo, EN/BN switch (per-router store → `shield-lang` cookie), theme toggle,
@@ -24,9 +24,6 @@ export function AppTopBar({
   switcher?: ReactNode
 }) {
   const { language, toggleLanguage, content } = useLanguage()
-  const theme = useUiStore((s) => s.theme)
-  const setTheme = useUiStore((s) => s.setTheme)
-  const isDark = resolveTheme(theme) === 'dark'
 
   return (
     <header className="mx-auto mt-4 flex h-12 w-full max-w-[1440px] items-center gap-2 px-4 sm:mt-6 sm:gap-3 sm:px-6">
@@ -45,14 +42,7 @@ export function AppTopBar({
           <Languages strokeWidth={2.2} aria-hidden />
           <span className="hidden text-foreground sm:inline">{language === 'en' ? 'বাংলা' : 'English'}</span>
         </Button>
-        <Button
-          variant="glass"
-          className="size-12 [&_svg]:size-5!"
-          aria-label={isDark ? content('Switch to light theme', 'লাইট থিম') : content('Switch to dark theme', 'ডার্ক থিম')}
-          onClick={() => setTheme(isDark ? 'light' : 'dark')}
-        >
-          {isDark ? <Sun strokeWidth={2.2} aria-hidden /> : <Moon strokeWidth={2.2} aria-hidden />}
-        </Button>
+        <AnimatedThemeToggler variant="glass" className="size-12 [&_svg]:size-5! [&_svg]:stroke-[2.2]" />
         {/* User pill: same surface as an outline button, but nothing to click. */}
         <div
           className="hidden h-12 min-w-0 items-center gap-2.5 rounded-full bg-card pr-4 pl-1.5 text-sm font-medium text-card-foreground shadow-xs md:flex dark:bg-input/30 dark:inset-shadow-[0_1px_0_0_var(--glass-soft-top)]"

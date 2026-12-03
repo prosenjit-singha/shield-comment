@@ -55,6 +55,7 @@ const copy = {
     login: 'Log in',
     themeDark: 'Switch to dark theme',
     themeLight: 'Switch to light theme',
+    themeSystem: 'Use system theme',
     cta: 'Start your free 7-day trial',
     ctaShort: 'Start free trial',
     ctaNote: 'No payment needed',
@@ -89,6 +90,7 @@ const copy = {
     login: 'লগ ইন',
     themeDark: 'ডার্ক থিমে যান',
     themeLight: 'লাইট থিমে যান',
+    themeSystem: 'সিস্টেম থিম ব্যবহার করুন',
     cta: '৭ দিনের ফ্রি ট্রায়াল শুরু করুন',
     ctaShort: 'ফ্রি ট্রায়াল শুরু করুন',
     ctaNote: 'কোনো পেমেন্ট লাগবে না',
@@ -175,8 +177,10 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(nav.getAttribute('data-variant')).toBe('outline')
     // Theme toggle: same UI store as the app's top bar.
     useUiStore.setState({ theme: 'light' })
-    fireEvent.click(screen.getByRole('button', { name: t.themeDark }))
+    fireEvent.click(await screen.findByRole('button', { name: t.themeDark }))
     expect(useUiStore.getState().theme).toBe('dark')
+    fireEvent.click(await screen.findByRole('button', { name: t.themeSystem }))
+    expect(useUiStore.getState().theme).toBe('system')
     fireEvent.click(await screen.findByRole('button', { name: t.themeLight }))
     expect(useUiStore.getState().theme).toBe('light')
   })

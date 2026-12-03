@@ -16,12 +16,10 @@ import {
   LoaderCircle,
   LogOut,
   MessageCircleMore,
-  Moon,
   MousePointerClick,
   Search,
   Settings,
   Sparkles,
-  Sun,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -32,7 +30,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { resolveTheme, useUiStore } from '@/stores/ui-store'
+import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 
 /**
  * Theme preview page: the glass theme (tokens + utilities in globals.css) shown with the real ui/* components.
@@ -107,20 +105,6 @@ function IconButton({ icon: Icon, label, active, dot }: { icon: LucideIcon; labe
   )
 }
 
-/** Both icons render and CSS picks one, so the server HTML never disagrees with the stored theme. */
-function ThemeToggle() {
-  const toggle = () => {
-    const { theme, setTheme } = useUiStore.getState()
-    setTheme(resolveTheme(theme) === 'dark' ? 'light' : 'dark')
-  }
-  return (
-    <Button variant="glass" aria-label="Toggle theme" className="size-12 [&_svg]:size-5!" onClick={toggle}>
-      <Moon strokeWidth={2.2} className="dark:hidden" />
-      <Sun strokeWidth={2.2} className="hidden dark:block" />
-    </Button>
-  )
-}
-
 export function ThemePreview() {
   return (
     <div className="mx-auto grid min-h-svh max-w-[1440px] grid-cols-[48px_minmax(0,1fr)] gap-6 p-6 xl:grid-cols-[48px_minmax(0,1fr)_334px]">
@@ -140,7 +124,7 @@ export function ThemePreview() {
           />
         </div>
         <div className="ml-auto flex items-center gap-3">
-          <ThemeToggle />
+          <AnimatedThemeToggler variant="glass" className="size-12 [&_svg]:size-5! [&_svg]:stroke-[2.2]" />
           <IconButton icon={Bell} label="Notifications" dot />
           <IconButton icon={MessageCircleMore} label="Messages" dot />
           <Button variant="outline" className="h-12 gap-2.5 border-transparent pr-4 pl-1.5 text-[15px]">

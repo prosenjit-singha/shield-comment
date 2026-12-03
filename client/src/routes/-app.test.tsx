@@ -175,13 +175,18 @@ describe('_app shell', () => {
     expect(queryClient.getQueryData(['workspace', 'stats'])).toEqual({ scanned: 42 })
   })
 
-  it('toggles the theme', async () => {
+  it('cycles the theme light → dark → system → light', async () => {
     mockApi({ '/api/auth/get-session': () => json(200, SESSION) })
     renderApp()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Switch to dark theme' }))
     expect(useUiStore.getState().theme).toBe('dark')
-    expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeTruthy()
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Use system theme' }))
+    expect(useUiStore.getState().theme).toBe('system')
+    expect(document.documentElement.classList.contains('dark')).toBe(false) // matchMedia stub: OS is light
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }))
+    expect(useUiStore.getState().theme).toBe('light')
   })
 
   it('switches EN → BN, writes the shield-lang cookie and switches back', async () => {

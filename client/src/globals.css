@@ -234,6 +234,19 @@
     }
 }
 
+/* AnimatedThemeToggler circle reveal: scoped to the flag it sets while a toggle is in flight. */
+html[data-theme-vt]::view-transition-old(root),
+html[data-theme-vt]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-vt]::view-transition-new(root) {
+  clip-path: var(--theme-vt-from);
+}
+html[data-theme-vt]::view-transition-group(root) {
+  animation-duration: 400ms;
+}
+
 /* OverlayScrollbars (page scrollbar floats over content, so no layout shift): follow the theme. */
 .os-theme-dark {
   --os-handle-bg: color-mix(in oklch, var(--foreground) 30%, transparent);
