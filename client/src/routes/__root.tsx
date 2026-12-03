@@ -5,16 +5,16 @@ import {
   Link,
   Scripts,
   useRouter,
+  useRouterState,
   type ErrorComponentProps,
 } from '@tanstack/react-router'
-import { OverlayScrollbars } from 'overlayscrollbars'
 import { useEffect, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { useLanguage } from '@/hooks/use-language'
 import { buildFacebookSdkScript, type FacebookSdkConfig } from '@/lib/facebook-sdk'
 import { fixedLanguageForPath } from '@/lib/language'
 import { getLanguagePreference } from '@/lib/request-context'
-import { SITE_NAME } from '@/lib/seo'
+import { isLandingPath, SITE_NAME } from '@/lib/seo'
 import { AppProviders } from '@/providers/app-providers'
 import {
   LanguageStoreContext,
@@ -61,18 +61,30 @@ function RootDocument({ children }: { children: ReactNode }) {
   const { languageStore, facebookSdk } = Route.useRouteContext()
   const language = useLanguageStoreState(languageStore, (s) => s.language)
   const nonce = useRouter().options.ssr?.nonce
+  // The landing (`/`, `/bn`) keeps the native scrollbar and no FB SDK: OverlayScrollbars re-parents the body
+  // after hydration, which Chrome reports as a new, late LCP (audit B1, confirmed by trace 2026-12-03).
+  const landing = useRouterState({ select: (state) => isLandingPath(state.location.pathname) })
+  const osInit = landing ? undefined : ''
 
-  // Overlay page scrollbar on every route: it floats over content, so pages never shift when it appears.
-  // Window scroll APIs (and Lenis on the landing) keep working with OverlayScrollbars on <body>.
+  // Overlay page scrollbar on every other route: it floats over content, so pages never shift when it appears.
+  // Window scroll APIs keep working with OverlayScrollbars on <body>. Loaded on demand, so `/` never downloads it.
   useEffect(() => {
-    const os = OverlayScrollbars(document.body, { scrollbars: { theme: 'os-theme-dark', autoHide: 'scroll' } })
-    return () => os.destroy()
-  }, [])
+    if (landing) return
+    let os: { destroy: () => void } | undefined
+    let cancelled = false
+    void import('overlayscrollbars').then(({ OverlayScrollbars }) => {
+      if (!cancelled) os = OverlayScrollbars(document.body, { scrollbars: { theme: 'os-theme-dark', autoHide: 'scroll' } })
+    })
+    return () => {
+      cancelled = true
+      os?.destroy()
+    }
+  }, [landing])
 
   return (
     // suppressHydrationWarning: the boot script may add `.dark` before React hydrates.
     // data-overlayscrollbars-initialize hides the native scrollbar until OverlayScrollbars takes over.
-    <html lang={language} suppressHydrationWarning data-overlayscrollbars-initialize="">
+    <html lang={language} suppressHydrationWarning data-overlayscrollbars-initialize={osInit}>
       <head>
         <HeadContent />
         {facebookSdk ? (
@@ -86,13 +98,13 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body
         className="min-h-svh bg-background font-sans text-foreground antialiased"
         suppressHydrationWarning
-        data-overlayscrollbars-initialize=""
+        data-overlayscrollbars-initialize={osInit}
       >
         <LanguageStoreContext value={languageStore}>
           <AppProviders>{children}</AppProviders>
         </LanguageStoreContext>
         <Scripts />
-        {facebookSdk ? (
+        {facebookSdk && !landing ? (
           <script
             nonce={nonce}
             dangerouslySetInnerHTML={{ __html: buildFacebookSdkScript(facebookSdk) }}
@@ -103,15 +115,33 @@ function RootDocument({ children }: { children: ReactNode }) {
   )
 }
 
-function CenteredMessage({ title, body }: { title: string; body: string }) {
-  const { content } = useLanguage()
+function CenteredMessage({ title, body, links = false }: { title: string; body: string; links?: boolean }) {
+  const { language, content } = useLanguage()
+  const home = language === 'bn' ? '/bn' : '/'
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-4 bg-muted p-6 text-center">
       <h1 className="text-2xl font-semibold">{title}</h1>
       <p className="max-w-md text-sm text-muted-foreground">{body}</p>
-      <Button asChild>
-        <Link to="/">{content('Back to home', 'হোমে ফিরে যান')}</Link>
-      </Button>
+      {links ? (
+        // 404 (audit L2): home, pricing and sign-up. Plans aren't loaded here, so the label is the no-trial one.
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button asChild variant="outline" size="lg" className="h-11 px-5">
+            <Link to={home}>{content('Back to home', 'হোমে ফিরে যান')}</Link>
+          </Button>
+          <Button asChild variant="outline" size="lg" className="h-11 px-5">
+            <a href={`${home}#pricing`}>{content('See pricing', 'মূল্য দেখুন')}</a>
+          </Button>
+          <Button asChild size="lg" className="h-11 px-5">
+            <Link to="/register" data-cta="404-primary">
+              {content('Sign up free', 'ফ্রি সাইন আপ')}
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <Button asChild>
+          <Link to="/">{content('Back to home', 'হোমে ফিরে যান')}</Link>
+        </Button>
+      )}
     </main>
   )
 }
@@ -122,6 +152,7 @@ function NotFound() {
     <CenteredMessage
       title={content('Page not found', 'পেজটি পাওয়া যায়নি')}
       body={content('This page does not exist.', 'এই পেজটি নেই।')}
+      links
     />
   )
 }

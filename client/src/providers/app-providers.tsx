@@ -1,7 +1,5 @@
 import { ClientOnly } from '@tanstack/react-router'
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
-import { Toaster } from '@/components/ui/toast'
-import { TooltipProvider } from '@/components/ui/tooltip'
 import { resolveTheme, useUiStore } from '@/stores/ui-store'
 
 // Dev-only: `import.meta.env.DEV` is statically false in production builds, so Vite drops these chunks.
@@ -35,19 +33,21 @@ function ThemeSync() {
 
 /**
  * App-wide providers. QueryClientProvider comes from `setupRouterSsrQueryIntegration` (router.tsx) and
- * the language store from __root.tsx, because both must be per request.
+ * the language store from __root.tsx, because both must be per request. Nothing here may pull in Animate UI /
+ * `motion`: this runs on the landing, which must stay light (docs/landing/home/spec.md §4 step 4). The toast
+ * viewport lives in the `_app` shell, its only user.
  */
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <TooltipProvider>
+    <>
       <ThemeSync />
-      <Toaster>{children}</Toaster>
+      {children}
       <ClientOnly>
         <Suspense fallback={null}>
           {ReactQueryDevtools && <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />}
           {RouterDevtools && <RouterDevtools position="bottom-right" />}
         </Suspense>
       </ClientOnly>
-    </TooltipProvider>
+    </>
   )
 }

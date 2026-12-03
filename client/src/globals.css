@@ -8,10 +8,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Only `৳` (U+09F3) from Noto Sans Bengali Variable (SIL OFL 1.1), all weights: 1.3 KB instead of 108 KB. Made with
+   `pyftsubset noto-sans-bengali-bengali-wght-normal.woff2 --unicodes=U+09F3 --flavor=woff2 --layout-features='*'`. */
+@font-face {
+  font-family: 'Noto Sans Bengali Taka';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/noto-sans-bengali-taka-wght.woff2') format('woff2-variations');
+  unicode-range: U+09F3;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Plus Jakarta Sans Variable', 'Noto Sans Bengali Variable', ui-sans-serif, system-ui, sans-serif;
     --font-bangla: 'Noto Sans Bengali Variable', 'Plus Jakarta Sans Variable', sans-serif;
+    /* English landing (`/`): the brand stack without the 108 KB Bengali face (spec T6 + performance step 5). `৳` still
+       comes from Noto Sans Bengali through a one-glyph subset, so it matches `/bn` and billing; the বাং pill uses the
+       system font. */
+    --font-latin: 'Plus Jakarta Sans Variable', 'Noto Sans Bengali Taka', ui-sans-serif, system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -126,9 +141,6 @@
     --panel-ink: linear-gradient(215deg, #232428 0%, #312d2e 50%, #3a3532 100%);
     --panel-ink-muted: #b0acad;
 
-    /* Primary button */
-    --cta-fill: linear-gradient(180deg, color-mix(in oklch, var(--primary), white 10%) 0%, var(--primary) 100%);
-    --cta-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 4px 10px -4px color-mix(in oklch, var(--primary) 55%, transparent);
     /* Page-title text gradient (135deg): primary tint in the top-left corner, then foreground. */
     --title-fill: linear-gradient(135deg, color-mix(in oklch, var(--primary) 75%, var(--foreground)) 0%, var(--foreground) 65%);
     /* glow-wave colours, bottom edge upwards. Light: white-hot edge into soft brand blue on the white card. */
@@ -137,6 +149,13 @@
     --glow-near: color-mix(in srgb, var(--primary) 60%, white);
     --glow-mid: color-mix(in srgb, var(--primary) 35%, white);
     --glow-far: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+/* Primary button. Declared on `.dark` too, so a `.dark` subtree under a light page (the landing's closing band)
+   re-resolves it with the dark --primary that its dark --primary-foreground label is made for (audit B-new-1). */
+:root, .dark {
+    --cta-fill: linear-gradient(180deg, color-mix(in oklch, var(--primary), white 10%) 0%, var(--primary) 100%);
+    --cta-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 4px 10px -4px color-mix(in oklch, var(--primary) 55%, transparent);
 }
 
 .dark {
@@ -394,5 +413,65 @@
   .panel-tile {
     background: rgb(255 255 255 / 0.09);
     box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.2), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+}
+
+/*
+ * Landing comment simulator, the page's one signature moment (docs/landing/home/spec.md S1): a scam and a rival
+ * link are caught and struck, then the buyer is kept and answered. Plays once at paint; the SSR HTML is the end
+ * state, which is also what reduced-motion and no-JS visitors see. Below `lg` it plays as the card scrolls in.
+ * The strike animates its colour (text-decoration has no transform; two short paragraphs, once).
+ */
+@layer components {
+  .sim-chip {
+    animation: sim-chip-in 250ms ease-out both;
+  }
+  .sim-strike {
+    animation: sim-strike-in 300ms ease-out both;
+  }
+  .sim-reply {
+    animation: sim-reply-in 300ms ease-out both;
+  }
+  .sim-step-1 { animation-delay: 500ms; }
+  .sim-step-2 { animation-delay: 650ms; }
+  .sim-step-3 { animation-delay: 1200ms; }
+  .sim-step-4 { animation-delay: 1350ms; }
+  .sim-step-5 { animation-delay: 1900ms; }
+  .sim-step-6 { animation-delay: 2100ms; }
+  @supports (animation-timeline: view()) {
+    @media (max-width: 63.98rem) {
+      .sim-chip,
+      .sim-strike,
+      .sim-reply {
+        animation-timeline: view();
+        animation-delay: 0s;
+        /* Done once each element is fully on screen, so nothing rests half-faded (or fails contrast) mid-viewport. */
+        animation-range: entry 25% entry 100%;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sim-chip,
+    .sim-strike,
+    .sim-reply {
+      animation: none;
+    }
+  }
+}
+@keyframes sim-chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes sim-strike-in {
+  from {
+    text-decoration-color: transparent;
+  }
+}
+@keyframes sim-reply-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }

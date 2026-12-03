@@ -1,5 +1,8 @@
+import notoBengaliWoff2 from '@fontsource-variable/noto-sans-bengali/files/noto-sans-bengali-bengali-wght-normal.woff2?url'
+import jakartaLatinWoff2 from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url'
 import { queryOptions, type QueryClient } from '@tanstack/react-query'
-import { plansQueryKey, type PublicPlansResponse } from '@/lib/plans'
+import type { Language } from '@/lib/language'
+import { plansQueryKey, type PublicPlan, type PublicPlansResponse } from '@/lib/plans'
 import { getSiteOrigin } from '@/lib/request-context'
 import { getServerPlans } from '@/server/plans'
 import { apiFetch } from '@/lib/api'
@@ -27,17 +30,43 @@ export interface LandingLoaderData {
 /** Shared `/` + `/bn` loader. Never throws: the page renders without pricing when the API is down. */
 export async function loadLanding(queryClient: QueryClient): Promise<LandingLoaderData> {
   const plans = await queryClient.fetchQuery(landingPlansQueryOptions).catch(() => null)
-  const prices = plans?.items.map((plan) => plan.monthly.perMonthBdt) ?? []
   return {
     origin: getSiteOrigin(),
     plansLoaded: plans !== null,
-    lowestPriceBdt: prices.length > 0 ? Math.min(...prices) : null,
+    lowestPriceBdt: lowestMonthlyPrice(plans?.items ?? []),
   }
+}
+
+/** Cheapest live monthly price (৳) across the plans; `null` = no plans. */
+export function lowestMonthlyPrice(plans: readonly PublicPlan[]): number | null {
+  return plans.length > 0 ? Math.min(...plans.map((plan) => plan.monthly.perMonthBdt)) : null
+}
+
+/** The plan the landing's trial CTAs promote: the highlighted plan if it has a trial, else the first plan with one. */
+export function trialPlan(plans: readonly PublicPlan[]): PublicPlan | null {
+  return plans.find((plan) => plan.highlighted && plan.trial) ?? plans.find((plan) => plan.trial) ?? null
+}
+
+/** The agency line's plan: the most connected Pages among plans with white-label reports; `null` = none. */
+export function agencyPlan(plans: readonly PublicPlan[]): PublicPlan | null {
+  return plans.filter((plan) => plan.features.whiteLabelReports).reduce<PublicPlan | null>(
+    (best, plan) => (best === null || plan.limits.connectedPages > best.limits.connectedPages ? plan : best),
+    null,
+  )
 }
 
 /** Response headers for the landing HTML: a page rendered without prices is never cached. */
 export function landingHeaders(data: LandingLoaderData | undefined): Record<string, string> | undefined {
   return data?.plansLoaded === false ? { 'Cache-Control': 'no-store' } : undefined
+}
+
+/**
+ * Font preloads for the landing `<head>` (spec §4 step 5): the Plus Jakarta Sans latin face on both pages, plus
+ * the Noto Sans Bengali bengali subset on `/bn`. Same hashed files as the `@font-face` rules in globals.css.
+ */
+export function landingFontPreloads(language: Language) {
+  const files = language === 'bn' ? [jakartaLatinWoff2, notoBengaliWoff2] : [jakartaLatinWoff2]
+  return files.map((href) => ({ rel: 'preload', as: 'font', type: 'font/woff2', href, crossOrigin: 'anonymous' as const }))
 }
 
 /** ROAS calculator assumptions (client.md §3.5): ad sales = spend × ROAS, a share lost to bad comments. */

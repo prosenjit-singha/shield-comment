@@ -277,7 +277,7 @@ function BillingView({ workspaceId, userId, impersonated }: { workspaceId: strin
                 const isSelected = plan.id === selected
                 const showTrial = plan.trial !== null && summary.data?.trialEligible === true
                 return (
-                  <PlanCard key={plan.id} plan={plan} interval={interval} language={language} selected={isCurrent} surface="inner">
+                  <PlanCard key={plan.id} plan={plan} interval={interval} language={language} selected={isCurrent}>
                     {isCurrent ? (
                       // A tab in the card's top-right corner: same radius as the card there, so the two curves coincide.
                       <Badge variant="outline" className="absolute top-0 right-0 h-7 rounded-none rounded-tr-xl rounded-bl-xl border-transparent bg-secondary/10 px-3 text-xs font-semibold text-secondary">
@@ -338,7 +338,7 @@ function BillingView({ workspaceId, userId, impersonated }: { workspaceId: strin
           <DialogContent className="grid max-h-[calc(100dvh-2rem)] w-full max-w-4xl grid-cols-[minmax(0,21rem)_minmax(0,1fr)] gap-2 overflow-y-auto rounded-2xl p-2 sm:max-w-4xl">
             <DialogTitle className="sr-only">{content('Checkout', 'চেকআউট')}</DialogTitle>
             <DialogDescription className="sr-only">{shown.plan.name}</DialogDescription>
-            <PlanCard as="div" plan={shown.plan} interval={shown.selection.interval} language={language} surface="inner" />
+            <PlanCard as="div" plan={shown.plan} interval={shown.selection.interval} language={language} />
             <CheckoutPanel
               // A new plan / interval starts a fresh coupon preview and checkout.
               key={`${shown.selection.planId}:${shown.selection.interval}`}

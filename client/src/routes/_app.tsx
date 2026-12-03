@@ -9,6 +9,7 @@ import { ImpersonationEnded } from '@/components/app-shell/impersonation-ended'
 import { PlanStatusBanner } from '@/components/app-shell/plan-banner'
 import { WorkspaceSwitcher } from '@/components/app-shell/workspace-switcher'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Toaster } from '@/components/ui/toast'
 import { useLanguage } from '@/hooks/use-language'
 import { authErrorMessage, type AuthError } from '@/lib/auth-errors'
 import { signOutCurrentSession } from '@/lib/auth-forms'
@@ -87,6 +88,8 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-svh flex-col print:bg-background">
+      {/* Toast viewport for the plan status toast (moved out of the root so the landing never loads Animate UI). */}
+      <Toaster />
       {/* M8-T11: the app chrome stays off paper (the invoice print view). */}
       <div className="contents print:hidden" data-testid="app-chrome">
         {impersonated ? (

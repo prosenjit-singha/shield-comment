@@ -1,5 +1,6 @@
 import type { Language } from '@/lib/language'
 import facts from '@/lib/legal-facts.json'
+import { LEGAL_META } from '@/lib/legal-meta'
 import type { LegalPage } from '@/lib/seo'
 
 /**
@@ -44,11 +45,7 @@ const contactSection: LegalSection = {
 }
 
 const privacy: LegalDoc = {
-  title: { en: 'Privacy Policy', bn: 'প্রাইভেসি পলিসি' },
-  description: {
-    en: 'What data ShieldComment BD collects from your account, Facebook and Instagram Pages and payments, why, how long we keep it and how to delete it.',
-    bn: 'ShieldComment BD আপনার অ্যাকাউন্ট, ফেসবুক ও ইনস্টাগ্রাম পেজ এবং পেমেন্ট থেকে কী ডেটা নেয়, কেন, কতদিন রাখে এবং কীভাবে মুছবেন।',
-  },
+  ...LEGAL_META.privacy,
   intro: {
     en: 'ShieldComment BD hides scam, abusive and competitor comments on the Facebook and Instagram Pages of businesses in Bangladesh. This policy explains what data we collect when you use our website and app, why we need it, who we share it with, how long we keep it and the choices you have.',
     bn: 'ShieldComment BD বাংলাদেশের ব্যবসার ফেসবুক ও ইনস্টাগ্রাম পেজের স্ক্যাম, গালিগালাজ ও প্রতিযোগীর কমেন্ট লুকিয়ে রাখে। আমাদের ওয়েবসাইট ও অ্যাপ ব্যবহারের সময় আমরা কী ডেটা নিই, কেন নিই, কার সাথে শেয়ার করি, কতদিন রাখি এবং আপনার কী কী বিকল্প আছে, তা এই পলিসিতে বলা হয়েছে।',
@@ -250,11 +247,7 @@ const privacy: LegalDoc = {
 }
 
 const terms: LegalDoc = {
-  title: { en: 'Terms of Service', bn: 'সেবার শর্তাবলি' },
-  description: {
-    en: 'The terms for using ShieldComment BD: your account, connecting Facebook and Instagram Pages, plans and payments in Taka, acceptable use and liability.',
-    bn: 'ShieldComment BD ব্যবহারের শর্ত: আপনার অ্যাকাউন্ট, ফেসবুক ও ইনস্টাগ্রাম পেজ যুক্ত করা, টাকায় প্ল্যান ও পেমেন্ট, গ্রহণযোগ্য ব্যবহার ও দায়।',
-  },
+  ...LEGAL_META.terms,
   intro: {
     en: 'These terms are an agreement between you and {legalName}, which runs ShieldComment BD. By creating an account or using the service you accept them. Please read them together with our Privacy Policy and Refund Policy.',
     bn: 'এই শর্তাবলি আপনার এবং ShieldComment BD পরিচালনাকারী {legalName}-এর মধ্যে একটি চুক্তি। অ্যাকাউন্ট খুলে বা সেবা ব্যবহার করে আপনি এগুলো মেনে নিচ্ছেন। আমাদের প্রাইভেসি পলিসি ও রিফান্ড পলিসির সাথে মিলিয়ে পড়ুন।',
@@ -389,11 +382,7 @@ const terms: LegalDoc = {
 }
 
 const refund: LegalDoc = {
-  title: { en: 'Refund Policy', bn: 'রিফান্ড পলিসি' },
-  description: {
-    en: 'When and how ShieldComment BD refunds payments made in Taka through SSLCommerz (card, bKash, Nagad), and how to ask for one.',
-    bn: 'SSLCommerz-এর মাধ্যমে টাকায় করা পেমেন্ট (কার্ড, বিকাশ, নগদ) ShieldComment BD কখন ও কীভাবে ফেরত দেয় এবং কীভাবে চাইবেন।',
-  },
+  ...LEGAL_META.refund,
   intro: {
     en: 'Prices are in Taka (৳), include VAT and are paid in advance for a month or a year through SSLCommerz. Plans never renew or charge you automatically, and you can try ShieldComment BD with a free trial whenever one is offered on the plan card.',
     bn: 'দাম টাকায় (৳), ভ্যাটসহ, এবং SSLCommerz-এর মাধ্যমে এক মাস বা এক বছরের জন্য আগাম পরিশোধ করা হয়। প্ল্যান কখনো স্বয়ংক্রিয়ভাবে রিনিউ হয় না বা টাকা কাটে না, আর প্ল্যান কার্ডে ফ্রি ট্রায়াল থাকলে তা দিয়ে ShieldComment BD চেষ্টা করে দেখতে পারেন।',

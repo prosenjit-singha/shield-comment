@@ -11,8 +11,8 @@ const jsonLd = (meta: Meta[]) =>
   meta.flatMap((m) => ('script:ld+json' in m ? [JSON.parse(JSON.stringify(m['script:ld+json'])) as Record<string, unknown>] : []))
 
 const copy = {
-  en: { url: `${ORIGIN}/`, title: 'ShieldComment BD | AI Facebook & Instagram Comment Blocker', faq0: 'Does it understand Bangla and Banglish?', alt: /Facebook & Instagram/ },
-  bn: { url: `${ORIGIN}/bn`, title: 'ShieldComment BD | এআই ফেসবুক ও ইনস্টাগ্রাম কমেন্ট ব্লকার', faq0: 'এটি কি বাংলা ও বাংলিশ বোঝে?', alt: /ফেসবুক ও ইনস্টাগ্রাম/ },
+  en: { url: `${ORIGIN}/`, title: 'ShieldComment BD | AI Facebook & Instagram Comment Blocker', faq0: 'Do you need my Facebook password?', alt: /Facebook & Instagram/ },
+  bn: { url: `${ORIGIN}/bn`, title: 'ShieldComment BD | এআই ফেসবুক ও ইনস্টাগ্রাম কমেন্ট ব্লকার', faq0: 'আপনাদের কি আমার ফেসবুক পাসওয়ার্ড লাগবে?', alt: /ফেসবুক ও ইনস্টাগ্রাম/ },
 } as const
 
 describe.each(['en', 'bn'] as const)('landingHead (%s)', (language) => {
@@ -47,8 +47,10 @@ describe.each(['en', 'bn'] as const)('landingHead (%s)', (language) => {
     ])
   })
 
-  it('JSON-LD: SoftwareApplication with the lowest price in BDT + FAQPage with the 9 items', () => {
-    const [app, faq] = jsonLd(landingHead(language, ORIGIN, 499).meta)
+  it('JSON-LD: SoftwareApplication with the lowest price in BDT + Organization + FAQPage with the 10 items', () => {
+    const [app, organization, faq] = jsonLd(landingHead(language, ORIGIN, 499).meta)
+    expect(organization).toEqual({ '@context': 'https://schema.org', '@type': 'Organization', name: 'ShieldComment BD', url: `${ORIGIN}/` })
+    expect(JSON.stringify(jsonLd(landingHead(language, ORIGIN, 499).meta))).not.toMatch(/aggregateRating/)
     expect(app).toMatchObject({
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
@@ -60,7 +62,7 @@ describe.each(['en', 'bn'] as const)('landingHead (%s)', (language) => {
     })
     expect(faq?.['@type']).toBe('FAQPage')
     const questions = faq?.mainEntity as { name: string; acceptedAnswer: { text: string } }[]
-    expect(questions).toHaveLength(9)
+    expect(questions).toHaveLength(10)
     expect(questions[0]?.name).toBe(t.faq0)
     expect(questions.map((q) => [q.name, q.acceptedAnswer.text])).toEqual(LANDING_FAQ.map((item) => [item.q[language], item.a[language]]))
   })

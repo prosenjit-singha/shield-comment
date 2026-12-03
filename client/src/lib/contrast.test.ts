@@ -70,3 +70,54 @@ it('helper matches what Chrome reports', () => {
   const hex = oklchToSrgb(0.62, 0.19, 258).map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
   expect(hex).toBe('3082f6')
 })
+
+// Landing pairs (docs/landing/home/spec.md §4 Accessibility), client tokens only.
+describe('client landing contrast', () => {
+  const file = files.client
+  const raw = (block: ':root' | '.dark', name: string): [number, number, number] => {
+    const css = readFileSync(file, 'utf8')
+    const start = css.indexOf(`\n${block} {`)
+    const match = css.slice(start, css.indexOf('}', start)).match(new RegExp(String.raw`--${name}:\s*oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)`))
+    return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : expect.fail(`--${name} missing in ${block}`)
+  }
+  /** Top stop of `--cta-fill`: color-mix(in oklch, primary, white 10%). */
+  const ctaTop = (block: ':root' | '.dark') => {
+    const [l, c, h] = raw(block, 'primary')
+    return oklchToSrgb(l * 0.9 + 0.1, c * 0.9, h)
+  }
+  // `--panel-dark` gradient stops (globals.css :root): primary hue at 0.31/0.09, a near-black middle, secondary hue at 0.32/0.09.
+  const panelStops = [oklchToSrgb(0.31, 0.09, raw(':root', 'primary')[2]), oklchToSrgb(0.23, 0.02, 280), oklchToSrgb(0.32, 0.09, raw(':root', 'secondary')[2])]
+  const white: Rgb = [1, 1, 1]
+
+  it.each([':root', '.dark'] as const)('%s: chips, wells, microcopy and the CTA label', (block) => {
+    const t = tokens(file, block)
+    expect(contrast(t('primary'), tint(t('primary'), t('card')))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(t('secondary'), tint(t('secondary'), t('muted')))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(t('muted-foreground'), t('background'))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(t('muted-foreground'), tint(t('muted'), t('background'), 0.5))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(t('primary-foreground'), ctaTop(block))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('closing band (panel-dark): white and the muted text on every stop', () => {
+    const muted = tokens(file, ':root')('panel-dark-muted')
+    for (const stop of panelStops) {
+      expect(contrast(white, stop)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(muted, stop)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  // The band carries `class="dark"` on a light page. Its label is the dark --primary-foreground; the fill is only the
+  // dark blue if `--cta-fill` is declared on `.dark` itself. Declared on `:root` alone, it resolves once with the light
+  // --primary and the band inherits that (audit B-new-1: dark ink on light blue, 3.4:1).
+  it('closing band CTA in the light theme: the fill re-resolves under `.dark`, label ≥ 4.5:1, fill ≥ 3:1 on the panel', () => {
+    const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const rules = [...css.matchAll(/([^{}]+)\{[^}]*--cta-fill:/g)].map((m) => (m[1] ?? '').split(',').map((s) => s.trim()))
+    expect(rules.some((selectors) => selectors.includes('.dark'))).toBe(true)
+    const dark = tokens(file, '.dark')
+    const fill = [ctaTop('.dark'), dark('primary')] // the gradient's top and bottom stops
+    for (const stop of fill) {
+      expect(contrast(dark('primary-foreground'), stop)).toBeGreaterThanOrEqual(4.5)
+      for (const panel of panelStops) expect(contrast(stop, panel)).toBeGreaterThanOrEqual(3)
+    }
+  })
+})

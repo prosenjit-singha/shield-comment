@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useLanguage } from '@/hooks/use-language'
-import { LEGAL_DOCS } from '@/lib/legal'
+import { LEGAL_META } from '@/lib/legal-meta'
 import { PUBLIC_PAGES, type LegalPage } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
@@ -18,7 +18,7 @@ export function LegalLinks({ current, className }: { current?: LegalPage; classN
           aria-current={page === current ? 'page' : undefined}
           className="hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"
         >
-          {content(LEGAL_DOCS[page].title.en, LEGAL_DOCS[page].title.bn)}
+          {content(LEGAL_META[page].title.en, LEGAL_META[page].title.bn)}
         </Link>
       ))}
     </nav>
@@ -30,7 +30,7 @@ export function AgreeToTerms() {
   const { language, content } = useLanguage()
   const link = (page: LegalPage) => (
     <Link to={PUBLIC_PAGES[page][language]} className="font-medium text-primary underline-offset-4 hover:underline">
-      {content(LEGAL_DOCS[page].title.en, LEGAL_DOCS[page].title.bn)}
+      {content(LEGAL_META[page].title.en, LEGAL_META[page].title.bn)}
     </Link>
   )
   return (

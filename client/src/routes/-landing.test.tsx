@@ -8,9 +8,10 @@ import { createQueryClient } from '@/lib/query-client'
 import { Route as BnRoute } from '@/routes/bn'
 import { Route as IndexRoute } from '@/routes/index'
 import { createLanguageStore, LanguageStoreContext } from '@/stores/language-store'
+import { useUiStore } from '@/stores/ui-store'
 import { stubAppGlobals } from '@/test/app-routes'
 import { callsTo, fetchMock, json, mockApi } from '@/test/auth-routes'
-import { plansResponse } from '@/test/plans-fixtures'
+import { GROWTH, PRO, plansResponse, STARTER } from '@/test/plans-fixtures'
 
 // app-routes pulls in the session server fn.
 vi.mock('@/server/session', () => ({ getServerSession: vi.fn() }))
@@ -49,10 +50,22 @@ function renderLanding(language: Language) {
 
 const copy = {
   en: {
-    h1: 'Stop losing Facebook & Instagram ad sales to scam comments',
-    sections: ['Platforms and payments', 'Bad comments cost you real orders', 'See what clean comments are worth', 'Live in three steps', 'Simple pricing in Taka', 'Questions, answered', 'Protect your next ad before the scammers find it'],
+    h1: 'Stop bKash scam comments from stealing your ad sales',
+    sections: ['Platforms and payments', 'What are bad comments costing your ads?', 'How do I set it up?', 'Why not just hide them yourself?', 'How much does it cost?', 'Questions, answered', 'Protect your next ad before the scammers find it'],
     login: 'Log in',
-    start: 'Get started',
+    themeDark: 'Switch to dark theme',
+    themeLight: 'Switch to light theme',
+    cta: 'Start your free 7-day trial',
+    ctaShort: 'Start free trial',
+    ctaNote: 'No payment needed',
+    noTrialCta: 'Create your free account',
+    noTrialShort: 'Sign up free',
+    noTrialNote: 'Pay only when you choose a plan',
+    priceLine: 'Plans from ৳499/month · pay with bKash, Nagad or card',
+    example: 'Example: how ShieldComment sorts ad comments',
+    ourCost: 'From ৳499/month',
+    ourCostFallback: 'Plans in Taka',
+    agency: 'Running ads for several brands? The Pro plan covers 25 Pages and 10 team seats, with white-label reports.',
     starterRows: ['1 Facebook & Instagram Page', '2,500 comments scanned a month', '1 team seat', '1 workspace', 'Bangla, Banglish & English AI filter', 'Priority support & API webhooks'],
     trial: 'Start free 7-day trial',
     trialNote: '300 comments included. No payment needed.',
@@ -71,10 +84,22 @@ const copy = {
     faq: 'How do I pay?',
   },
   bn: {
-    h1: 'স্ক্যাম কমেন্টে ফেসবুক ও ইনস্টাগ্রাম অ্যাডের সেল হারানো বন্ধ করুন',
-    sections: ['প্ল্যাটফর্ম ও পেমেন্ট', 'খারাপ কমেন্টে আসল অর্ডার হারান', 'পরিষ্কার কমেন্টের মূল্য দেখুন', 'তিন ধাপে চালু', 'টাকায় সহজ মূল্য', 'আপনার প্রশ্নের উত্তর', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন'],
+    h1: 'বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না',
+    sections: ['প্ল্যাটফর্ম ও পেমেন্ট', 'খারাপ কমেন্টে আপনার অ্যাডের কত ক্ষতি হচ্ছে?', 'কীভাবে চালু করব?', 'নিজে হাতে লুকালেই তো হয়?', 'খরচ কত?', 'আপনার প্রশ্নের উত্তর', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন'],
     login: 'লগ ইন',
-    start: 'শুরু করুন',
+    themeDark: 'ডার্ক থিমে যান',
+    themeLight: 'লাইট থিমে যান',
+    cta: '৭ দিনের ফ্রি ট্রায়াল শুরু করুন',
+    ctaShort: 'ফ্রি ট্রায়াল শুরু করুন',
+    ctaNote: 'কোনো পেমেন্ট লাগবে না',
+    noTrialCta: 'ফ্রি অ্যাকাউন্ট খুলুন',
+    noTrialShort: 'ফ্রি সাইন আপ',
+    noTrialNote: 'প্ল্যান বেছে নিলে তবেই পেমেন্ট',
+    priceLine: 'প্ল্যান ৳৪৯৯/মাস থেকে · বিকাশ, নগদ বা কার্ডে পেমেন্ট',
+    example: 'উদাহরণ: ShieldComment কীভাবে অ্যাডের কমেন্ট বাছাই করে',
+    ourCost: '৳৪৯৯/মাস থেকে',
+    ourCostFallback: 'টাকায় প্ল্যান',
+    agency: 'একাধিক ব্র্যান্ডের অ্যাড চালান? Pro প্ল্যানে ২৫টি পেজ ও ১০ জন টিম সদস্য, সাথে হোয়াইট-লেবেল রিপোর্ট।',
     starterRows: ['১টি ফেসবুক ও ইনস্টাগ্রাম পেজ', 'মাসে ২,৫০০টি কমেন্ট যাচাই', '১টি টিম সিট', '১টি ওয়ার্কস্পেস', 'বাংলা, বাংলিশ ও ইংরেজি এআই ফিল্টার', 'অগ্রাধিকার সাপোর্ট ও API ওয়েবহুক'],
     trial: '৭ দিনের ফ্রি ট্রায়াল শুরু করুন',
     trialNote: '৩০০টি কমেন্ট সহ। কোনো পেমেন্ট লাগবে না।',
@@ -129,12 +154,12 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(screen.getAllByRole('heading', { level: 3, name: /^(Starter|Growth|Pro)$/ })).toHaveLength(3)
     expect(within(screen.getByTestId('payment-methods')).getByText('bKash')).toBeTruthy()
     for (const method of ['Nagad', 'Visa', 'Mastercard']) expect(within(screen.getByTestId('payment-methods')).getByText(method)).toBeTruthy()
-    expect(document.querySelectorAll('details')).toHaveLength(9)
+    expect(document.querySelectorAll('details')).toHaveLength(10)
     expect(screen.getByText(t.faq)).toBeTruthy()
     expect(callsTo(PLANS)).toHaveLength(1)
   })
 
-  it('navbar: EN | বাং links, Log in, Get started', async () => {
+  it('navbar: EN | বাং links, theme toggle, Log in, outline trial CTA', async () => {
     mockApi({ [PLANS]: () => json(200, plansResponse()) })
     renderLanding(language)
     await screen.findByRole('heading', { level: 1 })
@@ -144,7 +169,101 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(screen.getByRole('link', { name: language === 'en' ? 'EN' : 'বাং' }).getAttribute('aria-current')).toBe('page')
     expect(screen.getByRole('link', { name: language === 'en' ? 'বাং' : 'EN' }).getAttribute('aria-current')).toBeNull()
     expect(screen.getAllByRole('link', { name: t.login })[0]?.getAttribute('href')).toBe('/login')
-    for (const link of screen.getAllByRole('link', { name: new RegExp(`^${t.start}`) })) expect(link.getAttribute('href')).toBe('/register')
+    const nav = await screen.findByRole('link', { name: t.ctaShort })
+    expect(nav.getAttribute('href')).toBe('/register')
+    expect(nav.getAttribute('data-cta')).toBe('nav')
+    expect(nav.getAttribute('data-variant')).toBe('outline')
+    // Theme toggle: same UI store as the app's top bar.
+    useUiStore.setState({ theme: 'light' })
+    fireEvent.click(screen.getByRole('button', { name: t.themeDark }))
+    expect(useUiStore.getState().theme).toBe('dark')
+    fireEvent.click(await screen.findByRole('button', { name: t.themeLight }))
+    expect(useUiStore.getState().theme).toBe('light')
+  })
+
+  it('hero: one primary trial CTA with its note, price line, pricing text link, trust row, Example simulator', async () => {
+    mockApi({ [PLANS]: () => json(200, plansResponse()) })
+    renderLanding(language)
+    const hero = await screen.findByRole('region', { name: t.h1 })
+    const cta = await within(hero).findByRole('link', { name: t.cta })
+    expect(cta.getAttribute('href')).toBe('/register')
+    expect(cta.getAttribute('data-cta')).toBe('hero-primary')
+    expect(hero.querySelectorAll('[data-variant="default"]')).toHaveLength(1)
+    expect(hero.querySelectorAll('[data-slot="button"]')).toHaveLength(1)
+    expect(within(hero).getByText(t.ctaNote)).toBeTruthy()
+    expect(within(hero).getByText(t.priceLine)).toBeTruthy()
+    expect(hero.querySelector('[data-cta="hero-pricing-link"]')?.getAttribute('href')).toBe('#pricing')
+    expect(hero.querySelectorAll('ul')[0]?.children).toHaveLength(4) // trust row
+    const figure = within(hero).getByRole('figure', { name: t.example })
+    expect(within(figure).getByText(language === 'en' ? 'Example' : 'উদাহরণ')).toBeTruthy()
+    expect(within(figure).queryByText(/live|লাইভ/i)).toBeNull()
+  })
+
+  it('CTAs: same trial label in hero, how-it-works and the closing band; every touchpoint tagged', async () => {
+    mockApi({ [PLANS]: () => json(200, plansResponse()) })
+    renderLanding(language)
+    await screen.findAllByTestId('plan-card')
+    const primaries = screen.getAllByRole('link', { name: t.cta })
+    // bn: the Starter card's own trial button reads the same, so it's filtered out here.
+    expect(primaries.map((link) => link.getAttribute('data-cta')).filter((tag) => !tag?.startsWith('plan-'))).toEqual(['hero-primary', 'how-primary', 'footer-primary'])
+    for (const link of primaries) expect(link.getAttribute('href')).toBe('/register')
+    const tags = [...document.querySelectorAll('[data-cta]')].map((el) => el.getAttribute('data-cta'))
+    for (const tag of ['nav', 'hero-primary', 'hero-pricing-link', 'how-primary', 'plan-starter', 'plan-growth', 'plan-pro', 'agency-link', 'footer-primary', 'sticky-mobile']) {
+      expect(tags).toContain(tag)
+    }
+    // The closing band is the brand's dark panel in both themes (audit B2).
+    expect(screen.getByRole('heading', { level: 2, name: t.sections[6] }).closest('.panel-dark')).toBeTruthy()
+  })
+
+  it('mobile bar: Log in always reachable; its trial CTA starts hidden and inert (no second primary in the first viewport)', async () => {
+    mockApi({ [PLANS]: () => json(200, plansResponse()) })
+    renderLanding(language)
+    await screen.findAllByTestId('plan-card')
+    const bar = screen.getByTestId('mobile-bar')
+    const login = within(bar).getByRole('link', { name: t.login })
+    expect(login.getAttribute('href')).toBe('/login')
+    expect(login.getAttribute('data-variant')).toBe('outline')
+    expect(login.closest('[inert]')).toBeNull()
+    const sticky = bar.querySelector('[data-cta="sticky-mobile"]')
+    expect(sticky?.textContent).toBe(t.ctaShort)
+    expect(sticky?.closest('[inert]')?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('no live trial: the account label, the pay-later note and the sign-up short label', async () => {
+    mockApi({ [PLANS]: () => json(200, plansResponse({ items: [{ ...STARTER, trial: null }, GROWTH, PRO] })) })
+    renderLanding(language)
+    await screen.findAllByTestId('plan-card')
+    expect(screen.getAllByRole('link', { name: t.noTrialCta })).toHaveLength(3)
+    expect(screen.getAllByText(t.noTrialNote)).toHaveLength(3)
+    expect(screen.getByRole('link', { name: t.noTrialShort }).getAttribute('data-cta')).toBe('nav')
+    expect(screen.queryByRole('link', { name: t.cta })).toBeNull()
+  })
+
+  it('comparison: four options, ShieldComment last with the live entry price', async () => {
+    mockApi({ [PLANS]: () => json(200, plansResponse()) })
+    renderLanding(language)
+    await screen.findAllByTestId('plan-card')
+    const options = within(screen.getByTestId('comparison')).getAllByRole('heading', { level: 3 })
+    expect(options).toHaveLength(4)
+    expect(options[3]?.textContent).toBe('ShieldComment')
+    expect(within(screen.getByTestId('comparison')).getByText(t.ourCost)).toBeTruthy()
+  })
+
+  it('agency line: the white-label plan with the most Pages; omitted when none qualifies', async () => {
+    mockApi({ [PLANS]: () => json(200, plansResponse()) })
+    renderLanding(language)
+    const line = await screen.findByTestId('agency-line')
+    expect(line.textContent?.startsWith(t.agency)).toBe(true)
+    const link = within(line).getByRole('link', { name: t.choosePro })
+    expect(link.getAttribute('href')).toBe('/register?plan=pro&interval=month')
+    expect(link.getAttribute('data-cta')).toBe('agency-link')
+    cleanup()
+
+    const noWhiteLabel = { ...PRO, features: { ...PRO.features, whiteLabelReports: false } }
+    mockApi({ [PLANS]: () => json(200, plansResponse({ items: [STARTER, GROWTH, noWhiteLabel] })) })
+    renderLanding(language)
+    await screen.findAllByTestId('plan-card')
+    expect(screen.queryByTestId('agency-line')).toBeNull()
   })
 
   it('footer links the legal pages in the page language (M9-T7)', async () => {
@@ -165,6 +284,10 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     for (const row of t.starterRows) expect(within(card('Starter')).getByText(row)).toBeTruthy()
     expect(card('Growth').getAttribute('data-highlighted')).toBe('true')
     expect(card('Starter').getAttribute('data-highlighted')).toBeNull()
+    // Billing's look: one section holds the cards; only the popular plan glows (pink), none is blue (no running plan here).
+    expect(new Set(screen.getAllByTestId('plan-card').map((item) => item.parentElement))).toHaveLength(1)
+    expect(card('Growth').querySelector('[data-popular="true"]')).toBeTruthy()
+    expect(document.querySelectorAll('[data-testid="plan-card"] [data-selected="true"]:not([data-popular])')).toHaveLength(0)
     expect(screen.getByText(t.save)).toBeTruthy()
     expect(within(card('Growth')).getByText(t.discount)).toBeTruthy()
     expect(within(card('Growth')).getByText(t.growthMonthly)).toBeTruthy()
@@ -174,9 +297,9 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(within(card('Starter')).getByText(t.trialNote)).toBeTruthy()
     // D11 hrefs, no-JS default month; the highlighted plan gets the primary button.
     expect(href(t.chooseGrowth)).toBe('/register?plan=growth&interval=month')
-    expect(href(t.choosePro)).toBe('/register?plan=pro&interval=month')
+    expect(within(card('Pro')).getByRole('link', { name: t.choosePro }).getAttribute('href')).toBe('/register?plan=pro&interval=month')
     expect(screen.getByRole('link', { name: t.chooseGrowth }).getAttribute('data-variant')).toBe('secondary')
-    expect(screen.getByRole('link', { name: t.choosePro }).getAttribute('data-variant')).toBe('outline')
+    expect(within(card('Pro')).getByRole('link', { name: t.choosePro }).getAttribute('data-variant')).toBe('outline')
   })
 
   it('interval switch changes the prices and the Choose hrefs', async () => {
@@ -186,7 +309,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
 
     fireEvent.click(screen.getByRole('switch', { name: t.yearly }))
     await waitFor(() => expect(href(t.chooseGrowth)).toBe('/register?plan=growth&interval=year'))
-    expect(href(t.choosePro)).toBe('/register?plan=pro&interval=month') // monthly only
+    expect(within(card('Pro')).getByRole('link', { name: t.choosePro }).getAttribute('href')).toBe('/register?plan=pro&interval=month') // monthly only
     expect(within(card('Growth')).getByTestId('other-interval-price').textContent).toBe(t.growthMonthlyAlt)
     expect(within(card('Starter')).getByRole('link', { name: t.trial }).getAttribute('href')).toBe('/register')
     expect(callsTo(PLANS)).toHaveLength(1)
@@ -206,6 +329,11 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(within(fallback).getByRole('link', { name: t.seePlans }).getAttribute('href')).toBe('/register')
     expect(screen.queryAllByTestId('plan-card')).toHaveLength(0)
     expect(screen.getByRole('heading', { level: 2, name: t.sections[4] })).toBeTruthy()
+    // No plans: the no-trial labels, no price line, no agency line, the comparison says "Plans in Taka".
+    expect(screen.getAllByRole('link', { name: t.noTrialCta })).toHaveLength(3)
+    expect(screen.queryByText(t.priceLine)).toBeNull()
+    expect(screen.queryByTestId('agency-line')).toBeNull()
+    expect(within(screen.getByTestId('comparison')).getByText(t.ourCostFallback)).toBeTruthy()
   })
 
   it('ROAS calculator updates the protected sales', async () => {
@@ -249,5 +377,18 @@ describe('landing loader', () => {
     const app = (data: typeof loaderData) => head(data).meta.find((m) => 'script:ld+json' in m)?.['script:ld+json'] as Record<string, unknown>
     expect(app(loaderData).offers).toMatchObject({ price: 499, priceCurrency: 'BDT', url: `${url}#pricing` })
     expect(app({ ...loaderData, plansLoaded: false, lowestPriceBdt: null })).not.toHaveProperty('offers')
+  })
+
+  it.each([
+    ['/', IndexRoute, 1],
+    ['/bn', BnRoute, 2],
+  ] as const)('%s head() preloads only its own font files (Bengali on /bn only)', async (_path, route, count) => {
+    mockApi({ [PLANS]: () => json(200, plansResponse()) })
+    const loaderData = await loadLanding(createQueryClient())
+    const head = route.options.head?.({ loaderData } as never) as { links: { rel: string; href: string; as?: string }[] }
+    const links = head.links
+    const fonts = links.filter((link) => link.rel === 'preload' && link.as === 'font')
+    expect(fonts).toHaveLength(count)
+    expect(fonts.some((link) => link.href.includes('noto-sans-bengali'))).toBe(count === 2)
   })
 })

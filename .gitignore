@@ -9,3 +9,6 @@ coverage
 .neon
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# landing agent verification screenshots (regenerable, large)
+docs/landing/**/*.png

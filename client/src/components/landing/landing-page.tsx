@@ -1,9 +1,25 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ChevronDown, EyeOff, Link2, MessageCircleQuestion, PlugZap, ShieldAlert, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react'
-import Lenis from 'lenis'
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  EyeOff,
+  Link2,
+  ListChecks,
+  LockKeyhole,
+  MessageCircleQuestion,
+  PlugZap,
+  ShieldAlert,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Wallet,
+  X,
+} from 'lucide-react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { LegalLinks } from '@/components/legal/legal-links'
 import { FacebookIcon, InstagramIcon } from '@/components/meta/brand-icons'
 import { IntervalSwitch, PlanCard } from '@/components/plans/plan-card'
@@ -11,34 +27,60 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useLanguage } from '@/hooks/use-language'
 import type { SubscriptionInterval } from '@/lib/billing-summary'
-import { AD_SPEND, landingPlansQueryOptions, protectedSales, ROAS_ASSUMED, SALES_LOST_PERCENT } from '@/lib/landing'
+import {
+  AD_SPEND,
+  agencyPlan,
+  landingPlansQueryOptions,
+  lowestMonthlyPrice,
+  protectedSales,
+  ROAS_ASSUMED,
+  SALES_LOST_PERCENT,
+  trialPlan,
+} from '@/lib/landing'
 import { formatNumber, formatTaka, planButtonShimmer, planButtonVariant, type PublicPlan } from '@/lib/plans'
-import { LANDING_FAQ } from '@/lib/seo'
+import { LANDING_FAQ, PUBLIC_PAGES } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
 /**
- * C1 landing for `/` (en) and `/bn` (bn), server-rendered (M8-T12; client.md §3): navbar, hero + comment
- * simulator, trust strip, bento, ROAS calculator, how it works, live pricing, FAQ, footer CTA. Language is
- * fixed by the URL (root `beforeLoad`). Everything works without JS: pricing prints both intervals, the
- * FAQ is native `<details>`, the calculator shows its default.
+ * Landing for `/` (en) and `/bn` (bn), server-rendered (spec: docs/landing/home/spec.md): navbar, hero with
+ * the comment simulator, platforms band, problem bento + ROAS calculator, how it works, comparison, live
+ * pricing, FAQ, closing CTA. Language is fixed by the URL (root `beforeLoad`). Everything works without JS:
+ * pricing prints both intervals, the FAQ is native `<details>`, the simulator's SSR HTML is its end state.
+ * No motion library here: the simulator is CSS-only and Lenis loads after first paint.
  */
 export function LandingPage() {
-  // Smooth (Lenis) scrolling on the landing only, incl. #anchor links; skipped for reduced motion.
+  const { language } = useLanguage()
+
+  // Smooth (Lenis) scrolling on the landing only, incl. #anchor links; skipped for reduced motion. Loaded on the
+  // first wheel, key or pointer input, so it never competes with the first paint (spec T7, B1).
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const lenis = new Lenis({ autoRaf: true, anchors: true })
-    return () => lenis.destroy()
+    let lenis: { destroy: () => void } | undefined
+    let cancelled = false
+    const events = ['wheel', 'keydown', 'pointerdown', 'touchstart'] as const
+    const start = () => {
+      for (const e of events) window.removeEventListener(e, start)
+      void import('lenis').then(({ default: Lenis }) => {
+        if (!cancelled) lenis = new Lenis({ autoRaf: true, anchors: true })
+      })
+    }
+    for (const e of events) window.addEventListener(e, start, { passive: true })
+    return () => {
+      cancelled = true
+      for (const e of events) window.removeEventListener(e, start)
+      lenis?.destroy()
+    }
   }, [])
 
   return (
-    <div className="flex min-h-svh flex-col pb-20 md:pb-0">
+    <div className={cn('flex min-h-svh flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0', language === 'en' && 'font-latin')}>
       <Navbar />
       <main className="flex flex-col">
         <Hero />
         <TrustStrip />
-        <Bento />
-        <RoasCalculator />
+        <Problem />
         <HowItWorks />
+        <Comparison />
         <Pricing />
         <Faq />
         <FooterCta />
@@ -49,15 +91,81 @@ export function LandingPage() {
 }
 
 const CTA_CLASS = 'h-11 px-5 text-sm'
+/** Full-strength primary CTA (spec T2): bigger, bolder, same `bg-cta` blue. */
+const PRIMARY_CTA_CLASS = 'h-12 px-7 text-base font-semibold has-data-[icon=inline-end]:pr-6'
 
-function Section({ id, title, eyebrow, intro, children, className }: { id: string; title: string; eyebrow?: string; intro?: string; children: ReactNode; className?: string }) {
+/**
+ * Trial-aware CTA copy from the plans the route loader already fetched (server-rendered, so no layout shift).
+ * The label never names a plan, so it stays true whichever plan carries the trial.
+ */
+function useOffer() {
+  const { content } = useLanguage()
+  const plans = useQuery(landingPlansQueryOptions).data?.items ?? []
+  const trial = trialPlan(plans)?.trial ?? null
+  const minPrice = lowestMonthlyPrice(plans)
+  return {
+    trial,
+    minPrice,
+    label: trial
+      ? content(`Start your free ${trial.days}-day trial`, `${formatNumber(trial.days, 'bn')} দিনের ফ্রি ট্রায়াল শুরু করুন`)
+      : content('Create your free account', 'ফ্রি অ্যাকাউন্ট খুলুন'),
+    shortLabel: trial ? content('Start free trial', 'ফ্রি ট্রায়াল শুরু করুন') : content('Sign up free', 'ফ্রি সাইন আপ'),
+    note: trial ? content('No payment needed', 'কোনো পেমেন্ট লাগবে না') : content('Pay only when you choose a plan', 'প্ল্যান বেছে নিলে তবেই পেমেন্ট'),
+    priceLine:
+      minPrice === null
+        ? null
+        : content(
+            `Plans from ${formatTaka(minPrice, 'en')}/month · pay with bKash, Nagad or card`,
+            `প্ল্যান ${formatTaka(minPrice, 'bn')}/মাস থেকে · বিকাশ, নগদ বা কার্ডে পেমেন্ট`,
+          ),
+  }
+}
+
+/** The page's one primary action (hero, how it works, closing band): trial-aware label, objection killer under it. */
+function PrimaryCta({ cta, className, noteClassName }: { cta: string; className?: string; noteClassName?: string }) {
+  const offer = useOffer()
+  return (
+    <>
+      <Button size="lg" asChild className={cn(PRIMARY_CTA_CLASS, className)}>
+        <Link to="/register" data-cta={cta}>
+          {offer.label}
+          <ArrowRight data-icon="inline-end" aria-hidden />
+        </Link>
+      </Button>
+      <p className={cn('text-sm text-muted-foreground', noteClassName)}>{offer.note}</p>
+    </>
+  )
+}
+
+function Section({
+  id,
+  title,
+  eyebrow,
+  intro,
+  children,
+  className,
+}: {
+  id: string
+  title: string
+  eyebrow?: string
+  intro?: string
+  children: ReactNode
+  className?: string
+}) {
+  const { language } = useLanguage()
   const headingId = `${id}-title`
   return (
-    <section id={id} aria-labelledby={headingId} className={cn('scroll-mt-20 px-4 py-16 sm:px-6 sm:py-20', className)}>
+    <section id={id} aria-labelledby={headingId} className={cn('scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24', className)}>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
         <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
           {eyebrow ? <p className="text-sm font-medium text-primary">{eyebrow}</p> : null}
-          <h2 id={headingId} className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <h2
+            id={headingId}
+            className={cn(
+              'text-3xl font-semibold text-balance sm:text-4xl',
+              language === 'bn' ? 'leading-tight tracking-normal' : 'tracking-tight',
+            )}
+          >
             {title}
           </h2>
           {intro ? <p className="text-pretty text-muted-foreground">{intro}</p> : null}
@@ -70,15 +178,16 @@ function Section({ id, title, eyebrow, intro, children, className }: { id: strin
 
 function Navbar() {
   const { language, content } = useLanguage()
+  const offer = useOffer()
   const links = [
-    { href: '#features', label: content('Features', 'ফিচার') },
     { href: '#how-it-works', label: content('How it works', 'যেভাবে কাজ করে') },
     { href: '#pricing', label: content('Pricing', 'মূল্য') },
+    { href: '#faq', label: content('FAQ', 'প্রশ্নোত্তর') },
   ]
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <Link to={language === 'bn' ? '/bn' : '/'} className="flex items-center gap-2 font-semibold">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
+        <Link to={language === 'bn' ? '/bn' : '/'} className="flex shrink-0 items-center gap-2 font-semibold whitespace-nowrap">
           <ShieldCheck className="size-6 text-primary" aria-hidden />
           <span>ShieldComment BD</span>
         </Link>
@@ -89,13 +198,21 @@ function Navbar() {
             </a>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          {/* 768–1023: pricing stays one tap away without the full section links (audit M4). */}
+          <a href="#pricing" className="hidden h-11 items-center px-2 text-sm text-muted-foreground hover:text-foreground md:inline-flex lg:hidden">
+            {content('Pricing', 'মূল্য')}
+          </a>
           <LanguagePill />
-          <Button variant="ghost" size="lg" asChild className="hidden sm:inline-flex">
+          <ThemeToggle />
+          {/* Below md, Log in lives in the bottom bar, so the wordmark keeps one line at 375 (audit M-A). */}
+          <Button variant="ghost" size="lg" asChild className="hidden h-11 px-4 md:inline-flex">
             <Link to="/login">{content('Log in', 'লগ ইন')}</Link>
           </Button>
-          <Button size="lg" asChild className="hidden md:inline-flex">
-            <Link to="/register">{content('Get started', 'শুরু করুন')}</Link>
+          <Button variant="outline" size="lg" asChild className={cn(CTA_CLASS, 'hidden md:inline-flex')}>
+            <Link to="/register" data-cta="nav">
+              {offer.shortLabel}
+            </Link>
           </Button>
         </div>
       </div>
@@ -111,38 +228,63 @@ const SIMULATED = [
 ] as const
 
 function Hero() {
-  const { content } = useLanguage()
+  const { language, content } = useLanguage()
+  const offer = useOffer()
+  const bn = language === 'bn'
+  const trust = [
+    { icon: LockKeyhole, label: content('Official Meta login, no password shared', 'অফিসিয়াল মেটা লগইন, পাসওয়ার্ড লাগে না') },
+    { icon: ListChecks, label: content('You choose which Pages', 'কোন পেজ যুক্ত হবে, আপনিই বাছেন') },
+    { icon: EyeOff, label: content('Hidden, not deleted. Unhide any time', 'লুকানো হয়, মোছা হয় না। যেকোনো সময় ফেরানো যায়') },
+    { icon: Wallet, label: content('Pay in Taka via SSLCommerz', 'SSLCommerz-এ টাকায় পেমেন্ট') },
+  ]
   return (
-    <section aria-labelledby="hero-title" className="px-4 pt-12 pb-16 sm:px-6 sm:pt-20">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
-        <div className="flex flex-col items-start gap-6">
+    <section aria-labelledby="hero-title" className="px-4 pt-8 pb-16 sm:px-6 sm:pt-16 lg:pt-20">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
+        {/* The H1, subhead and CTA never animate: they are the LCP and must paint with the HTML. */}
+        <div className="mx-auto flex w-full max-w-2xl flex-col items-start gap-5 sm:gap-6 lg:mx-0 lg:max-w-none">
           <p className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
             <Sparkles className="size-3.5 text-primary" aria-hidden />
-            {content('AI comment moderation for Bangladesh', 'বাংলাদেশের জন্য এআই কমেন্ট মডারেশন')}
+            {content('For F-commerce shops in Bangladesh', 'বাংলাদেশের এফ-কমার্স দোকানের জন্য')}
           </p>
-          <h1 id="hero-title" className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            {content(
-              'Stop losing Facebook & Instagram ad sales to scam comments',
-              'স্ক্যাম কমেন্টে ফেসবুক ও ইনস্টাগ্রাম অ্যাডের সেল হারানো বন্ধ করুন',
+          <h1
+            id="hero-title"
+            className={cn(
+              'font-semibold text-balance',
+              bn
+                ? 'text-3xl leading-tight tracking-normal sm:text-4xl lg:text-5xl'
+                : 'text-4xl leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl',
             )}
+          >
+            {content('Stop bKash scam comments from stealing your ad sales', 'বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না')}
           </h1>
-          <p className="max-w-xl text-lg text-pretty text-muted-foreground">
+          <p className={cn('max-w-xl text-pretty text-muted-foreground', bn ? 'text-lg leading-relaxed' : 'text-base sm:text-lg')}>
             {content(
-              'ShieldComment hides bKash/Nagad scams, competitor poaching and abuse on your ads within seconds, and keeps real buyer questions visible. It reads Bangla, Banglish and English.',
-              'ShieldComment কয়েক সেকেন্ডের মধ্যে আপনার অ্যাডের বিকাশ/নগদ স্ক্যাম, প্রতিযোগীর কাস্টমার টানা আর গালিগালাজ লুকিয়ে দেয়, আসল ক্রেতার প্রশ্ন রেখে দেয়। বাংলা, বাংলিশ ও ইংরেজি বোঝে।',
+              'ShieldComment hides scam, rival-link and abusive comments on your Facebook and Instagram ads as soon as they’re posted, and keeps real buyer questions visible. It reads Bangla, Banglish and English.',
+              'ShieldComment আপনার ফেসবুক ও ইনস্টাগ্রাম অ্যাডের স্ক্যাম, প্রতিযোগীর লিংক আর গালিগালাজের কমেন্ট পোস্ট হওয়ার সাথে সাথেই লুকিয়ে দেয়, আসল ক্রেতার প্রশ্ন রেখে দেয়। বাংলা, বাংলিশ ও ইংরেজি বোঝে।',
             )}
           </p>
-          <div className="flex flex-wrap gap-3">
-            <Button size="lg" asChild className={CTA_CLASS}>
-              <Link to="/register">
-                {content('Get started', 'শুরু করুন')}
-                <ArrowRight data-icon="inline-end" aria-hidden />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild className={CTA_CLASS}>
-              <a href="#pricing">{content('See pricing', 'মূল্য দেখুন')}</a>
-            </Button>
+          <div className="flex w-full flex-col items-stretch gap-2 sm:items-start">
+            <PrimaryCta cta="hero-primary" className="w-full sm:w-auto" noteClassName="mt-1" />
+            {offer.priceLine ? <p className="text-sm text-muted-foreground">{offer.priceLine}</p> : null}
           </div>
+          {/* Below lg the trust row comes before this link (above-the-fold trust wins on mobile). */}
+          <a
+            href="#pricing"
+            data-cta="hero-pricing-link"
+            className="inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-4 hover:underline max-lg:order-last"
+          >
+            {content('See plans and prices', 'প্ল্যান ও দাম দেখুন')}
+          </a>
+          <ul className="grid w-full grid-cols-2 gap-x-4 gap-y-3 text-xs sm:gap-x-6 sm:text-sm">
+            {trust.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-2">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Icon className="size-4" aria-hidden />
+                </span>
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
         <CommentSimulator />
       </div>
@@ -153,37 +295,45 @@ function Hero() {
 function CommentSimulator() {
   const { content } = useLanguage()
   const verdict = {
-    scam: { label: content('Scam · hidden', 'স্ক্যাম · লুকানো হয়েছে'), tone: 'bg-secondary/10 text-secondary' },
-    poach: { label: content('Competitor poaching · hidden', 'কাস্টমার টানা · লুকানো হয়েছে'), tone: 'bg-secondary/10 text-secondary' },
-    buyer: { label: content('Buyer question · kept', 'ক্রেতার প্রশ্ন · রাখা হয়েছে'), tone: 'bg-primary/10 text-primary' },
+    scam: { label: content('Scam · hidden', 'স্ক্যাম · লুকানো হয়েছে'), tone: 'bg-secondary/10 text-secondary', chip: 'sim-step-1', strike: 'sim-step-2' },
+    poach: {
+      label: content('Competitor poaching · hidden', 'কাস্টমার টানা · লুকানো হয়েছে'),
+      tone: 'bg-secondary/10 text-secondary',
+      chip: 'sim-step-3',
+      strike: 'sim-step-4',
+    },
+    buyer: { label: content('Buyer question · kept', 'ক্রেতার প্রশ্ন · রাখা হয়েছে'), tone: 'bg-primary/10 text-primary', chip: 'sim-step-5', strike: '' },
   } as const
   return (
-    <Card className="gap-4 rounded-3xl p-5 shadow-lg sm:p-6" aria-label={content('Live comment simulator', 'লাইভ কমেন্ট সিমুলেটর')} role="figure">
+    <Card
+      variant="solid"
+      role="figure"
+      aria-label={content('Example: how ShieldComment sorts ad comments', 'উদাহরণ: ShieldComment কীভাবে অ্যাডের কমেন্ট বাছাই করে')}
+      className="mx-auto min-h-[26rem] w-full max-w-2xl gap-4 rounded-3xl p-5 shadow-lg sm:p-6 lg:min-h-[22rem] lg:max-w-none"
+    >
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span className="flex items-center gap-2 font-medium text-foreground">
           <FacebookIcon className="size-4 text-primary" />
           {content('Your ad · comments', 'আপনার অ্যাড · কমেন্ট')}
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-primary motion-safe:animate-pulse" aria-hidden />
-          {content('Live', 'লাইভ')}
-        </span>
+        <span>{content('Example', 'উদাহরণ')}</span>
       </div>
       <ul className="flex flex-col gap-3">
         {SIMULATED.map((comment) => {
           const hidden = comment.kind !== 'buyer'
+          const v = verdict[comment.kind]
           return (
             <li key={comment.author} className="flex flex-col gap-2 rounded-2xl bg-muted p-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium">{comment.author}</span>
-                <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium', verdict[comment.kind].tone)}>
+                <span className={cn('sim-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium', v.tone, v.chip)}>
                   {hidden ? <EyeOff className="size-3" aria-hidden /> : <ShieldCheck className="size-3" aria-hidden />}
-                  {verdict[comment.kind].label}
+                  {v.label}
                 </span>
               </div>
-              <p className={cn('text-sm', hidden && 'text-muted-foreground line-through decoration-secondary/60')}>{comment.text}</p>
+              <p className={cn('text-sm', hidden && cn('sim-strike text-muted-foreground line-through decoration-secondary/60', v.strike))}>{comment.text}</p>
               {hidden ? null : (
-                <p className="ml-4 rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground">
+                <p className="sim-reply sim-step-6 ml-4 rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground">
                   {content('Auto-reply: Yes, XL is in stock! Check your inbox for the price.', 'অটো-রিপ্লাই: জি আপু, XL আছে! দাম ইনবক্সে পাঠাচ্ছি।')}
                 </p>
               )}
@@ -229,31 +379,32 @@ function TrustStrip() {
   )
 }
 
-function Bento() {
+/** S3: three problem tiles, then the ROAS calculator across the row. */
+function Problem() {
   const { content } = useLanguage()
-  const cards = [
+  const tiles = [
     {
-      icon: Link2,
-      title: content('Competitor poaching', 'প্রতিযোগীর কাস্টমার টানা'),
+      icon: ShieldAlert,
+      title: content('“Send money first” scams?', '“আগে টাকা পাঠান” স্ক্যাম?'),
       body: content(
-        'Rival pages drop “cheaper here” links under your paid ads. ShieldComment hides them before your buyers click away.',
-        'প্রতিযোগী পেজ আপনার পেইড অ্যাডের নিচে “এখানে কম দাম” লিংক দেয়। ক্রেতা চলে যাওয়ার আগেই ShieldComment সেগুলো লুকিয়ে দেয়।',
+        'Fake bKash and Nagad offers and phone numbers get hidden as soon as they’re posted, whether they’re written in Bangla, Banglish or English.',
+        'বিকাশ-নগদের ভুয়া অফার আর ফোন নম্বর পোস্ট হওয়ার সাথে সাথেই লুকানো হয়, বাংলা, বাংলিশ বা ইংরেজি যেভাবেই লেখা হোক।',
       ),
     },
     {
-      icon: ShieldAlert,
-      title: content('bKash & phishing scams', 'বিকাশ ও ফিশিং স্ক্যাম'),
+      icon: Link2,
+      title: content('Rival pages poaching your buyers?', 'প্রতিযোগী পেজ ক্রেতা টেনে নিচ্ছে?'),
       body: content(
-        'Fake “send money first” offers and phone numbers get hidden in seconds, in Bangla, Banglish or English.',
-        '“আগে টাকা পাঠান” ধরনের ভুয়া অফার আর ফোন নম্বর কয়েক সেকেন্ডে লুকানো হয়, বাংলা, বাংলিশ বা ইংরেজি যেভাবেই লেখা হোক।',
+        '“Cheaper here” links under your paid ads are hidden before your buyers click away.',
+        'আপনার পেইড অ্যাডের নিচে “এখানে কম দাম” লিংক লুকানো হয়, ক্রেতা চলে যাওয়ার আগেই।',
       ),
     },
     {
       icon: MessageCircleQuestion,
-      title: content('Buried buyer questions', 'চাপা পড়া ক্রেতার প্রশ্ন'),
+      title: content('Buyer questions getting buried?', 'ক্রেতার প্রশ্ন চাপা পড়ছে?'),
       body: content(
-        'Real “price koto?” questions stay visible and can get an instant reply, so no order is lost in the noise.',
-        'আসল “দাম কত?” প্রশ্ন দেখা যায় এবং সাথে সাথে রিপ্লাই পেতে পারে, তাই ভিড়ে কোনো অর্ডার হারায় না।',
+        'Real “price koto?” questions stay visible and can get an automatic reply from your Page.',
+        'আসল “দাম কত?” প্রশ্ন দেখা যায়, আর আপনার পেজ থেকে অটো-রিপ্লাই পেতে পারে।',
       ),
     },
   ]
@@ -261,14 +412,14 @@ function Bento() {
     <Section
       id="features"
       eyebrow={content('The problem', 'সমস্যা')}
-      title={content('Bad comments cost you real orders', 'খারাপ কমেন্টে আসল অর্ডার হারান')}
+      title={content('What are bad comments costing your ads?', 'খারাপ কমেন্টে আপনার অ্যাডের কত ক্ষতি হচ্ছে?')}
       intro={content(
-        'Every hour a scam or rival link stays under your ad, buyers lose trust in your page.',
-        'আপনার অ্যাডের নিচে স্ক্যাম বা প্রতিযোগীর লিংক যত সময় থাকে, ক্রেতারা তত আপনার পেজের ওপর আস্থা হারান।',
+        'Every hour a scam or rival link sits under your ad, buyers trust your Page a little less.',
+        'আপনার অ্যাডের নিচে স্ক্যাম বা প্রতিযোগীর লিংক যত সময় থাকে, ক্রেতারা আপনার পেজকে তত কম বিশ্বাস করেন।',
       )}
     >
       <ul className="grid gap-4 md:grid-cols-3">
-        {cards.map(({ icon: Icon, title, body }) => (
+        {tiles.map(({ icon: Icon, title, body }) => (
           <li key={title}>
             <Card className="h-full gap-3 rounded-3xl p-6">
               <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -279,6 +430,9 @@ function Bento() {
             </Card>
           </li>
         ))}
+        <li className="md:col-span-3">
+          <RoasCalculator />
+        </li>
       </ul>
     </Section>
   )
@@ -289,13 +443,12 @@ function RoasCalculator() {
   const inputId = useId()
   const [spend, setSpend] = useState<number>(AD_SPEND.initial)
   return (
-    <Section
-      id="roas"
-      className="bg-muted/50"
-      eyebrow={content('ROAS calculator', 'ROAS ক্যালকুলেটর')}
-      title={content('See what clean comments are worth', 'পরিষ্কার কমেন্টের মূল্য দেখুন')}
-    >
-      <Card className="mx-auto w-full max-w-2xl gap-6 rounded-3xl p-6 sm:p-8">
+    <Card className="gap-6 rounded-3xl p-6 sm:p-8">
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-medium text-primary">{content('ROAS calculator', 'ROAS ক্যালকুলেটর')}</p>
+        <h3 className="text-lg font-semibold">{content('What could clean comments protect each month?', 'পরিষ্কার কমেন্ট প্রতি মাসে কত সেল বাঁচাতে পারে?')}</h3>
+      </div>
+      <div className="grid items-center gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-3">
           <label htmlFor={inputId} className="flex items-baseline justify-between gap-3 text-sm font-medium">
             {content('Monthly ad spend', 'মাসিক অ্যাড খরচ')}
@@ -324,14 +477,14 @@ function RoasCalculator() {
             {formatTaka(protectedSales(spend), language)}
           </p>
         </div>
-        <p className="text-xs text-pretty text-muted-foreground">
-          {content(
-            `Estimate: a ${ROAS_ASSUMED}× ROAS, with ${SALES_LOST_PERCENT}% of ad sales lost to scam, poaching and abusive comments.`,
-            `আনুমানিক হিসাব: ${formatNumber(ROAS_ASSUMED, 'bn')}× ROAS, যার ${formatNumber(SALES_LOST_PERCENT, 'bn')}% অ্যাড সেল স্ক্যাম, কাস্টমার টানা ও আপত্তিকর কমেন্টে হারায়।`,
-          )}
-        </p>
-      </Card>
-    </Section>
+      </div>
+      <p className="text-xs text-pretty text-muted-foreground">
+        {content(
+          `Estimate: a ${ROAS_ASSUMED}× ROAS, with ${SALES_LOST_PERCENT}% of ad sales lost to scam, poaching and abusive comments.`,
+          `আনুমানিক হিসাব: ${formatNumber(ROAS_ASSUMED, 'bn')}× ROAS, যার ${formatNumber(SALES_LOST_PERCENT, 'bn')}% অ্যাড সেল স্ক্যাম, কাস্টমার টানা ও আপত্তিকর কমেন্টে হারায়।`,
+        )}
+      </p>
+    </Card>
   )
 }
 
@@ -341,21 +494,35 @@ function HowItWorks() {
     {
       icon: PlugZap,
       title: content('Connect your Page', 'পেজ যুক্ত করুন'),
-      body: content('Log in with Facebook and pick the Pages and Instagram accounts to protect.', 'ফেসবুক দিয়ে লগ ইন করে কোন পেজ ও ইনস্টাগ্রাম অ্যাকাউন্ট সুরক্ষিত রাখবেন বেছে নিন।'),
+      body: content(
+        'Log in with Facebook through Meta’s official login and pick the Pages and Instagram accounts to protect.',
+        'মেটার অফিসিয়াল লগইনে ফেসবুক দিয়ে ঢুকে কোন পেজ ও ইনস্টাগ্রাম অ্যাকাউন্ট সুরক্ষিত রাখবেন বেছে নিন।',
+      ),
     },
     {
-      icon: Sparkles,
-      title: content('Turn on the Bangla AI', 'বাংলা এআই চালু করুন'),
-      body: content('Every new comment is checked in Bangla, Banglish and English, and the bad ones are hidden.', 'প্রতিটি নতুন কমেন্ট বাংলা, বাংলিশ ও ইংরেজিতে যাচাই হয়, খারাপগুলো লুকানো হয়।'),
+      icon: SlidersHorizontal,
+      title: content('Choose what to hide', 'কী লুকাবে ঠিক করুন'),
+      body: content(
+        'Scams, rival links and abuse are hidden automatically. Add an auto-reply for buyer questions in English and Bangla.',
+        'স্ক্যাম, প্রতিযোগীর লিংক আর গালিগালাজ নিজে থেকেই লুকানো হয়। ক্রেতার প্রশ্নের জন্য বাংলা ও ইংরেজিতে অটো-রিপ্লাই দিন।',
+      ),
     },
     {
-      icon: TrendingUp,
-      title: content('Watch ROAS climb', 'ROAS বাড়তে দেখুন'),
-      body: content('Buyers see a clean, trusted comment section and order with confidence.', 'ক্রেতারা পরিষ্কার, বিশ্বস্ত কমেন্ট দেখে নিশ্চিন্তে অর্ডার করেন।'),
+      icon: ShieldCheck,
+      title: content('Buyers see a clean comment section', 'ক্রেতারা দেখেন পরিষ্কার কমেন্ট'),
+      body: content(
+        'Review anything that was hidden from your dashboard, and unhide it with one click.',
+        'লুকানো সব কমেন্ট ড্যাশবোর্ডে দেখুন, এক ক্লিকে ফিরিয়ে আনুন।',
+      ),
     },
   ]
   return (
-    <Section id="how-it-works" eyebrow={content('How it works', 'যেভাবে কাজ করে')} title={content('Live in three steps', 'তিন ধাপে চালু')}>
+    <Section
+      id="how-it-works"
+      eyebrow={content('How it works', 'যেভাবে কাজ করে')}
+      title={content('How do I set it up?', 'কীভাবে চালু করব?')}
+      intro={content('Three steps, no code.', 'তিন ধাপ, কোনো কোড লাগে না।')}
+    >
       <ol className="grid gap-4 md:grid-cols-3">
         {steps.map(({ icon: Icon, title, body }, index) => (
           <li key={title}>
@@ -374,6 +541,84 @@ function HowItWorks() {
           </li>
         ))}
       </ol>
+      <div className="flex flex-col items-stretch gap-2 text-center sm:items-center">
+        <PrimaryCta cta="how-primary" />
+      </div>
+    </Section>
+  )
+}
+
+/** S5: ShieldComment against the do-nothing options. No ৳ figure for a moderator until a dated source exists. */
+function Comparison() {
+  const { language, content } = useLanguage()
+  const offer = useOffer()
+  const options = [
+    {
+      name: content('Hide by hand', 'নিজে হাতে লুকানো'),
+      cost: content('৳0 in fees', 'কোনো ফি নেই'),
+      rows: [
+        { ok: true, text: content('You decide every comment', 'প্রতিটা কমেন্ট আপনি নিজে দেখেন') },
+        { ok: false, text: content('Scams posted at night stay up until you wake up', 'রাতে আসা স্ক্যাম সকাল পর্যন্ত থেকে যায়') },
+      ],
+    },
+    {
+      name: content('Hire a moderator', 'মডারেটর রাখা'),
+      cost: content('A monthly salary per shift', 'প্রতি শিফটে মাসিক বেতন'),
+      rows: [
+        { ok: true, text: content('A person reads the context', 'একজন মানুষ বুঝে দেখেন') },
+        { ok: false, text: content('Day and night needs two shifts', 'দিন-রাত সামলাতে দুই শিফট লাগে') },
+      ],
+    },
+    {
+      name: content('Meta’s keyword filter', 'মেটার কিওয়ার্ড ফিল্টার'),
+      cost: content('Free', 'বিনামূল্যে'),
+      rows: [
+        { ok: true, text: content('Hides the exact words you list', 'আপনার দেওয়া শব্দ হুবহু থাকলে লুকায়') },
+        { ok: false, text: content('Can’t tell a scam from a buyer asking about bKash', 'স্ক্যাম আর বিকাশ নিয়ে প্রশ্ন করা ক্রেতাকে আলাদা করতে পারে না') },
+      ],
+    },
+    {
+      name: 'ShieldComment',
+      cost:
+        offer.minPrice === null
+          ? content('Plans in Taka', 'টাকায় প্ল্যান')
+          : content(`From ${formatTaka(offer.minPrice, 'en')}/month`, `${formatTaka(offer.minPrice, 'bn')}/মাস থেকে`),
+      rows: [
+        { ok: true, text: content('Understands Bangla, Banglish and English, day and night', 'দিন-রাত বাংলা, বাংলিশ ও ইংরেজি বোঝে') },
+        { ok: true, text: content('Keeps buyers and replies to them. You can unhide anything', 'ক্রেতার প্রশ্ন রাখে, রিপ্লাই দেয়। যেকোনো কমেন্ট ফেরানো যায়') },
+      ],
+      ours: true,
+    },
+  ]
+  return (
+    <Section
+      id="compare"
+      eyebrow={content('Compare', 'তুলনা')}
+      title={content('Why not just hide them yourself?', 'নিজে হাতে লুকালেই তো হয়?')}
+      intro={content('Here’s what each option really costs a Bangladeshi shop.', 'একটা বাংলাদেশি দোকানের জন্য কোন উপায়ে আসলে কত খরচ, দেখে নিন।')}
+    >
+      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-testid="comparison">
+        {options.map((option) => (
+          <li key={option.name}>
+            <Card className={cn('h-full gap-4 rounded-3xl p-6', option.ours && 'glow-wave ring-1 ring-primary/30')}>
+              <h3 className="text-lg font-semibold">{option.name}</h3>
+              <p className={cn('text-2xl font-semibold tabular-nums', language === 'bn' && 'leading-snug')}>{option.cost}</p>
+              <ul className="flex flex-col gap-3 text-sm">
+                {option.rows.map((row) => (
+                  <li key={row.text} className="flex items-start gap-2">
+                    {row.ok ? (
+                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                    ) : (
+                      <X className="mt-0.5 size-4 shrink-0 text-secondary" aria-hidden />
+                    )}
+                    {row.text}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </li>
+        ))}
+      </ul>
     </Section>
   )
 }
@@ -384,24 +629,53 @@ function Pricing() {
   const plans = useQuery(landingPlansQueryOptions)
   const data = plans.data
   const hasYearly = data?.items.some((plan) => plan.yearly !== null) ?? false
+  const hasTrial = data ? trialPlan(data.items) !== null : false
+  const agency = data ? agencyPlan(data.items) : null
+  const link = 'font-medium text-primary underline-offset-4 hover:underline'
 
   return (
     <Section
       id="pricing"
       eyebrow={content('Pricing', 'মূল্য')}
-      title={content('Simple pricing in Taka', 'টাকায় সহজ মূল্য')}
+      title={content('How much does it cost?', 'খরচ কত?')}
       intro={content('Pay with bKash, Nagad or card. Every plan reads Bangla, Banglish and English.', 'বিকাশ, নগদ বা কার্ডে পেমেন্ট করুন। প্রতিটি প্ল্যান বাংলা, বাংলিশ ও ইংরেজি বোঝে।')}
     >
       {data && data.items.length > 0 ? (
         <>
           {hasYearly ? <IntervalSwitch interval={interval} onChange={setBillingInterval} savePercent={data.yearlySaveUpToPercent} /> : null}
-          <ul className="grid gap-4 md:grid-cols-3">
-            {data.items.map((plan) => (
-              <PlanCard key={plan.id} plan={plan} interval={interval} language={language} titleAs="h3" showOtherInterval>
-                <PlanAction plan={plan} interval={plan.yearly && interval === 'year' ? 'year' : 'month'} />
-              </PlanCard>
-            ))}
-          </ul>
+          {/* The billing page's layout: one glass section, each plan an inner card (rounded-2xl − p-2 = rounded-xl). The
+              popular plan glows pink. No card is blue here: the landing doesn't know a visitor's running plan. */}
+          <Card className="gap-0 rounded-2xl p-2">
+            <ul className="grid gap-2.5 md:grid-cols-3">
+              {data.items.map((plan) => (
+                <PlanCard key={plan.id} plan={plan} interval={interval} language={language} titleAs="h3" showOtherInterval>
+                  <PlanAction plan={plan} interval={plan.yearly && interval === 'year' ? 'year' : 'month'} />
+                </PlanCard>
+              ))}
+            </ul>
+          </Card>
+          <div className="flex flex-col items-center gap-3 text-center text-sm text-muted-foreground">
+            {/* Proof within one scroll of the plan buttons. "Trial needs no payment" only while a trial is live. */}
+            <p data-testid="pricing-reassurance">
+              {hasTrial ? `${content('Trial needs no payment', 'ট্রায়ালে কোনো পেমেন্ট লাগে না')} · ` : null}
+              {content('Invoice for every payment', 'প্রতিটি পেমেন্টের ইনভয়েস')} ·{' '}
+              <Link to={PUBLIC_PAGES.refund[language]} className={link}>
+                {content('Refund policy', 'রিফান্ড নীতি')}
+              </Link>{' '}
+              · {content('Official Meta login', 'অফিসিয়াল মেটা লগইন')}
+            </p>
+            {agency ? (
+              <p data-testid="agency-line">
+                {content(
+                  `Running ads for several brands? The ${agency.name} plan covers ${formatNumber(agency.limits.connectedPages, 'en')} Pages and ${formatNumber(agency.limits.teamSeats, 'en')} team seats, with white-label reports.`,
+                  `একাধিক ব্র্যান্ডের অ্যাড চালান? ${agency.name} প্ল্যানে ${formatNumber(agency.limits.connectedPages, 'bn')}টি পেজ ও ${formatNumber(agency.limits.teamSeats, 'bn')} জন টিম সদস্য, সাথে হোয়াইট-লেবেল রিপোর্ট।`,
+                )}{' '}
+                <Link to="/register" search={{ plan: agency.slug, interval: 'month' }} data-cta="agency-link" className={link}>
+                  {content(`Choose ${agency.name}`, `${agency.name} বেছে নিন`)}
+                </Link>
+              </p>
+            ) : null}
+          </div>
         </>
       ) : (
         // Failed (or empty) plans call: the page still renders, sign-up shows every plan (reading 12).
@@ -410,7 +684,9 @@ function Pricing() {
             {content('Create a free account to see every plan and today’s prices.', 'সব প্ল্যান ও আজকের দাম দেখতে ফ্রি অ্যাকাউন্ট খুলুন।')}
           </p>
           <Button size="lg" asChild className={CTA_CLASS}>
-            <Link to="/register">{content('See plans', 'প্ল্যান দেখুন')}</Link>
+            <Link to="/register" data-cta="pricing-fallback">
+              {content('See plans', 'প্ল্যান দেখুন')}
+            </Link>
           </Button>
         </div>
       )}
@@ -426,7 +702,7 @@ function PlanAction({ plan, interval }: { plan: PublicPlan; interval: Subscripti
     return (
       <div className="flex flex-col gap-1.5">
         <Button asChild variant={variant} size="lg" className={cn(CTA_CLASS, 'w-full', planButtonShimmer(plan))}>
-          <Link to="/register">
+          <Link to="/register" data-cta={`plan-${plan.slug}`}>
             {content(`Start free ${plan.trial.days}-day trial`, `${formatNumber(plan.trial.days, 'bn')} দিনের ফ্রি ট্রায়াল শুরু করুন`)}
           </Link>
         </Button>
@@ -440,7 +716,7 @@ function PlanAction({ plan, interval }: { plan: PublicPlan; interval: Subscripti
     )
   return (
     <Button asChild variant={variant} size="lg" className={cn(CTA_CLASS, 'w-full', planButtonShimmer(plan))}>
-      <Link to="/register" search={{ plan: plan.slug, interval }}>
+      <Link to="/register" search={{ plan: plan.slug, interval }} data-cta={`plan-${plan.slug}`}>
         {content(`Choose ${plan.name}`, `${plan.name} বেছে নিন`)}
       </Link>
     </Button>
@@ -467,24 +743,32 @@ function Faq() {
 }
 
 function FooterCta() {
-  const { content } = useLanguage()
+  const { language, content } = useLanguage()
   return (
     <section aria-labelledby="cta-title" className="px-4 pb-10 sm:px-6">
-      <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-3xl bg-foreground px-6 py-16 text-center text-background">
+      {/* panel-dark is the same dark band in both themes (audit B2). `dark` scopes the dark-theme tokens to it, so the
+          CTA is the light primary with dark text: ≥ 3:1 against the panel and 4.5:1 for its label in both themes. */}
+      <div className="dark panel-dark relative mx-auto flex w-full max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-3xl px-6 py-14 text-center sm:py-20">
         <div className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-primary/40 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute -right-24 -bottom-24 size-72 rounded-full bg-accent/30 blur-3xl" aria-hidden />
-        <h2 id="cta-title" className="relative max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        <h2
+          id="cta-title"
+          className={cn(
+            'relative max-w-2xl text-3xl font-semibold text-balance sm:text-4xl',
+            language === 'bn' ? 'leading-tight tracking-normal' : 'tracking-tight',
+          )}
+        >
           {content('Protect your next ad before the scammers find it', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন')}
         </h2>
-        <p className="relative max-w-xl text-pretty opacity-80">
-          {content('Connect your Page in a few minutes. Bangla, Banglish and English from day one.', 'কয়েক মিনিটে পেজ যুক্ত করুন। প্রথম দিন থেকেই বাংলা, বাংলিশ ও ইংরেজি।')}
+        <p className="relative max-w-xl text-pretty text-(--panel-dark-muted)">
+          {content(
+            'Connect your Page with Meta’s official login. Bangla, Banglish and English from day one.',
+            'মেটার অফিসিয়াল লগইনে পেজ যুক্ত করুন। প্রথম দিন থেকেই বাংলা, বাংলিশ ও ইংরেজি।',
+          )}
         </p>
-        <Button size="lg" asChild className={cn(CTA_CLASS, 'relative')}>
-          <Link to="/register">
-            {content('Get started', 'শুরু করুন')}
-            <ArrowRight data-icon="inline-end" aria-hidden />
-          </Link>
-        </Button>
+        <div className="relative flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-center">
+          <PrimaryCta cta="footer-primary" noteClassName="text-(--panel-dark-muted)" />
+        </div>
       </div>
       <footer className="mx-auto mt-8 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <span>© ShieldComment BD</span>
@@ -499,14 +783,53 @@ function FooterCta() {
   )
 }
 
-/** < 768px: sticky frosted CTA bar (client.md §2). */
+/**
+ * < 768px: frosted bottom bar (client.md §2), always there: Log in (secondary, left) and the trial CTA (right). The
+ * CTA joins only while no full-strength primary (hero, how it works, closing band) is on screen, so a viewport never
+ * holds two filled primaries (audit M2, M-B); until then, and without JS, it is hidden and inert.
+ */
 function MobileCtaBar() {
   const { content } = useLanguage()
+  const offer = useOffer()
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const targets = document.querySelectorAll('[data-cta="hero-primary"], [data-cta="how-primary"], [data-cta="footer-primary"]')
+    const visible = new Set<Element>()
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target)
+        else visible.delete(entry.target)
+      }
+      setShown(visible.size === 0)
+    })
+    targets.forEach((target) => observer.observe(target))
+    return () => observer.disconnect()
+  }, [])
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/80 p-3 backdrop-blur-md md:hidden">
-      <Button size="lg" asChild className={cn(CTA_CLASS, 'w-full')}>
-        <Link to="/register">{content('Get started', 'শুরু করুন')}</Link>
+    <div
+      data-testid="mobile-bar"
+      className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border/60 bg-background/80 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
+    >
+      <Button variant="outline" size="lg" asChild className={cn(CTA_CLASS, 'shrink-0')}>
+        <Link to="/login" data-cta="sticky-login">
+          {content('Log in', 'লগ ইন')}
+        </Link>
       </Button>
+      <div
+        aria-hidden={!shown}
+        inert={!shown}
+        className={cn(
+          'min-w-0 flex-1 motion-safe:transition-[opacity,translate] motion-safe:duration-250 motion-safe:ease-out',
+          !shown && 'translate-y-2 opacity-0',
+        )}
+      >
+        <Button size="lg" asChild className={cn(CTA_CLASS, 'w-full')}>
+          <Link to="/register" data-cta="sticky-mobile">
+            {offer.shortLabel}
+          </Link>
+        </Button>
+      </div>
     </div>
   )
 }

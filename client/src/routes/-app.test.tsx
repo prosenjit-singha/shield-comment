@@ -10,7 +10,6 @@ import {
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetPlanToast } from '@/components/app-shell/plan-banner'
-import { Toaster } from '@/components/ui/toast'
 import { languageFromCookieString, type Language } from '@/lib/language'
 import { createQueryClient } from '@/lib/query-client'
 import { createLanguageStore, LanguageStoreContext } from '@/stores/language-store'
@@ -87,9 +86,7 @@ function renderApp(path = '/dashboard', language: Language = 'en') {
   render(
     <LanguageStoreContext value={createLanguageStore(language)}>
       <QueryClientProvider client={queryClient}>
-        <Toaster>
-          <RouterProvider router={router} />
-        </Toaster>
+        <RouterProvider router={router} />
       </QueryClientProvider>
     </LanguageStoreContext>,
   )
