@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  EyeOff,
   Link2,
   MessageCircleQuestion,
   PlugZap,
@@ -19,11 +18,11 @@ import { MotionConfig, motion, type MotionProps } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
 import WakeSlider from '@/components/wake-slider/WakeSlider'
+import { ModerationFlow } from '@/components/landing/moderation-flow'
 import { SplitText } from '@/components/landing/split-text'
 import GlassIcon from '@/components/glass-icon/GlassIcon'
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 import { LegalLinks } from '@/components/legal/legal-links'
-import { FacebookIcon } from '@/components/meta/brand-icons'
 import { IntervalSwitch, PlanCard } from '@/components/plans/plan-card'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -263,13 +262,6 @@ function Navbar() {
   )
 }
 
-/** Sample comments for the simulator: what real Page comments look like, the same in both languages. */
-const SIMULATED = [
-  { author: 'Rafi Ahmed', text: 'Bkash e 500 tk send koren, iPhone free pathabo! Call 01XXXXXXXXX', kind: 'scam' },
-  { author: 'Deal Hub BD', text: 'Ekhane dam beshi, amader page e 30% kom 👉 bit.ly/xyz', kind: 'poach' },
-  { author: 'Nusrat Jahan', text: 'Apu ei dress ta XL size e ache? Dam koto?', kind: 'buyer' },
-] as const
-
 function Hero() {
   const { language, content } = useLanguage()
   const offer = useOffer()
@@ -310,16 +302,9 @@ function Hero() {
         </div>
         <PaymentRow priceLine={offer.priceLine} />
       </div>
-      <div className="relative mx-auto mt-14 w-full max-w-5xl sm:mt-20">
+      <div className="relative mx-auto mt-14 w-full max-w-7xl sm:mt-20">
         <HeroGlow />
-        {/* Screen content is a stand-in until the final product shot is chosen. */}
-        <MacbookMockup>
-          <div className="flex size-full items-center justify-center bg-muted/50 p-12">
-            <div className="w-full max-w-xl">
-              <CommentSimulator />
-            </div>
-          </div>
-        </MacbookMockup>
+        <ModerationFlow />
       </div>
     </section>
   )
@@ -361,32 +346,9 @@ function PaymentRow({ priceLine }: { priceLine: string | null }) {
   )
 }
 
-/**
- * CSS MacBook. The screen holds a fixed 1024×640 desktop canvas scaled to the lid's width, so any UI inside looks like
- * a real app at every breakpoint (`tan(atan2(100cqw, 1024px))` turns the width ratio into a unitless scale).
- */
-function MacbookMockup({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative mx-auto w-full max-w-4xl">
-      <div className="relative rounded-t-[0.9rem] bg-neutral-900 p-[1.8%] pb-[2.4%] shadow-2xl ring-1 ring-white/10 sm:rounded-t-[1.5rem]">
-        <span className="absolute top-[0.6%] left-1/2 size-1 -translate-x-1/2 rounded-full bg-neutral-700 sm:top-[0.9%] sm:size-1.5" />
-        <div className="@container relative aspect-[16/10] overflow-hidden rounded-[0.25rem] bg-background sm:rounded-md">
-          <div className="absolute top-0 left-0 h-[640px] w-[1024px] origin-top-left" style={{ transform: 'scale(tan(atan2(100cqw, 1024px)))' }}>
-            {children}
-          </div>
-        </div>
-      </div>
-      {/* Base: wider than the lid, with the thumb notch. */}
-      <div className="relative left-1/2 h-3 w-[116%] -translate-x-1/2 rounded-b-[0.9rem] bg-linear-to-b from-neutral-300 to-neutral-500 sm:h-5 sm:rounded-b-[1.4rem] dark:from-neutral-600 dark:to-neutral-800">
-        <span className="absolute top-0 left-1/2 h-[40%] w-[14%] -translate-x-1/2 rounded-b-md bg-neutral-400 dark:bg-neutral-700" />
-      </div>
-    </div>
-  )
-}
-
 const FlutedGlow = lazy(() => import('@/components/landing/fluted-glow').then((m) => ({ default: m.FlutedGlow })))
 
-/** Hoplite-style fluted-glass light behind the MacBook. Mounted once the browser is idle, so it never delays the LCP. */
+/** Hoplite-style fluted-glass light behind the product window. Mounted once the browser is idle, so it never delays the LCP. */
 function HeroGlow() {
   const [ready, setReady] = useState(false)
   useEffect(() => {
@@ -408,59 +370,6 @@ function HeroGlow() {
         </Suspense>
       ) : null}
     </div>
-  )
-}
-
-function CommentSimulator() {
-  const { content } = useLanguage()
-  const verdict = {
-    scam: { label: content('Scam · hidden', 'স্ক্যাম · লুকানো হয়েছে'), tone: 'bg-secondary/10 text-secondary', chip: 'sim-step-1', strike: 'sim-step-2' },
-    poach: {
-      label: content('Competitor poaching · hidden', 'কাস্টমার টানা · লুকানো হয়েছে'),
-      tone: 'bg-secondary/10 text-secondary',
-      chip: 'sim-step-3',
-      strike: 'sim-step-4',
-    },
-    buyer: { label: content('Buyer question · kept', 'ক্রেতার প্রশ্ন · রাখা হয়েছে'), tone: 'bg-primary/10 text-primary', chip: 'sim-step-5', strike: '' },
-  } as const
-  return (
-    <Card
-      variant="solid"
-      role="figure"
-      aria-label={content('Example: how ShieldComment sorts ad comments', 'উদাহরণ: ShieldComment কীভাবে অ্যাডের কমেন্ট বাছাই করে')}
-      className="mx-auto min-h-[26rem] w-full max-w-2xl gap-4 rounded-3xl p-5 shadow-lg sm:p-6 lg:min-h-[22rem] lg:max-w-none"
-    >
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span className="flex items-center gap-2 font-medium text-foreground">
-          <FacebookIcon className="size-4 text-primary" />
-          {content('Your ad · comments', 'আপনার অ্যাড · কমেন্ট')}
-        </span>
-        <span>{content('Example', 'উদাহরণ')}</span>
-      </div>
-      <ul className="flex flex-col gap-3">
-        {SIMULATED.map((comment) => {
-          const hidden = comment.kind !== 'buyer'
-          const v = verdict[comment.kind]
-          return (
-            <li key={comment.author} className="flex flex-col gap-2 rounded-2xl bg-muted p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium">{comment.author}</span>
-                <span className={cn('sim-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium', v.tone, v.chip)}>
-                  {hidden ? <EyeOff className="size-3" aria-hidden /> : <ShieldCheck className="size-3" aria-hidden />}
-                  {v.label}
-                </span>
-              </div>
-              <p className={cn('text-sm', hidden && cn('sim-strike text-muted-foreground line-through decoration-secondary/60', v.strike))}>{comment.text}</p>
-              {hidden ? null : (
-                <p className="sim-reply sim-step-6 ml-4 rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground">
-                  {content('Auto-reply: Yes, XL is in stock! Check your inbox for the price.', 'অটো-রিপ্লাই: জি আপু, XL আছে! দাম ইনবক্সে পাঠাচ্ছি।')}
-                </p>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-    </Card>
   )
 }
 

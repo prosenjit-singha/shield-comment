@@ -429,47 +429,16 @@ html[data-theme-vt]::view-transition-group(root) {
   }
 }
 
-/*
- * Landing comment simulator, the page's one signature moment (docs/landing/home/spec.md S1): a scam and a rival
- * link are caught and struck, then the buyer is kept and answered. Plays once at paint; the SSR HTML is the end
- * state, which is also what reduced-motion and no-JS visitors see. Below `lg` it plays as the card scrolls in.
- * The strike animates its colour (text-decoration has no transform; two short paragraphs, once).
- */
-@layer components {
-  .sim-chip {
-    animation: sim-chip-in 250ms ease-out both;
-  }
-  .sim-strike {
-    animation: sim-strike-in 300ms ease-out both;
-  }
-  .sim-reply {
-    animation: sim-reply-in 300ms ease-out both;
-  }
-  .sim-step-1 { animation-delay: 500ms; }
-  .sim-step-2 { animation-delay: 650ms; }
-  .sim-step-3 { animation-delay: 1200ms; }
-  .sim-step-4 { animation-delay: 1350ms; }
-  .sim-step-5 { animation-delay: 1900ms; }
-  .sim-step-6 { animation-delay: 2100ms; }
-  @supports (animation-timeline: view()) {
-    @media (max-width: 63.98rem) {
-      .sim-chip,
-      .sim-strike,
-      .sim-reply {
-        animation-timeline: view();
-        animation-delay: 0s;
-        /* Done once each element is fully on screen, so nothing rests half-faded (or fails contrast) mid-viewport. */
-        animation-range: entry 25% entry 100%;
-      }
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sim-chip,
-    .sim-strike,
-    .sim-reply {
-      animation: none;
-    }
-  }
+/* Hero product window: the dot that runs along the wires between its cards (moderation-flow.tsx). */
+@keyframes wire-y {
+  0% { opacity: 0; transform: translateY(0); }
+  20%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(3rem); }
+}
+@keyframes wire-x {
+  0% { opacity: 0; transform: translateX(0); }
+  20%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(3rem); }
 }
 /*
  * Landing reveals: time-based, played once. Triggers are `.reveal` (the block rises), `.reveal-stagger` (each child
@@ -540,22 +509,5 @@ html[data-theme-vt]::view-transition-group(root) {
     opacity: 0;
     filter: blur(10px);
     transform: translateY(20px);
-  }
-}
-@keyframes sim-chip-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-}
-@keyframes sim-strike-in {
-  from {
-    text-decoration-color: transparent;
-  }
-}
-@keyframes sim-reply-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
   }
 }

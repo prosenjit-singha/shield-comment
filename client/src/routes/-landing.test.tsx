@@ -197,7 +197,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(useUiStore.getState().theme).toBe('light')
   })
 
-  it('hero: centred CTA with its note, price line, payment logos, Example simulator in the MacBook', async () => {
+  it('hero: centred CTA with its note, price line, payment logos, Example moderation flow in the browser window', async () => {
     mockApi({ [PLANS]: () => json(200, plansResponse()) })
     renderLanding(language)
     const hero = await screen.findByRole('region', { name: t.h1 })
@@ -214,7 +214,8 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(within(hero).getByRole('img', { name: 'SSLCommerz' })).toBeTruthy()
     const figure = within(hero).getByRole('figure', { name: t.example })
     expect(within(figure).getByText(language === 'en' ? 'Example' : 'উদাহরণ')).toBeTruthy()
-    expect(within(figure).queryByText(/live|লাইভ/i)).toBeNull()
+    expect(within(figure).queryByText(/live|লাইভ/i)).toBeNull()
+    for (const panel of [/Moderation rules|মডারেশন নিয়ম/, /^Auto-reply$|^অটো-রিপ্লাই$/]) expect(within(figure).getByText(panel)).toBeTruthy()
   })
 
   it('CTAs: same trial label in hero, how-it-works and the closing band; every touchpoint tagged', async () => {
