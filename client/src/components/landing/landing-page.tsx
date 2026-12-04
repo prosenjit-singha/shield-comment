@@ -18,6 +18,7 @@ import { LanguagePill } from '@/components/language-pill'
 import WakeSlider from '@/components/wake-slider/WakeSlider'
 import { ComparisonBento } from '@/components/landing/comparison-bento'
 import { ModerationFlow } from '@/components/landing/moderation-flow'
+import { RoasResult } from '@/components/landing/roas-result'
 import { SplitText } from '@/components/landing/split-text'
 import GlassIcon from '@/components/glass-icon/GlassIcon'
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
@@ -32,8 +33,8 @@ import {
   agencyPlan,
   landingPlansQueryOptions,
   lowestMonthlyPrice,
+  COMMENTS_PER_1K_BDT,
   LOST_PERCENT,
-  protectedSales,
   ROAS_ASSUMED,
   trialPlan,
 } from '@/lib/landing'
@@ -479,20 +480,19 @@ function RoasCalculator() {
   const [lost, setLost] = useState<number>(LOST_PERCENT.initial)
   const spendLabel = content('Monthly ad spend', 'মাসিক অ্যাড খরচ')
   const lostLabel = content('Lost to bad comments', 'খারাপ কমেন্টে হারায়')
-  const sales = protectedSales(spend, lost)
   return (
     <Card variant="glass" className={cn('gap-6 rounded-3xl p-6 sm:p-8')}>
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium text-primary">{content('ROAS calculator', 'ROAS ক্যালকুলেটর')}</p>
-        <h3 className="text-lg font-semibold">{content('What could clean comments protect each month?', 'পরিষ্কার কমেন্ট প্রতি মাসে কত সেল বাঁচাতে পারে?')}</h3>
+        <h3 className="text-xl font-extrabold tracking-tight">{content('What could clean comments protect each month?', 'পরিষ্কার কমেন্ট প্রতি মাসে কত সেল বাঁচাতে পারে?')}</h3>
       </div>
       <div className="grid items-center gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-8">
           <div className="flex flex-col">
-            <div className="flex items-baseline justify-between gap-3 text-sm font-medium">
+            <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
               {spendLabel}
               {/* English digits in both languages: NumberFlow only spins 0–9. */}
-              <NumberFlow value={spend} locales="en-BD" prefix="৳" className="text-lg font-semibold tabular-nums" data-testid="ad-spend" />
+              <NumberFlow value={spend} locales="en-BD" prefix="৳" className="text-xl font-extrabold tabular-nums" data-testid="ad-spend" />
             </div>
             <WakeSlider
               value={spend}
@@ -514,9 +514,9 @@ function RoasCalculator() {
             </div>
           </div>
           <div className="flex flex-col">
-            <div className="flex items-baseline justify-between gap-3 text-sm font-medium">
+            <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
               {lostLabel}
-              <NumberFlow value={lost} suffix="%" className="text-lg font-semibold text-secondary tabular-nums" data-testid="lost-percent" />
+              <NumberFlow value={lost} suffix="%" className="text-xl font-extrabold text-secondary tabular-nums" data-testid="lost-percent" />
             </div>
             <WakeSlider
               value={lost}
@@ -538,38 +538,12 @@ function RoasCalculator() {
             </div>
           </div>
         </div>
-        <div className="glass rounded-2xl p-6 sm:p-7">
-          <div aria-live="polite">
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden />
-              {content('Sales you could protect each month', 'প্রতি মাসে যত সেল রক্ষা করতে পারেন')}
-            </p>
-            <NumberFlow
-              value={sales}
-              locales="en-BD"
-              prefix="৳"
-              className="mt-3 block text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl"
-              aria-hidden
-            />
-            {/* The live region announces plain text, not the animated digits. */}
-            <span className="sr-only" data-testid="protected-sales">
-              {formatTaka(sales, language)}
-            </span>
-          </div>
-          <dl className="mt-6 border-t border-border text-sm">
-            <div className="flex items-baseline justify-between gap-4 pt-3">
-              <dt className="text-muted-foreground">{content(`Ad sales at ${ROAS_ASSUMED}× ROAS`, `${formatNumber(ROAS_ASSUMED, 'bn')}× ROAS-এ অ্যাড সেল`)}</dt>
-              <dd className="font-medium tabular-nums">
-                <NumberFlow value={spend * ROAS_ASSUMED} locales="en-BD" prefix="৳" />
-              </dd>
-            </div>
-          </dl>
-        </div>
+        <RoasResult spend={spend} lost={lost} />
       </div>
       <p className="text-xs text-pretty text-muted-foreground">
         {content(
-          `Estimate: a ${ROAS_ASSUMED}× ROAS, with ${lost}% of ad sales lost to scam, poaching and abusive comments.`,
-          `আনুমানিক হিসাব: ${formatNumber(ROAS_ASSUMED, 'bn')}× ROAS, যার ${formatNumber(lost, 'bn')}% অ্যাড সেল স্ক্যাম, কাস্টমার টানা ও আপত্তিকর কমেন্টে হারায়।`,
+          `Estimate: a ${ROAS_ASSUMED}× ROAS, about ${COMMENTS_PER_1K_BDT} comments per ৳1,000 of ad spend, with ${lost}% of ad sales lost to scam, poaching and abusive comments.`,
+          `আনুমানিক হিসাব: ${formatNumber(ROAS_ASSUMED, 'bn')}× ROAS, প্রতি ৳১,০০০ অ্যাড খরচে প্রায় ${formatNumber(COMMENTS_PER_1K_BDT, 'bn')}টি কমেন্ট, যার ${formatNumber(lost, 'bn')}% অ্যাড সেল স্ক্যাম, কাস্টমার টানা ও আপত্তিকর কমেন্টে হারায়।`,
         )}
       </p>
     </Card>

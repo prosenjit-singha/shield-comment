@@ -89,6 +89,8 @@ const copy = {
     sales: '৳12,000',
     salesAfter: '৳24,000',
     salesLost: '৳54,000',
+    salesStarter: '৳13,500',
+    planGroup: 'Plan',
     spendLabel: 'Monthly ad spend',
     lostLabel: 'Lost to bad comments',
     faq: 'How do I pay?',
@@ -127,6 +129,8 @@ const copy = {
     sales: '৳১২,০০০',
     salesAfter: '৳২৪,০০০',
     salesLost: '৳৫৪,০০০',
+    salesStarter: '৳১৩,৫০০',
+    planGroup: 'প্ল্যান',
     spendLabel: 'মাসিক অ্যাড খরচ',
     lostLabel: 'খারাপ কমেন্টে হারায়',
     faq: 'কীভাবে পেমেন্ট করব?',
@@ -366,6 +370,11 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(screen.getByTestId('protected-sales').textContent).toBe(t.salesAfter)
     fireEvent.keyDown(screen.getByRole('slider', { name: t.lostLabel }), { key: 'PageUp' }) // +10 steps: 8% → 18%
     expect(screen.getByTestId('protected-sales').textContent).toBe(t.salesLost)
+    // Growth (highlighted) covers ~10,000 comments; Starter's 2,500 checks a quarter of them.
+    const plans = await screen.findByRole('radiogroup', { name: t.planGroup })
+    expect(within(plans).getByRole('radio', { name: 'Growth' }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(within(plans).getByRole('radio', { name: 'Starter' }))
+    expect(screen.getByTestId('protected-sales').textContent).toBe(t.salesStarter)
   })
 })
 

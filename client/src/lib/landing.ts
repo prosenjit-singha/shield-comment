@@ -74,5 +74,19 @@ export const ROAS_ASSUMED = 3
 export const AD_SPEND = { min: 10_000, max: 500_000, step: 5_000, initial: 50_000 } as const
 export const LOST_PERCENT = { min: 1, max: 30, step: 1, initial: 8 } as const
 
-/** Monthly ad sales protected for a monthly ad spend (৳) and the share of sales lost to bad comments (%), rounded. */
-export const protectedSales = (spendBdt: number, lostPercent: number): number => Math.round((spendBdt * ROAS_ASSUMED * lostPercent) / 100)
+/** Comments a month of ads draws per ৳1,000 of spend (shown in the calculator footnote as an assumption). */
+export const COMMENTS_PER_1K_BDT = 100
+
+/** Estimated monthly comments for a monthly ad spend (৳). */
+export const estimatedComments = (spendBdt: number): number => Math.round((spendBdt / 1000) * COMMENTS_PER_1K_BDT)
+
+/** Share (0–1) of those comments a plan's monthly comment allowance can check. */
+export const planCoverage = (monthlyComments: number, spendBdt: number): number =>
+  Math.min(1, monthlyComments / Math.max(1, estimatedComments(spendBdt)))
+
+/**
+ * Monthly ad sales protected for a monthly ad spend (৳), the share of sales lost to bad comments (%) and the share of
+ * comments the plan covers (1 = all, the default when no plan is picked), rounded.
+ */
+export const protectedSales = (spendBdt: number, lostPercent: number, coverage = 1): number =>
+  Math.round((spendBdt * ROAS_ASSUMED * lostPercent * coverage) / 100)
