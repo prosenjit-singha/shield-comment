@@ -24,7 +24,6 @@ export function RoasResult({ spend, lost }: { spend: number; lost: number }) {
   const percent = Math.round(coverage * 100)
   const sales = protectedSales(spend, lost, coverage)
   const price = plan?.monthly.perMonthBdt ?? 0
-  const multiple = price > 0 ? Math.floor(sales / price) : 0
 
   // Radio group keyboard: arrows move and select (WAI-ARIA radio pattern).
   const onKeyDown = (event: KeyboardEvent, index: number) => {
@@ -79,17 +78,10 @@ export function RoasResult({ spend, lost }: { spend: number; lost: number }) {
       ) : null}
 
       <div aria-live="polite">
-        <div className="flex items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-            <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden />
-            {content('Sales you could protect each month', 'প্রতি মাসে যত সেল রক্ষা করতে পারেন')}
-          </p>
-          {multiple >= 2 ? (
-            <span className="shrink-0 rounded-full bg-primary/12 px-2.5 py-1 text-xs font-extrabold text-primary tabular-nums">
-              {content(`${formatNumber(multiple, 'en')}× return`, `${formatNumber(multiple, 'bn')}× রিটার্ন`)}
-            </span>
-          ) : null}
-        </div>
+        <p className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+          <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden />
+          {content('Sales you could protect each month', 'প্রতি মাসে যত সেল রক্ষা করতে পারেন')}
+        </p>
         <NumberFlow
           value={sales}
           locales="en-BD"
