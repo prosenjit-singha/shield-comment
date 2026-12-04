@@ -352,6 +352,9 @@ function PaymentRow({ priceLine }: { priceLine: string | null }) {
 
 const GradientBlinds = lazy(() => import('@/components/gradient-blinds/GradientBlinds'))
 const BLIND_COLORS = ['#ff5c8a', '#4d9bff', '#005cda'] // brand fuchsia → Meta blue (--secondary, --primary)
+/** Eased (not linear) top fade over 22rem, done just above the window, so the blinds have no visible start line. */
+const BLIND_FADE =
+  'linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.03) 3rem, rgb(0 0 0 / 0.1) 6rem, rgb(0 0 0 / 0.24) 9.5rem, rgb(0 0 0 / 0.44) 13rem, rgb(0 0 0 / 0.66) 16rem, rgb(0 0 0 / 0.86) 19rem, black 22rem)'
 
 /**
  * React Bits GradientBlinds behind the product window, mounted once the browser is idle so it never delays the LCP.
@@ -383,8 +386,8 @@ function HeroGlow() {
   return (
     <div
       aria-hidden
-      style={{ mixBlendMode: dark ? 'lighten' : 'multiply' }}
-      className="pointer-events-none absolute inset-x-[calc(50%-50vw)] -top-48 -bottom-16 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_12rem)] sm:-bottom-24"
+      style={{ mixBlendMode: dark ? 'lighten' : 'multiply', maskImage: BLIND_FADE }}
+      className="pointer-events-none absolute inset-x-[calc(50%-50vw)] -top-96 -bottom-16 -z-10 sm:-bottom-24"
     >
       {ready ? (
         <Suspense fallback={null}>

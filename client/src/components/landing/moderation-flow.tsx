@@ -324,7 +324,7 @@ export function ModerationFlow() {
 function BrowserWindow({ address, children }: { address: string; children: ReactNode }) {
   const icon = 'size-4 text-muted-foreground'
   return (
-    <div className="overflow-hidden rounded-2xl bg-background/80 shadow-[0_40px_100px_-40px_var(--glass-shade)] ring-1 ring-border backdrop-blur-sm sm:rounded-[1.25rem]">
+    <div className="overflow-hidden rounded-2xl bg-background/80 shadow-[0_40px_100px_-40px_var(--glass-shade)] ring-1 ring-border backdrop-blur-2xl sm:rounded-[1.25rem]">
       <div aria-hidden className="flex h-11 items-center gap-4 border-b border-border/70 bg-muted/60 px-4">
         <div className="flex gap-2">
           <span className="size-3 rounded-full bg-[#ff5f57]" />
