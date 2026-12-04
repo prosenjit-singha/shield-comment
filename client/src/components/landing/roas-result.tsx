@@ -39,10 +39,11 @@ export function RoasResult({ spend, lost }: { spend: number; lost: number }) {
     <div className="glass relative isolate overflow-hidden rounded-2xl p-6 sm:p-7">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 -z-10 h-56 bg-radial from-primary/20 to-transparent to-70%" />
       {plan ? (
+        // `isolate` keeps the -z-10 active pill above this track's own fill, not under it.
         <div
           role="radiogroup"
           aria-label={content('Plan', 'প্ল্যান')}
-          className="mb-6 grid auto-cols-fr grid-flow-col rounded-full bg-foreground/7 p-1 inset-ring inset-ring-border/70 dark:bg-background/60"
+          className="isolate mb-6 grid auto-cols-fr grid-flow-col rounded-full bg-foreground/7 p-1 inset-ring inset-ring-border/70 dark:bg-background/60"
         >
           {plans.map((p, index) => {
             const active = p.id === plan.id
@@ -67,11 +68,14 @@ export function RoasResult({ spend, lost }: { spend: number; lost: number }) {
                   <motion.span
                     layoutId="roas-plan-pill"
                     transition={{ type: 'spring', bounce: 0.18, duration: 0.45 }}
-                    className="glass absolute inset-0 -z-10 overflow-hidden rounded-full not-dark:bg-card/90 dark:bg-foreground/10"
+                    className="glass absolute inset-0 -z-10 overflow-hidden rounded-full shadow-[0_8px_20px_-8px_color-mix(in_oklch,var(--primary)_60%,transparent)]! not-dark:bg-card/90 dark:bg-(--card-inner)"
                   >
-                    {/* The selected-card glow (glow-wave colours) as a thin band along the bottom, under a white edge. */}
-                    <span aria-hidden className="absolute inset-x-3 -bottom-1 h-1/2 rounded-full bg-linear-to-t from-(--glow-near) via-(--glow-mid) via-45% to-transparent blur-[5px]" />
-                    <span aria-hidden className="absolute inset-x-6 -bottom-px h-1 rounded-full bg-(--glow-core) blur-[2px]" />
+                    {/* The selected-card glow (glow-wave colours: near-white core, primary, deep blue) as stacked inner
+                        shadows: they follow the rounded ends, so the glow hugs the bottom edge and climbs the sides. */}
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 rounded-full shadow-[inset_0_-2px_3px_0_var(--glow-core),inset_0_-5px_7px_-1px_var(--glow-core-soft),inset_0_-10px_12px_-3px_var(--glow-near),inset_0_-16px_18px_-6px_var(--glow-mid)]"
+                    />
                     <span aria-hidden className="absolute inset-0 rounded-full inset-ring inset-ring-(--glass-edge-top)" />
                   </motion.span>
                 ) : null}
