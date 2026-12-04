@@ -356,6 +356,7 @@ const BLIND_COLORS = ['#ff5c8a', '#4d9bff', '#005cda'] // brand fuchsia → Meta
 /**
  * React Bits GradientBlinds behind the product window, mounted once the browser is idle so it never delays the LCP.
  * The wrapper blends into the hero: `lighten` over the dark page, `multiply` over the light mode's white blinds.
+ * Full-bleed band from above the window to the hero's bottom edge; only its top fades, so it meets the next section.
  */
 function HeroGlow() {
   const [ready, setReady] = useState(false)
@@ -383,7 +384,7 @@ function HeroGlow() {
     <div
       aria-hidden
       style={{ mixBlendMode: dark ? 'lighten' : 'multiply' }}
-      className="pointer-events-none absolute -inset-x-[12%] top-[-22%] bottom-[-8%] -z-10 [mask-image:radial-gradient(closest-side,black_45%,transparent)]"
+      className="pointer-events-none absolute inset-x-[calc(50%-50vw)] -top-48 -bottom-16 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_12rem)] sm:-bottom-24"
     >
       {ready ? (
         <Suspense fallback={null}>

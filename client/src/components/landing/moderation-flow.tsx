@@ -133,12 +133,7 @@ export function ModerationFlow() {
   return (
     <figure ref={ref} aria-label={content('Example: how ShieldComment sorts ad comments', 'উদাহরণ: ShieldComment কীভাবে অ্যাডের কমেন্ট বাছাই করে')}>
       <BrowserWindow address="ShieldComment">
-        <div className="relative isolate overflow-hidden p-4 sm:p-6 lg:p-10">
-          {/* Colour for the glass to frost. */}
-          <div aria-hidden className="absolute inset-0 -z-10">
-            <div className="absolute -top-1/4 -left-[10%] size-[60%] rounded-full bg-primary/12 blur-3xl" />
-            <div className="absolute -right-[10%] -bottom-1/4 size-[60%] rounded-full bg-secondary/10 blur-3xl" />
-          </div>
+        <div className="p-4 sm:p-6 lg:p-10">
           <div className="flex flex-col items-stretch lg:grid lg:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1.3fr)_3rem_minmax(0,1fr)] lg:items-center">
             {/* Rules */}
             <Panel icon={<ListChecks />} title={content('Moderation rules', 'মডারেশন নিয়ম')} aside={<Pill>{content('Auto', 'অটো')}</Pill>}>
