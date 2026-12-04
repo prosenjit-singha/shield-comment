@@ -67,8 +67,11 @@ export function RoasResult({ spend, lost }: { spend: number; lost: number }) {
                   <motion.span
                     layoutId="roas-plan-pill"
                     transition={{ type: 'spring', bounce: 0.18, duration: 0.45 }}
-                    className="glass absolute inset-0 -z-10 rounded-full dark:bg-foreground/10"
-                  />
+                    className="glass absolute inset-0 -z-10 overflow-hidden rounded-full dark:bg-foreground/10"
+                  >
+                    {/* A faint pink circle rising from the bottom edge, so the pill reads on light glass. */}
+                    <span aria-hidden className="absolute inset-0 bg-radial-[circle_at_50%_150%] from-secondary/30 to-transparent to-60%" />
+                  </motion.span>
                 ) : null}
                 {p.name}
               </button>
