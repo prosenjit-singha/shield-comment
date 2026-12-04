@@ -119,8 +119,6 @@ function useReveal() {
 }
 
 const CTA_CLASS = 'h-11 px-5 text-sm'
-/** Flat item card (reference: WorkOS Atlas): a quiet grey fill, no glass, no shadow. */
-const FLAT_CARD = 'bg-muted/60 shadow-none'
 /** Soft primary tint rising from a section's bottom edge (reference: WorkOS Atlas hero). Only the hero and how it works. */
 const TINT = 'bg-linear-to-t to-transparent'
 
@@ -352,7 +350,7 @@ function PaymentRow({ priceLine }: { priceLine: string | null }) {
 
 const GradientBlinds = lazy(() => import('@/components/gradient-blinds/GradientBlinds'))
 const BLIND_COLORS = ['#ff5c8a', '#4d9bff', '#005cda'] // brand fuchsia → Meta blue (--secondary, --primary)
-/** Eased (not linear) top fade over 22rem, done just above the window, so the blinds have no visible start line. */
+/** Eased (not linear) top fade over 22rem, starting 14rem above the window, so the blinds have no visible start line. */
 const BLIND_FADE =
   'linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.03) 3rem, rgb(0 0 0 / 0.1) 6rem, rgb(0 0 0 / 0.24) 9.5rem, rgb(0 0 0 / 0.44) 13rem, rgb(0 0 0 / 0.66) 16rem, rgb(0 0 0 / 0.86) 19rem, black 22rem)'
 
@@ -387,7 +385,7 @@ function HeroGlow() {
     <div
       aria-hidden
       style={{ mixBlendMode: dark ? 'lighten' : 'multiply', maskImage: BLIND_FADE }}
-      className="pointer-events-none absolute inset-x-[calc(50%-50vw)] -top-96 -bottom-16 -z-10 sm:-bottom-24"
+      className="pointer-events-none absolute inset-x-[calc(50%-50vw)] -top-56 -bottom-16 -z-10 sm:-bottom-24"
     >
       {ready ? (
         <Suspense fallback={null}>
@@ -461,7 +459,7 @@ function Problem() {
       <ul className="reveal-stagger grid gap-4 md:grid-cols-3">
         {tiles.map(({ icon: Icon, title, body }) => (
           <li key={title}>
-            <Card variant="solid" className={cn(FLAT_CARD, 'h-full gap-3 rounded-3xl p-6')}>
+            <Card variant="glass" className={cn('h-full gap-3 rounded-3xl p-6')}>
               <GlassIcon icon={<Icon />} color={GLASS_PINK} {...GLASS_PROPS} />
               <h3 className="text-lg font-semibold">{title}</h3>
               <p className="text-sm text-pretty text-muted-foreground">{body}</p>
@@ -484,7 +482,7 @@ function RoasCalculator() {
   const lostLabel = content('Lost to bad comments', 'খারাপ কমেন্টে হারায়')
   const sales = protectedSales(spend, lost)
   return (
-    <Card variant="solid" className={cn(FLAT_CARD, 'gap-6 rounded-3xl p-6 sm:p-8')}>
+    <Card variant="glass" className={cn('gap-6 rounded-3xl p-6 sm:p-8')}>
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium text-primary">{content('ROAS calculator', 'ROAS ক্যালকুলেটর')}</p>
         <h3 className="text-lg font-semibold">{content('What could clean comments protect each month?', 'পরিষ্কার কমেন্ট প্রতি মাসে কত সেল বাঁচাতে পারে?')}</h3>
@@ -618,7 +616,7 @@ function HowItWorks() {
       <ol className="reveal-stagger grid gap-4 md:grid-cols-3">
         {steps.map(({ icon: Icon, title, body }, index) => (
           <li key={title}>
-            <Card variant="solid" className={cn(FLAT_CARD, 'h-full gap-3 rounded-3xl p-6')}>
+            <Card variant="glass" className={cn('h-full gap-3 rounded-3xl p-6')}>
               <div className="flex items-center gap-3">
                 <GlassIcon icon={<Icon />} color={GLASS_BLUE} {...GLASS_PROPS} />
                 <span className="text-sm font-medium text-muted-foreground">
@@ -690,7 +688,7 @@ function Comparison() {
       <ul className="reveal-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-testid="comparison">
         {options.map((option) => (
           <li key={option.name}>
-            <Card variant="solid" className={cn(FLAT_CARD, 'h-full gap-4 rounded-3xl p-6', option.ours && 'glow-wave ring-1 ring-primary/30')}>
+            <Card variant="glass" className={cn('h-full gap-4 rounded-3xl p-6', option.ours && 'glow-wave ring-1 ring-primary/30')}>
               <h3 className="text-lg font-semibold">{option.name}</h3>
               <p className={cn('text-2xl font-semibold tabular-nums', language === 'bn' && 'leading-snug')}>{option.cost}</p>
               <ul className="flex flex-col gap-3 text-sm">
@@ -737,7 +735,7 @@ function Pricing() {
           ) : null}
           {/* The billing page's layout: one glass section, each plan an inner card (rounded-2xl − p-2 = rounded-xl). The
               popular plan glows pink. No card is blue here: the landing doesn't know a visitor's running plan. */}
-          <Card variant="solid" className={cn(FLAT_CARD, 'gap-0 rounded-2xl p-2')}>
+          <Card variant="glass" className={cn('gap-0 rounded-2xl p-2')}>
             <ul className="reveal-stagger grid gap-2.5 md:grid-cols-3">
               {data.items.map((plan) => (
                 <PlanCard key={plan.id} plan={plan} interval={interval} language={language} titleAs="h3" showOtherInterval>
