@@ -22,6 +22,7 @@ import { MotionConfig, motion, type MotionProps } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
 import WakeSlider from '@/components/wake-slider/WakeSlider'
+import GlassIcon from '@/components/glass-icon/GlassIcon'
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 import { LegalLinks } from '@/components/legal/legal-links'
 import { FacebookIcon, InstagramIcon } from '@/components/meta/brand-icons'
@@ -414,6 +415,11 @@ function TrustStrip() {
   )
 }
 
+/** Glass tiles for the problem and how-it-works cards. Hex, not tokens: the plate is drawn on a canvas. */
+const GLASS_PINK = 'linear-gradient(135deg, #ff5c8a, #c70037)' // brand fuchsia (--secondary)
+const GLASS_BLUE = 'linear-gradient(135deg, #4d9bff, #005cda)' // Meta blue (--primary)
+const GLASS_PROPS = { size: 52, tilt: 18, hover: 'lift', labels: 'none' } as const
+
 /** S3: three problem tiles, then the ROAS calculator across the row. */
 function Problem() {
   const { content } = useLanguage()
@@ -457,9 +463,7 @@ function Problem() {
         {tiles.map(({ icon: Icon, title, body }) => (
           <li key={title}>
             <Card variant="solid" className={cn(FLAT_CARD, 'h-full gap-3 rounded-3xl p-6')}>
-              <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Icon className="size-5" aria-hidden />
-              </span>
+              <GlassIcon icon={<Icon />} color={GLASS_PINK} {...GLASS_PROPS} />
               <h3 className="text-lg font-semibold">{title}</h3>
               <p className="text-sm text-pretty text-muted-foreground">{body}</p>
             </Card>
@@ -573,9 +577,7 @@ function HowItWorks() {
           <li key={title}>
             <Card variant="solid" className={cn(FLAT_CARD, 'h-full gap-3 rounded-3xl p-6')}>
               <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  <Icon className="size-5" aria-hidden />
-                </span>
+                <GlassIcon icon={<Icon />} color={GLASS_BLUE} {...GLASS_PROPS} />
                 <span className="text-sm font-medium text-muted-foreground">
                   {content(`Step ${index + 1}`, `ধাপ ${formatNumber(index + 1, 'bn')}`)}
                 </span>

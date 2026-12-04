@@ -1,23 +1,19 @@
 import type { CSSProperties, FC, MouseEventHandler, ReactNode } from 'react'
 
-/** Types for the React Bits GlassIcons component (JS + CSS variant, kept verbatim in GlassIcons.jsx). */
-export interface GlassIconsItem {
+/**
+ * Types for GlassIcon: one React Bits glass icon (GlassIcons cut down to a single tile, JS + CSS in GlassIcon.jsx).
+ * With no href or onClick it renders as decoration (an aria-hidden span).
+ */
+export interface GlassIconProps {
   icon: ReactNode
-  label: string
-  /** Preset (blue, purple, red, indigo, orange, green, teal, pink, graphite, silver) or any CSS color/linear-gradient. */
+  /** Accessible name and the label under the icon; required when href or onClick is set. */
+  label?: string
+  /** Preset (blue, purple, red, indigo, orange, green, teal, pink, graphite, silver) or a hex/rgb color or linear-gradient. CSS variables don't work: the plate is drawn on a canvas. */
   color?: string
   href?: string
   target?: string
   onClick?: MouseEventHandler<HTMLElement>
-  id?: string | number
-  className?: string
-}
-
-export interface GlassIconsProps {
-  items?: GlassIconsItem[]
   size?: number
-  gap?: number
-  columns?: number
   roundness?: number
   refraction?: number
   bevel?: number
@@ -39,5 +35,5 @@ export interface GlassIconsProps {
   style?: CSSProperties
 }
 
-declare const GlassIcons: FC<GlassIconsProps>
-export default GlassIcons
+declare const GlassIcon: FC<GlassIconProps>
+export default GlassIcon
