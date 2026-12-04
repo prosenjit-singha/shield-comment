@@ -541,7 +541,7 @@ function RoasCalculator() {
       </div>
       <div className="grid items-center gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-8">
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col">
             <div className="flex items-baseline justify-between gap-3 text-sm font-medium">
               {spendLabel}
               {/* English digits in both languages: NumberFlow only spins 0–9. */}
@@ -566,7 +566,7 @@ function RoasCalculator() {
               <span>{formatTaka(AD_SPEND.max, language)}</span>
             </div>
           </div>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col">
             <div className="flex items-baseline justify-between gap-3 text-sm font-medium">
               {lostLabel}
               <NumberFlow value={lost} suffix="%" className="text-lg font-semibold text-secondary tabular-nums" data-testid="lost-percent" />
