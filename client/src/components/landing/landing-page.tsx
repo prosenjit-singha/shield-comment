@@ -224,9 +224,30 @@ function Navbar() {
     { href: '#pricing', label: content('Pricing', 'মূল্য') },
     { href: '#faq', label: content('FAQ', 'প্রশ্নোত্তর') },
   ]
+  // At the top the bar blends into the page; once scrolled it floats as a glass pill.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
+    // Fixed 64px slot: the pill moves with transforms and its own size, so the page never shifts.
+    <header data-scrolled={scrolled} className="sticky top-0 z-40 h-16">
+      <div
+        className={cn(
+          'relative isolate mx-auto flex w-full items-center gap-2 transition-[translate,max-width,height,padding] duration-300 ease-out motion-reduce:transition-none sm:gap-3',
+          scrolled ? 'h-14 max-w-[min(calc(100%-1.5rem),70rem)] translate-y-3 pr-1.5 pl-5' : 'h-16 max-w-6xl px-4 sm:px-6',
+        )}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            'glass pointer-events-none absolute inset-0 -z-10 rounded-full backdrop-blur-xl! transition-opacity duration-300 motion-reduce:transition-none',
+            scrolled ? 'opacity-100' : 'opacity-0',
+          )}
+        />
         <Link to={language === 'bn' ? '/bn' : '/'} className="flex shrink-0 items-center gap-2 font-semibold whitespace-nowrap">
           <ShieldCheck className="size-6 text-primary" aria-hidden />
           <span>ShieldComment BD</span>
@@ -998,7 +1019,7 @@ function MobileCtaBar() {
   return (
     <div
       data-testid="mobile-bar"
-      className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border/60 bg-background/80 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 rounded-t-3xl border-t border-border/60 bg-background/80 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
     >
       <Button variant="outline" size="lg" asChild className={cn(CTA_CLASS, 'shrink-0')}>
         <Link to="/login" data-cta="sticky-login">
