@@ -967,11 +967,10 @@ function FooterCta() {
   const { language, content } = useLanguage()
   return (
     <section aria-labelledby="cta-title" className="px-4 pb-10 sm:px-6">
-      {/* One pure black band in both themes (audit B2) over a primary dither horizon. `dark` scopes the dark-theme tokens to
-          it, so the CTA is the light primary with dark text: ≥ 3:1 against the band and 4.5:1 for its label. */}
+      {/* Glass card like the sections above, over a primary dither horizon (the dither draws on a clear ground). */}
       <div
         data-testid="closing-band"
-        className="dark reveal relative isolate mx-auto flex w-full max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-3xl bg-background px-6 pt-16 pb-48 text-center text-foreground ring-1 ring-border sm:pt-24 sm:pb-64"
+        className="glass reveal relative isolate mx-auto flex w-full max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-3xl px-6 pt-16 pb-48 text-center sm:pt-24 sm:pb-64"
       >
         <ClosingDither />
         <h2 id="cta-title" className={cn(titleClass(language === 'bn'), 'max-w-3xl')}>
