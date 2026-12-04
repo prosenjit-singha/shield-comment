@@ -56,7 +56,7 @@ function renderLanding(language: Language) {
 
 const copy = {
   en: {
-    h1: /^Stop bKash scam comments from stealing your ad sales ?— for F-commerce shops in Bangladesh$/, // sr-only audience line (jsdom drops the space)
+    h1: /^Stop scam comments from stealing your ad sales ?— for F-commerce shops in Bangladesh$/, // sr-only audience line (jsdom drops the space)
     sections: ['What are bad comments costing your ads?', 'How do I set it up?', 'Why not just hide them yourself?', 'How much does it cost?', 'Questions, answered', 'Protect your next ad before the scammers find it'],
     login: 'Log in',
     themeDark: 'Switch to dark theme',
@@ -94,7 +94,7 @@ const copy = {
     faq: 'How do I pay?',
   },
   bn: {
-    h1: /^বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না ?— বাংলাদেশের এফ-কমার্স দোকানের জন্য$/,
+    h1: /^স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না ?— বাংলাদেশের এফ-কমার্স দোকানের জন্য$/,
     sections: ['খারাপ কমেন্টে আপনার অ্যাডের কত ক্ষতি হচ্ছে?', 'কীভাবে চালু করব?', 'নিজে হাতে লুকালেই তো হয়?', 'খরচ কত?', 'আপনার প্রশ্নের উত্তর', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন'],
     login: 'লগ ইন',
     themeDark: 'ডার্ক থিমে যান',

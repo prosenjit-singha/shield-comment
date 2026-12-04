@@ -272,7 +272,7 @@ function Hero() {
       className={cn('relative isolate overflow-x-clip px-4 pt-12 pb-16 sm:px-6 sm:pt-20 sm:pb-24', TINT, 'from-primary/12')}
     >
       {/* Centred typeframe: headline, description, one CTA, how to pay. The H1 and subhead reveal character by character
-          on load (CSS only, `.reveal-load`); the CTA and payment row stay static so the action is there at once. */}
+          on load (CSS only, `.reveal-load`); then the CTA, payment row and product window rise in after them. */}
       <div className="reveal-load mx-auto flex w-full max-w-4xl flex-col items-center gap-6 text-center">
         <h1
           id="hero-title"
@@ -283,7 +283,7 @@ function Hero() {
               : 'text-4xl leading-[1.04] tracking-[-0.045em] sm:text-6xl lg:text-7xl',
           )}
         >
-          <SplitText text={content('Stop bKash scam comments from stealing your ad sales', 'বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না')} bn={bn} />
+          <SplitText text={content('Stop scam comments from stealing your ad sales', 'স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না')} bn={bn} />
           {/* The audience line lost its visible pill; "F-commerce" appears nowhere else, so it stays for search and screen readers. */}
           <span className="sr-only">{content(' — for F-commerce shops in Bangladesh', ' — বাংলাদেশের এফ-কমার্স দোকানের জন্য')}</span>
         </h1>
@@ -297,14 +297,18 @@ function Hero() {
             )}
           />
         </p>
-        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-center">
+        <div style={{ '--d': '900ms' } as CSSProperties} className="reveal-load-blur flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-center">
           <PrimaryCta cta="hero-primary" className="w-full sm:w-auto" noteClassName="mt-1" />
         </div>
-        <PaymentRow priceLine={offer.priceLine} />
+        <div style={{ '--d': '1050ms' } as CSSProperties} className="reveal-load-blur">
+          <PaymentRow priceLine={offer.priceLine} />
+        </div>
       </div>
       <div className="relative mx-auto mt-14 w-full max-w-7xl sm:mt-20">
         <HeroGlow />
-        <ModerationFlow />
+        <div style={{ '--d': '1200ms' } as CSSProperties} className="reveal-load-rise">
+          <ModerationFlow />
+        </div>
       </div>
     </section>
   )
@@ -346,27 +350,60 @@ function PaymentRow({ priceLine }: { priceLine: string | null }) {
   )
 }
 
-const FlutedGlow = lazy(() => import('@/components/landing/fluted-glow').then((m) => ({ default: m.FlutedGlow })))
+const GradientBlinds = lazy(() => import('@/components/gradient-blinds/GradientBlinds'))
+const BLIND_COLORS = ['#ff5c8a', '#4d9bff', '#005cda'] // brand fuchsia → Meta blue (--secondary, --primary)
 
-/** Hoplite-style fluted-glass light behind the product window. Mounted once the browser is idle, so it never delays the LCP. */
+/**
+ * React Bits GradientBlinds behind the product window, mounted once the browser is idle so it never delays the LCP.
+ * The wrapper blends into the hero: `lighten` over the dark page, `multiply` over the light mode's white blinds.
+ */
 function HeroGlow() {
   const [ready, setReady] = useState(false)
+  const [dark, setDark] = useState(false)
   useEffect(() => {
+    const root = document.documentElement
+    const read = () => setDark(root.classList.contains('dark'))
+    read()
+    const observer = new MutationObserver(read)
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
     if ('requestIdleCallback' in window) {
       const id = requestIdleCallback(() => setReady(true), { timeout: 2000 })
-      return () => cancelIdleCallback(id)
+      return () => {
+        observer.disconnect()
+        cancelIdleCallback(id)
+      }
     }
     const id = setTimeout(() => setReady(true), 500)
-    return () => clearTimeout(id)
+    return () => {
+      observer.disconnect()
+      clearTimeout(id)
+    }
   }, [])
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute top-[-30%] bottom-0 left-1/2 -z-10 w-[170%] -translate-x-1/2 [mask-image:radial-gradient(closest-side,black_70%,transparent)]"
+      style={{ mixBlendMode: dark ? 'lighten' : 'multiply' }}
+      className="pointer-events-none absolute -inset-x-[12%] top-[-22%] bottom-[-8%] -z-10 [mask-image:radial-gradient(closest-side,black_45%,transparent)]"
     >
       {ready ? (
         <Suspense fallback={null}>
-          <FlutedGlow className="size-full" />
+          <GradientBlinds
+            lightMode={!dark}
+            mixBlendMode="normal"
+            gradientColors={BLIND_COLORS}
+            angle={20}
+            blindCount={16}
+            blindMinWidth={60}
+            spotlightRadius={0.5}
+            shine={0.4}
+            relief={0.5}
+            glow={0.4}
+            sway={0.35}
+            hoverTilt={0.6}
+            clickEffect="ripple"
+            noise={0.2}
+            dpr={1.5}
+          />
         </Suspense>
       ) : null}
     </div>
