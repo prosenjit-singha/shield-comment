@@ -69,8 +69,10 @@ export function RoasResult({ spend, lost }: { spend: number; lost: number }) {
                     transition={{ type: 'spring', bounce: 0.18, duration: 0.45 }}
                     className="glass absolute inset-0 -z-10 overflow-hidden rounded-full not-dark:bg-card/90 dark:bg-foreground/10"
                   >
-                    {/* A faint primary circle rising from the bottom edge, so the pill reads on light glass. */}
-                    <span aria-hidden className="absolute inset-0 bg-radial-[circle_at_50%_150%] from-primary/35 to-transparent to-60%" />
+                    {/* The selected-card glow (glow-wave colours) as a thin band along the bottom, under a white edge. */}
+                    <span aria-hidden className="absolute inset-x-3 -bottom-1 h-1/2 rounded-full bg-linear-to-t from-(--glow-near) via-(--glow-mid) via-45% to-transparent blur-[5px]" />
+                    <span aria-hidden className="absolute inset-x-6 -bottom-px h-1 rounded-full bg-(--glow-core) blur-[2px]" />
+                    <span aria-hidden className="absolute inset-0 rounded-full inset-ring inset-ring-(--glass-edge-top)" />
                   </motion.span>
                 ) : null}
                 {p.name}
