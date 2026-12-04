@@ -487,12 +487,7 @@ function RoasCalculator() {
         <div className="flex flex-col justify-between gap-10">
           <div className="flex flex-col gap-3">
             <p className="text-sm font-semibold text-primary">{content('ROAS calculator', 'ROAS ক্যালকুলেটর')}</p>
-            <h3
-              className={cn(
-                'text-3xl font-extrabold text-balance sm:text-4xl lg:text-[2.75rem]',
-                language === 'bn' ? 'leading-tight' : 'leading-[1.05] tracking-[-0.035em]',
-              )}
-            >
+            <h3 className={titleClass(language === 'bn')}>
               {content('What could clean comments protect each month?', 'পরিষ্কার কমেন্ট প্রতি মাসে কত সেল বাঁচাতে পারে?')}
             </h3>
             <p className="max-w-md text-pretty text-muted-foreground">

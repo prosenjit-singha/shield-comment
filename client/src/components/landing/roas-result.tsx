@@ -60,14 +60,14 @@ export function RoasResult({ spend, lost }: { spend: number; lost: number }) {
                 onKeyDown={(event) => onKeyDown(event, index)}
                 className={cn(
                   'relative h-9 rounded-full px-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                  active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+                  active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {active ? (
                   <motion.span
                     layoutId="roas-plan-pill"
                     transition={{ type: 'spring', bounce: 0.18, duration: 0.45 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-primary shadow-[0_6px_16px_-6px_var(--primary)]"
+                    className="glass absolute inset-0 -z-10 rounded-full dark:bg-foreground/10"
                   />
                 ) : null}
                 {p.name}
