@@ -482,59 +482,75 @@ function RoasCalculator() {
   const lostLabel = content('Lost to bad comments', 'খারাপ কমেন্টে হারায়')
   return (
     <Card variant="glass" className={cn('gap-6 rounded-3xl p-6 sm:p-8')}>
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-primary">{content('ROAS calculator', 'ROAS ক্যালকুলেটর')}</p>
-        <h3 className="text-xl font-extrabold tracking-tight">{content('What could clean comments protect each month?', 'পরিষ্কার কমেন্ট প্রতি মাসে কত সেল বাঁচাতে পারে?')}</h3>
-      </div>
-      <div className="grid items-center gap-6 md:grid-cols-2">
-        <div className="flex flex-col gap-8">
-          <div className="flex flex-col">
-            <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
-              {spendLabel}
-              {/* English digits in both languages: NumberFlow only spins 0–9. */}
-              <NumberFlow value={spend} locales="en-BD" prefix="৳" className="text-xl font-extrabold tabular-nums" data-testid="ad-spend" />
-            </div>
-            <WakeSlider
-              value={spend}
-              onChange={setSpend}
-              min={AD_SPEND.min}
-              max={AD_SPEND.max}
-              step={AD_SPEND.step}
-              height={48}
-              bars={56}
-              gap={3}
-              fillColor="var(--primary)"
-              trackColor="color-mix(in oklch, var(--primary) 15%, transparent)"
-              ariaLabel={spendLabel}
-              formatValue={(value) => formatTaka(value, language)}
-            />
-            <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
-              <span>{formatTaka(AD_SPEND.min, language)}</span>
-              <span>{formatTaka(AD_SPEND.max, language)}</span>
-            </div>
+      {/* Title on the left above the sliders, so the column fills the result card's height on wide screens. */}
+      <div className="grid gap-8 md:grid-cols-2 md:gap-10">
+        <div className="flex flex-col justify-between gap-10">
+          <div className="flex flex-col gap-3">
+            <p className="text-sm font-semibold text-primary">{content('ROAS calculator', 'ROAS ক্যালকুলেটর')}</p>
+            <h3
+              className={cn(
+                'text-3xl font-extrabold text-balance sm:text-4xl lg:text-[2.75rem]',
+                language === 'bn' ? 'leading-tight' : 'leading-[1.05] tracking-[-0.035em]',
+              )}
+            >
+              {content('What could clean comments protect each month?', 'পরিষ্কার কমেন্ট প্রতি মাসে কত সেল বাঁচাতে পারে?')}
+            </h3>
+            <p className="max-w-md text-pretty text-muted-foreground">
+              {content(
+                'Set your ad budget and how much bad comments cost you, then pick a plan.',
+                'অ্যাড বাজেট আর খারাপ কমেন্টে কতটা হারান সেট করুন, তারপর একটা প্ল্যান বেছে নিন।',
+              )}
+            </p>
           </div>
-          <div className="flex flex-col">
-            <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
-              {lostLabel}
-              <NumberFlow value={lost} suffix="%" className="text-xl font-extrabold text-secondary tabular-nums" data-testid="lost-percent" />
+          <div className="flex flex-col gap-8">
+            <div className="flex flex-col">
+              <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
+                {spendLabel}
+                {/* English digits in both languages: NumberFlow only spins 0–9. */}
+                <NumberFlow value={spend} locales="en-BD" prefix="৳" className="text-xl font-extrabold tabular-nums" data-testid="ad-spend" />
+              </div>
+              <WakeSlider
+                value={spend}
+                onChange={setSpend}
+                min={AD_SPEND.min}
+                max={AD_SPEND.max}
+                step={AD_SPEND.step}
+                height={48}
+                bars={56}
+                gap={3}
+                fillColor="var(--primary)"
+                trackColor="color-mix(in oklch, var(--primary) 15%, transparent)"
+                ariaLabel={spendLabel}
+                formatValue={(value) => formatTaka(value, language)}
+              />
+              <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+                <span>{formatTaka(AD_SPEND.min, language)}</span>
+                <span>{formatTaka(AD_SPEND.max, language)}</span>
+              </div>
             </div>
-            <WakeSlider
-              value={lost}
-              onChange={setLost}
-              min={LOST_PERCENT.min}
-              max={LOST_PERCENT.max}
-              step={LOST_PERCENT.step}
-              height={48}
-              bars={56}
-              gap={3}
-              fillColor="var(--secondary)"
-              trackColor="color-mix(in oklch, var(--secondary) 15%, transparent)"
-              ariaLabel={lostLabel}
-              formatValue={(value) => `${formatNumber(value, language)}%`}
-            />
-            <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
-              <span>{formatNumber(LOST_PERCENT.min, language)}%</span>
-              <span>{formatNumber(LOST_PERCENT.max, language)}%</span>
+            <div className="flex flex-col">
+              <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
+                {lostLabel}
+                <NumberFlow value={lost} suffix="%" className="text-xl font-extrabold text-secondary tabular-nums" data-testid="lost-percent" />
+              </div>
+              <WakeSlider
+                value={lost}
+                onChange={setLost}
+                min={LOST_PERCENT.min}
+                max={LOST_PERCENT.max}
+                step={LOST_PERCENT.step}
+                height={48}
+                bars={56}
+                gap={3}
+                fillColor="var(--secondary)"
+                trackColor="color-mix(in oklch, var(--secondary) 15%, transparent)"
+                ariaLabel={lostLabel}
+                formatValue={(value) => `${formatNumber(value, language)}%`}
+              />
+              <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+                <span>{formatNumber(LOST_PERCENT.min, language)}%</span>
+                <span>{formatNumber(LOST_PERCENT.max, language)}%</span>
+              </div>
             </div>
           </div>
         </div>
