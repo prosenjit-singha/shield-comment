@@ -56,7 +56,7 @@ function renderLanding(language: Language) {
 
 const copy = {
   en: {
-    h1: 'Stop bKash scam comments from stealing your ad sales',
+    h1: /^Stop bKash scam comments from stealing your ad sales ?— for F-commerce shops in Bangladesh$/, // sr-only audience line (jsdom drops the space)
     sections: ['Platforms and payments', 'What are bad comments costing your ads?', 'How do I set it up?', 'Why not just hide them yourself?', 'How much does it cost?', 'Questions, answered', 'Protect your next ad before the scammers find it'],
     login: 'Log in',
     themeDark: 'Switch to dark theme',
@@ -91,7 +91,7 @@ const copy = {
     faq: 'How do I pay?',
   },
   bn: {
-    h1: 'বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না',
+    h1: /^বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না ?— বাংলাদেশের এফ-কমার্স দোকানের জন্য$/,
     sections: ['প্ল্যাটফর্ম ও পেমেন্ট', 'খারাপ কমেন্টে আপনার অ্যাডের কত ক্ষতি হচ্ছে?', 'কীভাবে চালু করব?', 'নিজে হাতে লুকালেই তো হয়?', 'খরচ কত?', 'আপনার প্রশ্নের উত্তর', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন'],
     login: 'লগ ইন',
     themeDark: 'ডার্ক থিমে যান',
@@ -167,7 +167,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(callsTo(PLANS)).toHaveLength(1)
   })
 
-  it('navbar: EN | বাং links, theme toggle, Log in, outline trial CTA', async () => {
+  it('navbar: EN | বাং links, theme toggle, outline Log in, default trial CTA', async () => {
     mockApi({ [PLANS]: () => json(200, plansResponse()) })
     renderLanding(language)
     await screen.findByRole('heading', { level: 1 })
@@ -176,11 +176,13 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(href('বাং')).toBe('/bn')
     expect(screen.getByRole('link', { name: language === 'en' ? 'EN' : 'বাং' }).getAttribute('aria-current')).toBe('page')
     expect(screen.getByRole('link', { name: language === 'en' ? 'বাং' : 'EN' }).getAttribute('aria-current')).toBeNull()
-    expect(screen.getAllByRole('link', { name: t.login })[0]?.getAttribute('href')).toBe('/login')
+    const login = screen.getAllByRole('link', { name: t.login })[0]
+    expect(login?.getAttribute('href')).toBe('/login')
+    expect(login?.getAttribute('data-variant')).toBe('outline')
     const nav = await screen.findByRole('link', { name: t.ctaShort })
     expect(nav.getAttribute('href')).toBe('/register')
     expect(nav.getAttribute('data-cta')).toBe('nav')
-    expect(nav.getAttribute('data-variant')).toBe('outline')
+    expect(nav.getAttribute('data-variant')).toBe('default')
     // Theme toggle: same UI store as the app's top bar.
     useUiStore.setState({ theme: 'light' })
     fireEvent.click(await screen.findByRole('button', { name: t.themeDark }))

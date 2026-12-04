@@ -472,51 +472,49 @@ html[data-theme-vt]::view-transition-group(root) {
   }
 }
 /*
- * Landing reveals. Scroll-driven, so no JS: without support, without the view timeline or with reduced motion the
- * content is simply there. `reveal-text` lifts headings and copy, `reveal` lifts one block, `reveal-stagger` lifts
- * each child in turn (`--i`). Every range ends by `entry 100%`, so nothing rests half-faded once fully on screen.
- * `reveal-load-stagger` is the time-based version for the hero (no scroll needed there; never on the LCP text).
+ * Landing reveals: time-based, played once. Triggers are `.reveal` (the block rises), `.reveal-stagger` (each child
+ * rises in turn, `--i`) and `.reveal-group` (no motion of its own). `.reveal-text` inside any trigger blurs in, in
+ * sibling order (eyebrow → title → body). `useReveal()` in landing-page.tsx sets `data-reveal="hidden"` only on
+ * triggers still below the fold after hydration, then `"play"` once one is ~15% into the viewport. So SSR, no-JS,
+ * jsdom and reduced motion never hide anything. `reveal-load-stagger` is the hero trust row (on load; never the LCP).
  */
 @layer components {
-  .reveal-stagger > :nth-child(2), .reveal-load-stagger > :nth-child(2) { --i: 1; }
-  .reveal-stagger > :nth-child(3), .reveal-load-stagger > :nth-child(3) { --i: 2; }
-  .reveal-stagger > :nth-child(4), .reveal-load-stagger > :nth-child(4) { --i: 3; }
-  .reveal-stagger > :nth-child(n + 5), .reveal-load-stagger > :nth-child(n + 5) { --i: 4; }
+  .reveal-text { --i: 0; }
+  :is(.reveal-stagger > *, .reveal-load-stagger > *, .reveal-text):nth-child(2) { --i: 1; }
+  :is(.reveal-stagger > *, .reveal-load-stagger > *, .reveal-text):nth-child(3) { --i: 2; }
+  :is(.reveal-stagger > *, .reveal-load-stagger > *, .reveal-text):nth-child(4) { --i: 3; }
+  :is(.reveal-stagger > *, .reveal-load-stagger > *, .reveal-text):nth-child(n + 5) { --i: 4; }
   @media (prefers-reduced-motion: no-preference) {
     .reveal-load-stagger > * {
       animation: reveal-up 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-delay: calc(300ms + var(--i, 0) * 90ms);
     }
-    @supports (animation-timeline: view()) {
-      .reveal-text,
-      .reveal,
-      .reveal-stagger > * {
-        animation: reveal-up linear both;
-        animation-timeline: view();
-      }
-      .reveal-text {
-        animation-name: reveal-text;
-        animation-range: entry 0% entry 100%;
-      }
-      .reveal {
-        animation-range: entry 0% entry 70%;
-      }
-      .reveal-stagger > * {
-        animation-range: entry calc(var(--i, 0) * 10%) entry calc(60% + var(--i, 0) * 10%);
-      }
+    .reveal[data-reveal='hidden'],
+    .reveal-stagger[data-reveal='hidden'] > *,
+    [data-reveal='hidden'] .reveal-text {
+      opacity: 0;
+    }
+    .reveal[data-reveal='play'],
+    .reveal-stagger[data-reveal='play'] > * {
+      animation: reveal-up 900ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 100ms) both;
+    }
+    [data-reveal='play'] .reveal-text {
+      animation: reveal-blur 800ms cubic-bezier(0.25, 0.46, 0.45, 0.94) calc(var(--i, 0) * 120ms) both;
     }
   }
 }
 @keyframes reveal-up {
   from {
     opacity: 0;
-    transform: translateY(3rem) scale(0.97);
+    transform: translateY(2rem) scale(0.98);
   }
 }
-@keyframes reveal-text {
+/* Blur-in text (reference: mvp-subha blur-in-text: blur 10px, y 20px, 0.8 s). */
+@keyframes reveal-blur {
   from {
     opacity: 0;
-    transform: translateY(0.6em);
+    filter: blur(10px);
+    transform: translateY(20px);
   }
 }
 @keyframes sim-chip-in {

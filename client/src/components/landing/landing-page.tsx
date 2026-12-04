@@ -14,7 +14,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Wallet,
   X,
 } from 'lucide-react'
@@ -54,6 +53,7 @@ import { cn } from '@/lib/utils'
  */
 export function LandingPage() {
   const { language } = useLanguage()
+  useReveal()
 
   // Smooth (Lenis) scrolling on the landing only, incl. #anchor links; skipped for reduced motion. Loaded on the
   // first wheel, key or pointer input, so it never competes with the first paint (spec T7, B1).
@@ -92,6 +92,33 @@ export function LandingPage() {
       <MobileCtaBar />
     </div>
   )
+}
+
+/**
+ * One observer for every reveal trigger (`.reveal`, `.reveal-stagger`, `.reveal-group`; CSS in globals.css). Only
+ * triggers fully below the fold are hidden, and only after hydration, so nothing on screen flashes and SSR / no-JS
+ * users see everything. A trigger plays once when it is ~15% into the viewport, then is unobserved (never replays).
+ */
+function useReveal() {
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          ;(entry.target as HTMLElement).dataset.reveal = 'play'
+          observer.unobserve(entry.target)
+        }
+      },
+      { rootMargin: '0px 0px -15% 0px' },
+    )
+    for (const el of document.querySelectorAll<HTMLElement>('.reveal, .reveal-stagger, .reveal-group')) {
+      if (el.dataset.reveal === 'play' || el.getBoundingClientRect().top < innerHeight) continue
+      el.dataset.reveal = 'hidden'
+      observer.observe(el)
+    }
+    return () => observer.disconnect()
+  }, [])
 }
 
 const CTA_CLASS = 'h-11 px-5 text-sm'
@@ -173,7 +200,7 @@ function Section({
   return (
     <section id={id} aria-labelledby={headingId} className={cn('scroll-mt-20 px-4 py-20 sm:px-6 sm:py-32', className)}>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 sm:gap-16">
-        <header className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+        <header className="reveal-group mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           {eyebrow ? <p className="reveal-text text-sm font-medium text-primary">{eyebrow}</p> : null}
           <h2 id={headingId} className={titleClass(language === 'bn')}>
             {title}
@@ -216,10 +243,10 @@ function Navbar() {
           <LanguagePill />
           <AnimatedThemeToggler variant="ghost" className="size-11 rounded-full [&_svg]:size-5!" />
           {/* Below md, Log in lives in the bottom bar, so the wordmark keeps one line at 375 (audit M-A). */}
-          <Button variant="ghost" size="lg" asChild className="hidden h-11 px-4 md:inline-flex">
+          <Button variant="outline" size="lg" asChild className="hidden h-11 px-4 md:inline-flex">
             <Link to="/login">{content('Log in', 'লগ ইন')}</Link>
           </Button>
-          <Button variant="outline" size="lg" asChild className={cn(CTA_CLASS, 'hidden md:inline-flex')}>
+          <Button variant="default" size="lg" asChild className={cn(CTA_CLASS, 'hidden md:inline-flex')}>
             <Link to="/register" data-cta="nav">
               {offer.shortLabel}
             </Link>
@@ -252,10 +279,6 @@ function Hero() {
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
         {/* The H1, subhead and CTA never animate: they are the LCP and must paint with the HTML. */}
         <div className="mx-auto flex w-full max-w-2xl flex-col items-start gap-5 sm:gap-6 lg:mx-0 lg:max-w-none">
-          <p className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-            <Sparkles className="size-3.5 text-primary" aria-hidden />
-            {content('For F-commerce shops in Bangladesh', 'বাংলাদেশের এফ-কমার্স দোকানের জন্য')}
-          </p>
           <h1
             id="hero-title"
             className={cn(
@@ -266,6 +289,8 @@ function Hero() {
             )}
           >
             {content('Stop bKash scam comments from stealing your ad sales', 'বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না')}
+            {/* The audience line lost its visible pill; "F-commerce" appears nowhere else, so it stays for search and screen readers. */}
+            <span className="sr-only">{content(' — for F-commerce shops in Bangladesh', ' — বাংলাদেশের এফ-কমার্স দোকানের জন্য')}</span>
           </h1>
           <p className={cn('max-w-xl text-pretty text-muted-foreground', bn ? 'text-lg leading-relaxed' : 'text-base sm:text-lg')}>
             {content(
@@ -758,7 +783,7 @@ function Faq() {
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 px-4 py-20 sm:px-6 sm:py-32">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 sm:gap-16">
         <header className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
-          <div className="flex max-w-xl flex-col gap-4">
+          <div className="reveal-group flex max-w-xl flex-col gap-4">
             <p className="reveal-text text-sm font-medium text-primary">{content('FAQ', 'প্রশ্নোত্তর')}</p>
             <h2 id="faq-title" className={titleClass(language === 'bn')}>
               {content('Questions, answered', 'আপনার প্রশ্নের উত্তর')}
