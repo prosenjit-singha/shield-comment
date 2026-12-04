@@ -88,6 +88,9 @@ const copy = {
     spend: '৳50,000',
     sales: '৳12,000',
     salesAfter: '৳24,000',
+    salesLost: '৳54,000',
+    spendLabel: 'Monthly ad spend',
+    lostLabel: 'Lost to bad comments',
     faq: 'How do I pay?',
   },
   bn: {
@@ -123,6 +126,9 @@ const copy = {
     spend: '৳50,000', // NumberFlow shows English digits in both languages
     sales: '৳১২,০০০',
     salesAfter: '৳২৪,০০০',
+    salesLost: '৳৫৪,০০০',
+    spendLabel: 'মাসিক অ্যাড খরচ',
+    lostLabel: 'খারাপ কমেন্টে হারায়',
     faq: 'কীভাবে পেমেন্ট করব?',
   },
 } as const
@@ -355,8 +361,10 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
 
     expect(screen.getByTestId('ad-spend').textContent).toBe(t.spend)
     expect(screen.getByTestId('protected-sales').textContent).toBe(t.sales)
-    fireEvent.keyDown(screen.getByRole('slider'), { key: 'PageUp' }) // +10 steps: ৳50,000 → ৳100,000
+    fireEvent.keyDown(screen.getByRole('slider', { name: t.spendLabel }), { key: 'PageUp' }) // +10 steps: ৳50,000 → ৳100,000
     expect(screen.getByTestId('protected-sales').textContent).toBe(t.salesAfter)
+    fireEvent.keyDown(screen.getByRole('slider', { name: t.lostLabel }), { key: 'PageUp' }) // +10 steps: 8% → 18%
+    expect(screen.getByTestId('protected-sales').textContent).toBe(t.salesLost)
   })
 })
 

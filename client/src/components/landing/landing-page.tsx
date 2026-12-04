@@ -34,9 +34,9 @@ import {
   agencyPlan,
   landingPlansQueryOptions,
   lowestMonthlyPrice,
+  LOST_PERCENT,
   protectedSales,
   ROAS_ASSUMED,
-  SALES_LOST_PERCENT,
   trialPlan,
 } from '@/lib/landing'
 import { formatNumber, formatTaka, planButtonShimmer, planButtonVariant, type PublicPlan } from '@/lib/plans'
@@ -526,13 +526,13 @@ function Problem() {
   )
 }
 
-const SHARE_BARS = 50
-const LOST_BARS = Math.round((SHARE_BARS * SALES_LOST_PERCENT) / 100)
-
 function RoasCalculator() {
   const { content, language } = useLanguage()
   const [spend, setSpend] = useState<number>(AD_SPEND.initial)
+  const [lost, setLost] = useState<number>(LOST_PERCENT.initial)
   const spendLabel = content('Monthly ad spend', 'মাসিক অ্যাড খরচ')
+  const lostLabel = content('Lost to bad comments', 'খারাপ কমেন্টে হারায়')
+  const sales = protectedSales(spend, lost)
   return (
     <Card variant="solid" className={cn(FLAT_CARD, 'gap-6 rounded-3xl p-6 sm:p-8')}>
       <div className="flex flex-col gap-2">
@@ -540,40 +540,65 @@ function RoasCalculator() {
         <h3 className="text-lg font-semibold">{content('What could clean comments protect each month?', 'পরিষ্কার কমেন্ট প্রতি মাসে কত সেল বাঁচাতে পারে?')}</h3>
       </div>
       <div className="grid items-center gap-6 md:grid-cols-2">
-        <div className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-3 text-sm font-medium">
-            {spendLabel}
-            {/* English digits in both languages: NumberFlow only spins 0–9. */}
-            <NumberFlow value={spend} locales="en-BD" prefix="৳" className="text-lg font-semibold tabular-nums" data-testid="ad-spend" />
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-baseline justify-between gap-3 text-sm font-medium">
+              {spendLabel}
+              {/* English digits in both languages: NumberFlow only spins 0–9. */}
+              <NumberFlow value={spend} locales="en-BD" prefix="৳" className="text-lg font-semibold tabular-nums" data-testid="ad-spend" />
+            </div>
+            <WakeSlider
+              value={spend}
+              onChange={setSpend}
+              min={AD_SPEND.min}
+              max={AD_SPEND.max}
+              step={AD_SPEND.step}
+              height={48}
+              bars={56}
+              gap={3}
+              fillColor="var(--primary)"
+              trackColor="color-mix(in oklch, var(--primary) 15%, transparent)"
+              ariaLabel={spendLabel}
+              formatValue={(value) => formatTaka(value, language)}
+            />
+            <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+              <span>{formatTaka(AD_SPEND.min, language)}</span>
+              <span>{formatTaka(AD_SPEND.max, language)}</span>
+            </div>
           </div>
-          <WakeSlider
-            value={spend}
-            onChange={setSpend}
-            min={AD_SPEND.min}
-            max={AD_SPEND.max}
-            step={AD_SPEND.step}
-            height={48}
-            bars={56}
-            gap={3}
-            fillColor="var(--primary)"
-            trackColor="color-mix(in oklch, var(--primary) 15%, transparent)"
-            ariaLabel={spendLabel}
-            formatValue={(value) => formatTaka(value, language)}
-          />
-          <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
-            <span>{formatTaka(AD_SPEND.min, language)}</span>
-            <span>{formatTaka(AD_SPEND.max, language)}</span>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-baseline justify-between gap-3 text-sm font-medium">
+              {lostLabel}
+              <NumberFlow value={lost} suffix="%" className="text-lg font-semibold text-secondary tabular-nums" data-testid="lost-percent" />
+            </div>
+            <WakeSlider
+              value={lost}
+              onChange={setLost}
+              min={LOST_PERCENT.min}
+              max={LOST_PERCENT.max}
+              step={LOST_PERCENT.step}
+              height={48}
+              bars={56}
+              gap={3}
+              fillColor="var(--secondary)"
+              trackColor="color-mix(in oklch, var(--secondary) 15%, transparent)"
+              ariaLabel={lostLabel}
+              formatValue={(value) => `${formatNumber(value, language)}%`}
+            />
+            <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+              <span>{formatNumber(LOST_PERCENT.min, language)}%</span>
+              <span>{formatNumber(LOST_PERCENT.max, language)}%</span>
+            </div>
           </div>
         </div>
-        {/* Ink panel (same in both themes); `dark` re-resolves the tokens for it, so `text-primary` is the light blue. */}
-        <div className="dark panel-ink rounded-2xl p-6 sm:p-7">
+        <div className="glass rounded-2xl p-6 sm:p-7">
           <div aria-live="polite">
-            <p className="flex items-center gap-2 text-sm text-(--panel-ink-muted)">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden />
               {content('Sales you could protect each month', 'প্রতি মাসে যত সেল রক্ষা করতে পারেন')}
             </p>
             <NumberFlow
-              value={protectedSales(spend)}
+              value={sales}
               locales="en-BD"
               prefix="৳"
               className="mt-3 block text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl"
@@ -581,33 +606,23 @@ function RoasCalculator() {
             />
             {/* The live region announces plain text, not the animated digits. */}
             <span className="sr-only" data-testid="protected-sales">
-              {formatTaka(protectedSales(spend), language)}
+              {formatTaka(sales, language)}
             </span>
           </div>
-          {/* The lost share drawn in the slider's own bar language (4 of 50 bars = 8%). */}
-          <div className="mt-6 flex h-5 gap-0.75" aria-hidden>
-            {Array.from({ length: SHARE_BARS }, (_, i) => (
-              <span key={i} className={cn('flex-1 rounded-full', i < SHARE_BARS - LOST_BARS ? 'bg-white/12' : 'bg-primary')} />
-            ))}
-          </div>
-          <dl className="mt-5 divide-y divide-white/10 border-t border-white/10 text-sm">
-            <div className="flex items-baseline justify-between gap-4 py-3">
-              <dt className="text-(--panel-ink-muted)">{content(`Ad sales at ${ROAS_ASSUMED}× ROAS`, `${formatNumber(ROAS_ASSUMED, 'bn')}× ROAS-এ অ্যাড সেল`)}</dt>
+          <dl className="mt-6 border-t border-border text-sm">
+            <div className="flex items-baseline justify-between gap-4 pt-3">
+              <dt className="text-muted-foreground">{content(`Ad sales at ${ROAS_ASSUMED}× ROAS`, `${formatNumber(ROAS_ASSUMED, 'bn')}× ROAS-এ অ্যাড সেল`)}</dt>
               <dd className="font-medium tabular-nums">
                 <NumberFlow value={spend * ROAS_ASSUMED} locales="en-BD" prefix="৳" />
               </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4 pt-3">
-              <dt className="text-(--panel-ink-muted)">{content('Lost to bad comments', 'খারাপ কমেন্টে হারায়')}</dt>
-              <dd className="font-medium text-primary tabular-nums">{formatNumber(SALES_LOST_PERCENT, language)}%</dd>
             </div>
           </dl>
         </div>
       </div>
       <p className="text-xs text-pretty text-muted-foreground">
         {content(
-          `Estimate: a ${ROAS_ASSUMED}× ROAS, with ${SALES_LOST_PERCENT}% of ad sales lost to scam, poaching and abusive comments.`,
-          `আনুমানিক হিসাব: ${formatNumber(ROAS_ASSUMED, 'bn')}× ROAS, যার ${formatNumber(SALES_LOST_PERCENT, 'bn')}% অ্যাড সেল স্ক্যাম, কাস্টমার টানা ও আপত্তিকর কমেন্টে হারায়।`,
+          `Estimate: a ${ROAS_ASSUMED}× ROAS, with ${lost}% of ad sales lost to scam, poaching and abusive comments.`,
+          `আনুমানিক হিসাব: ${formatNumber(ROAS_ASSUMED, 'bn')}× ROAS, যার ${formatNumber(lost, 'bn')}% অ্যাড সেল স্ক্যাম, কাস্টমার টানা ও আপত্তিকর কমেন্টে হারায়।`,
         )}
       </p>
     </Card>

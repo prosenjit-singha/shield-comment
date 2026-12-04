@@ -71,8 +71,8 @@ export function landingFontPreloads(language: Language) {
 
 /** ROAS calculator assumptions (client.md §3.5): ad sales = spend × ROAS, a share lost to bad comments. */
 export const ROAS_ASSUMED = 3
-export const SALES_LOST_PERCENT = 8
 export const AD_SPEND = { min: 10_000, max: 500_000, step: 5_000, initial: 50_000 } as const
+export const LOST_PERCENT = { min: 1, max: 30, step: 1, initial: 8 } as const
 
-/** Monthly ad sales protected for a given monthly ad spend (৳, rounded). */
-export const protectedSales = (spendBdt: number): number => Math.round((spendBdt * ROAS_ASSUMED * SALES_LOST_PERCENT) / 100)
+/** Monthly ad sales protected for a monthly ad spend (৳) and the share of sales lost to bad comments (%), rounded. */
+export const protectedSales = (spendBdt: number, lostPercent: number): number => Math.round((spendBdt * ROAS_ASSUMED * lostPercent) / 100)
