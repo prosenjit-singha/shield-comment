@@ -7,8 +7,6 @@ import {
   ChevronDown,
   EyeOff,
   Link2,
-  ListChecks,
-  LockKeyhole,
   MessageCircleQuestion,
   PlugZap,
   ShieldAlert,
@@ -25,7 +23,7 @@ import { SplitText } from '@/components/landing/split-text'
 import GlassIcon from '@/components/glass-icon/GlassIcon'
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 import { LegalLinks } from '@/components/legal/legal-links'
-import { FacebookIcon, InstagramIcon } from '@/components/meta/brand-icons'
+import { FacebookIcon } from '@/components/meta/brand-icons'
 import { IntervalSwitch, PlanCard } from '@/components/plans/plan-card'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -82,7 +80,6 @@ export function LandingPage() {
       <Navbar />
       <main className="flex flex-col">
         <Hero />
-        <TrustStrip />
         <Problem />
         <HowItWorks />
         <Comparison />
@@ -467,45 +464,6 @@ function CommentSimulator() {
   )
 }
 
-function TrustStrip() {
-  const { content } = useLanguage()
-  const pill = 'inline-flex h-9 items-center gap-2 rounded-full border bg-background px-4 text-sm font-medium'
-  // The doubt-clearers that used to sit under the hero CTA (payments are in the hero now).
-  const facts = [
-    { icon: LockKeyhole, label: content('Official Meta login, no password shared', 'অফিসিয়াল মেটা লগইন, পাসওয়ার্ড লাগে না') },
-    { icon: ListChecks, label: content('You choose which Pages', 'কোন পেজ যুক্ত হবে, আপনিই বাছেন') },
-    { icon: EyeOff, label: content('Hidden, not deleted. Unhide any time', 'লুকানো হয়, মোছা হয় না। যেকোনো সময় ফেরানো যায়') },
-  ]
-  return (
-    <section aria-labelledby="trust-title" className="border-y bg-muted/50 px-4 py-8 sm:px-6">
-      <h2 id="trust-title" className="sr-only">
-        {content('Platforms and safeguards', 'প্ল্যাটফর্ম ও সুরক্ষা')}
-      </h2>
-      <div className="reveal-stagger mx-auto flex w-full max-w-6xl flex-col items-center gap-4 text-center lg:flex-row lg:justify-between">
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <span className="text-sm text-muted-foreground">{content('Works with', 'যেখানে কাজ করে')}</span>
-          <span className={pill}>
-            <FacebookIcon className="size-4" />
-            Facebook
-          </span>
-          <span className={pill}>
-            <InstagramIcon className="size-4" />
-            Instagram
-          </span>
-        </div>
-        <ul data-testid="trust-facts" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          {facts.map(({ icon: Icon, label }) => (
-            <li key={label} className="flex items-center gap-2">
-              <Icon className="size-4 shrink-0 text-primary" aria-hidden />
-              {label}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
 /** Glass tiles for the problem and how-it-works cards. Hex, not tokens: the plate is drawn on a canvas. */
 const GLASS_PINK = 'linear-gradient(135deg, #ff5c8a, #c70037)' // brand fuchsia (--secondary)
 const GLASS_BLUE = 'linear-gradient(135deg, #4d9bff, #005cda)' // Meta blue (--primary)
@@ -568,6 +526,9 @@ function Problem() {
   )
 }
 
+const SHARE_BARS = 50
+const LOST_BARS = Math.round((SHARE_BARS * SALES_LOST_PERCENT) / 100)
+
 function RoasCalculator() {
   const { content, language } = useLanguage()
   const [spend, setSpend] = useState<number>(AD_SPEND.initial)
@@ -604,19 +565,43 @@ function RoasCalculator() {
             <span>{formatTaka(AD_SPEND.max, language)}</span>
           </div>
         </div>
-        <div className="flex flex-col gap-1 rounded-2xl bg-primary/10 p-5 text-center" aria-live="polite">
-          <p className="text-sm text-muted-foreground">{content('Sales you could protect each month', 'প্রতি মাসে যত সেল রক্ষা করতে পারেন')}</p>
-          <NumberFlow
-            value={protectedSales(spend)}
-            locales="en-BD"
-            prefix="৳"
-            className="text-4xl font-bold text-primary tabular-nums"
-            aria-hidden
-          />
-          {/* The live region announces plain text, not the animated digits. */}
-          <span className="sr-only" data-testid="protected-sales">
-            {formatTaka(protectedSales(spend), language)}
-          </span>
+        {/* Ink panel (same in both themes); `dark` re-resolves the tokens for it, so `text-primary` is the light blue. */}
+        <div className="dark panel-ink rounded-2xl p-6 sm:p-7">
+          <div aria-live="polite">
+            <p className="flex items-center gap-2 text-sm text-(--panel-ink-muted)">
+              <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden />
+              {content('Sales you could protect each month', 'প্রতি মাসে যত সেল রক্ষা করতে পারেন')}
+            </p>
+            <NumberFlow
+              value={protectedSales(spend)}
+              locales="en-BD"
+              prefix="৳"
+              className="mt-3 block text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl"
+              aria-hidden
+            />
+            {/* The live region announces plain text, not the animated digits. */}
+            <span className="sr-only" data-testid="protected-sales">
+              {formatTaka(protectedSales(spend), language)}
+            </span>
+          </div>
+          {/* The lost share drawn in the slider's own bar language (4 of 50 bars = 8%). */}
+          <div className="mt-6 flex h-5 gap-0.75" aria-hidden>
+            {Array.from({ length: SHARE_BARS }, (_, i) => (
+              <span key={i} className={cn('flex-1 rounded-full', i < SHARE_BARS - LOST_BARS ? 'bg-white/12' : 'bg-primary')} />
+            ))}
+          </div>
+          <dl className="mt-5 divide-y divide-white/10 border-t border-white/10 text-sm">
+            <div className="flex items-baseline justify-between gap-4 py-3">
+              <dt className="text-(--panel-ink-muted)">{content(`Ad sales at ${ROAS_ASSUMED}× ROAS`, `${formatNumber(ROAS_ASSUMED, 'bn')}× ROAS-এ অ্যাড সেল`)}</dt>
+              <dd className="font-medium tabular-nums">
+                <NumberFlow value={spend * ROAS_ASSUMED} locales="en-BD" prefix="৳" />
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 pt-3">
+              <dt className="text-(--panel-ink-muted)">{content('Lost to bad comments', 'খারাপ কমেন্টে হারায়')}</dt>
+              <dd className="font-medium text-primary tabular-nums">{formatNumber(SALES_LOST_PERCENT, language)}%</dd>
+            </div>
+          </dl>
         </div>
       </div>
       <p className="text-xs text-pretty text-muted-foreground">

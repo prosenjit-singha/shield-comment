@@ -57,7 +57,7 @@ function renderLanding(language: Language) {
 const copy = {
   en: {
     h1: /^Stop bKash scam comments from stealing your ad sales ?— for F-commerce shops in Bangladesh$/, // sr-only audience line (jsdom drops the space)
-    sections: ['Platforms and safeguards', 'What are bad comments costing your ads?', 'How do I set it up?', 'Why not just hide them yourself?', 'How much does it cost?', 'Questions, answered', 'Protect your next ad before the scammers find it'],
+    sections: ['What are bad comments costing your ads?', 'How do I set it up?', 'Why not just hide them yourself?', 'How much does it cost?', 'Questions, answered', 'Protect your next ad before the scammers find it'],
     login: 'Log in',
     themeDark: 'Switch to dark theme',
     themeLight: 'Switch to light theme',
@@ -92,7 +92,7 @@ const copy = {
   },
   bn: {
     h1: /^বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না ?— বাংলাদেশের এফ-কমার্স দোকানের জন্য$/,
-    sections: ['প্ল্যাটফর্ম ও সুরক্ষা', 'খারাপ কমেন্টে আপনার অ্যাডের কত ক্ষতি হচ্ছে?', 'কীভাবে চালু করব?', 'নিজে হাতে লুকালেই তো হয়?', 'খরচ কত?', 'আপনার প্রশ্নের উত্তর', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন'],
+    sections: ['খারাপ কমেন্টে আপনার অ্যাডের কত ক্ষতি হচ্ছে?', 'কীভাবে চালু করব?', 'নিজে হাতে লুকালেই তো হয়?', 'খরচ কত?', 'আপনার প্রশ্নের উত্তর', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন'],
     login: 'লগ ইন',
     themeDark: 'ডার্ক থিমে যান',
     themeLight: 'লাইট থিমে যান',
@@ -160,7 +160,6 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     for (const title of t.sections) expect(screen.getByRole('heading', { level: 2, name: title })).toBeTruthy()
     expect(await screen.findAllByTestId('plan-card')).toHaveLength(3)
     expect(screen.getAllByRole('heading', { level: 3, name: /^(Starter|Growth|Pro)$/ })).toHaveLength(3)
-    expect(within(screen.getByTestId('trust-facts')).getAllByRole('listitem')).toHaveLength(3)
     expect(document.querySelectorAll('#faq h3 > button')).toHaveLength(10)
     expect(screen.getByText(t.faq)).toBeTruthy()
     expect(callsTo(PLANS)).toHaveLength(1)
@@ -225,7 +224,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
       expect(tags).toContain(tag)
     }
     // The closing band is one solid dark colour in both themes (audit B2).
-    expect(screen.getByRole('heading', { level: 2, name: t.sections[6] }).closest('[data-testid="closing-band"].dark')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: t.sections[5] }).closest('[data-testid="closing-band"].dark')).toBeTruthy()
   })
 
   it('mobile bar: Log in always reachable; its trial CTA starts hidden and inert (no second primary in the first viewport)', async () => {
@@ -341,7 +340,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     const fallback = await screen.findByTestId('pricing-fallback')
     expect(within(fallback).getByRole('link', { name: t.seePlans }).getAttribute('href')).toBe('/register')
     expect(screen.queryAllByTestId('plan-card')).toHaveLength(0)
-    expect(screen.getByRole('heading', { level: 2, name: t.sections[4] })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: t.sections[3] })).toBeTruthy()
     // No plans: the no-trial labels, no price line, no agency line, the comparison says "Plans in Taka".
     expect(screen.getAllByRole('link', { name: t.noTrialCta })).toHaveLength(3)
     expect(screen.queryByText(t.priceLine)).toBeNull()
