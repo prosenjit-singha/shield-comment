@@ -42,7 +42,7 @@ export function RoasResult({ spend, lost }: { spend: number; lost: number }) {
         <div
           role="radiogroup"
           aria-label={content('Plan', 'প্ল্যান')}
-          className="glass-soft mb-6 grid auto-cols-fr grid-flow-col rounded-full p-1"
+          className="mb-6 grid auto-cols-fr grid-flow-col rounded-full bg-foreground/7 p-1 inset-ring inset-ring-border/70 dark:bg-background/60"
         >
           {plans.map((p, index) => {
             const active = p.id === plan.id
@@ -69,8 +69,8 @@ export function RoasResult({ spend, lost }: { spend: number; lost: number }) {
                     transition={{ type: 'spring', bounce: 0.18, duration: 0.45 }}
                     className="glass absolute inset-0 -z-10 overflow-hidden rounded-full dark:bg-foreground/10"
                   >
-                    {/* A faint pink circle rising from the bottom edge, so the pill reads on light glass. */}
-                    <span aria-hidden className="absolute inset-0 bg-radial-[circle_at_50%_150%] from-secondary/30 to-transparent to-60%" />
+                    {/* A faint primary circle rising from the bottom edge, so the pill reads on light glass. */}
+                    <span aria-hidden className="absolute inset-0 bg-radial-[circle_at_50%_150%] from-primary/35 to-transparent to-60%" />
                   </motion.span>
                 ) : null}
                 {p.name}
