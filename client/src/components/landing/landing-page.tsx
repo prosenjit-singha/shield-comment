@@ -19,9 +19,10 @@ import {
 } from 'lucide-react'
 import { Accordion } from '@animate-ui/react/primitives/base-ui/accordion'
 import { MotionConfig, motion, type MotionProps } from 'motion/react'
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
 import WakeSlider from '@/components/wake-slider/WakeSlider'
+import { SplitText } from '@/components/landing/split-text'
 import GlassIcon from '@/components/glass-icon/GlassIcon'
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 import { LegalLinks } from '@/components/legal/legal-links'
@@ -131,7 +132,7 @@ const TINT = 'bg-linear-to-t to-transparent'
 /** Section titles: large, medium weight, tight tracking (Latin only; Bangla needs its normal spacing). */
 function titleClass(bn: boolean) {
   return cn(
-    'reveal-text text-4xl font-semibold text-balance sm:text-5xl lg:text-[3.25rem]',
+    'text-4xl font-semibold text-balance sm:text-5xl lg:text-[3.25rem]',
     bn ? 'leading-tight tracking-normal' : 'leading-[1.08] tracking-[-0.04em]',
   )
 }
@@ -196,17 +197,25 @@ function Section({
   children: ReactNode
   className?: string
 }) {
-  const { language } = useLanguage()
+  const bn = useLanguage().language === 'bn'
   const headingId = `${id}-title`
   return (
     <section id={id} aria-labelledby={headingId} className={cn('scroll-mt-20 px-4 py-20 sm:px-6 sm:py-32', className)}>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 sm:gap-16">
         <header className="reveal-group mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
-          {eyebrow ? <p className="reveal-text text-sm font-medium text-primary">{eyebrow}</p> : null}
-          <h2 id={headingId} className={titleClass(language === 'bn')}>
-            {title}
+          {eyebrow ? (
+            <p className="text-sm font-medium text-primary">
+              <SplitText text={eyebrow} bn={bn} />
+            </p>
+          ) : null}
+          <h2 id={headingId} className={titleClass(bn)}>
+            <SplitText text={title} bn={bn} delay={eyebrow ? 250 : 0} />
           </h2>
-          {intro ? <p className="reveal-text mx-auto max-w-xl text-lg text-pretty text-muted-foreground">{intro}</p> : null}
+          {intro ? (
+            <p className="mx-auto max-w-xl text-lg text-pretty text-muted-foreground">
+              <SplitText text={intro} bn={bn} delay={eyebrow ? 900 : 650} />
+            </p>
+          ) : null}
         </header>
         {children}
       </div>
@@ -278,8 +287,8 @@ function Hero() {
   return (
     <section aria-labelledby="hero-title" className={cn('px-4 pt-8 pb-16 sm:px-6 sm:pt-16 sm:pb-24 lg:pt-20', TINT, 'from-primary/12')}>
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
-        {/* The H1, subhead and CTA never animate: they are the LCP and must paint with the HTML. */}
-        <div className="mx-auto flex w-full max-w-2xl flex-col items-start gap-5 sm:gap-6 lg:mx-0 lg:max-w-none">
+        {/* The H1 and subhead reveal character by character on load (CSS only, `.reveal-load`); the CTA stays static. */}
+        <div className="reveal-load mx-auto flex w-full max-w-2xl flex-col items-start gap-5 sm:gap-6 lg:mx-0 lg:max-w-none">
           <h1
             id="hero-title"
             className={cn(
@@ -289,15 +298,19 @@ function Hero() {
                 : 'text-4xl leading-[1.04] tracking-[-0.045em] sm:text-5xl lg:text-6xl',
             )}
           >
-            {content('Stop bKash scam comments from stealing your ad sales', 'বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না')}
+            <SplitText text={content('Stop bKash scam comments from stealing your ad sales', 'বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না')} bn={bn} />
             {/* The audience line lost its visible pill; "F-commerce" appears nowhere else, so it stays for search and screen readers. */}
             <span className="sr-only">{content(' — for F-commerce shops in Bangladesh', ' — বাংলাদেশের এফ-কমার্স দোকানের জন্য')}</span>
           </h1>
           <p className={cn('max-w-xl text-pretty text-muted-foreground', bn ? 'text-lg leading-relaxed' : 'text-base sm:text-lg')}>
-            {content(
-              'ShieldComment hides scam, rival-link and abusive comments on your Facebook and Instagram ads as soon as they’re posted, and keeps real buyer questions visible. It reads Bangla, Banglish and English.',
-              'ShieldComment আপনার ফেসবুক ও ইনস্টাগ্রাম অ্যাডের স্ক্যাম, প্রতিযোগীর লিংক আর গালিগালাজের কমেন্ট পোস্ট হওয়ার সাথে সাথেই লুকিয়ে দেয়, আসল ক্রেতার প্রশ্ন রেখে দেয়। বাংলা, বাংলিশ ও ইংরেজি বোঝে।',
-            )}
+            <SplitText
+              bn={bn}
+              delay={650}
+              text={content(
+                'ShieldComment hides scam, rival-link and abusive comments on your Facebook and Instagram ads as soon as they’re posted, and keeps real buyer questions visible. It reads Bangla, Banglish and English.',
+                'ShieldComment আপনার ফেসবুক ও ইনস্টাগ্রাম অ্যাডের স্ক্যাম, প্রতিযোগীর লিংক আর গালিগালাজের কমেন্ট পোস্ট হওয়ার সাথে সাথেই লুকিয়ে দেয়, আসল ক্রেতার প্রশ্ন রেখে দেয়। বাংলা, বাংলিশ ও ইংরেজি বোঝে।',
+              )}
+            />
           </p>
           <div className="flex w-full flex-col items-stretch gap-2 sm:items-start">
             <PrimaryCta cta="hero-primary" className="w-full sm:w-auto" noteClassName="mt-1" />
@@ -501,6 +514,8 @@ function RoasCalculator() {
             max={AD_SPEND.max}
             step={AD_SPEND.step}
             height={48}
+            bars={56}
+            gap={3}
             fillColor="var(--primary)"
             trackColor="color-mix(in oklch, var(--primary) 15%, transparent)"
             ariaLabel={spendLabel}
@@ -786,15 +801,21 @@ function Faq() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 sm:gap-16">
         <header className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
           <div className="reveal-group flex max-w-xl flex-col gap-4">
-            <p className="reveal-text text-sm font-medium text-primary">{content('FAQ', 'প্রশ্নোত্তর')}</p>
+            <p className="text-sm font-medium text-primary">
+              <SplitText text={content('FAQ', 'প্রশ্নোত্তর')} bn={language === 'bn'} />
+            </p>
             <h2 id="faq-title" className={titleClass(language === 'bn')}>
-              {content('Questions, answered', 'আপনার প্রশ্নের উত্তর')}
+              <SplitText text={content('Questions, answered', 'আপনার প্রশ্নের উত্তর')} bn={language === 'bn'} delay={250} />
             </h2>
-            <p className="reveal-text text-lg text-pretty text-muted-foreground">
-              {content(
-                'Wondering how ShieldComment connects, what it hides or how you pay? Here are the answers shop owners ask for most.',
-                'ShieldComment কীভাবে যুক্ত হয়, কী লুকায় বা কীভাবে পেমেন্ট করবেন? দোকান মালিকরা সবচেয়ে বেশি যা জানতে চান, তার উত্তর এখানে।',
-              )}
+            <p className="text-lg text-pretty text-muted-foreground">
+              <SplitText
+                bn={language === 'bn'}
+                delay={900}
+                text={content(
+                  'Wondering how ShieldComment connects, what it hides or how you pay? Here are the answers shop owners ask for most.',
+                  'ShieldComment কীভাবে যুক্ত হয়, কী লুকায় বা কীভাবে পেমেন্ট করবেন? দোকান মালিকরা সবচেয়ে বেশি যা জানতে চান, তার উত্তর এখানে।',
+                )}
+              />
             </p>
           </div>
           <FaqIllustration />
@@ -928,15 +949,24 @@ function FooterCta() {
       >
         <ClosingDither />
         <h2 id="cta-title" className={cn(titleClass(language === 'bn'), 'max-w-3xl')}>
-          {content('Protect your next ad before the scammers find it', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন')}
+          <SplitText
+            text={content('Protect your next ad before the scammers find it', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন')}
+            bn={language === 'bn'}
+            delay={200}
+          />
         </h2>
-        <p className="reveal-text max-w-xl text-lg text-pretty text-muted-foreground">
-          {content(
-            'Connect your Page with Meta’s official login. Bangla, Banglish and English from day one.',
-            'মেটার অফিসিয়াল লগইনে পেজ যুক্ত করুন। প্রথম দিন থেকেই বাংলা, বাংলিশ ও ইংরেজি।',
-          )}
+        <p className="max-w-xl text-lg text-pretty text-muted-foreground">
+          <SplitText
+            bn={language === 'bn'}
+            delay={900}
+            text={content(
+              'Connect your Page with Meta’s official login. Bangla, Banglish and English from day one.',
+              'মেটার অফিসিয়াল লগইনে পেজ যুক্ত করুন। প্রথম দিন থেকেই বাংলা, বাংলিশ ও ইংরেজি।',
+            )}
+          />
         </p>
-        <div className="reveal-text flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-center">
+        {/* The CTA blurs in as one block once the copy above has mostly landed. */}
+        <div style={{ '--i': 14 } as CSSProperties} className="reveal-text flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-center">
           <PrimaryCta cta="footer-primary" />
         </div>
       </div>
