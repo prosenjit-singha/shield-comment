@@ -57,7 +57,7 @@ function renderLanding(language: Language) {
 const copy = {
   en: {
     h1: /^Stop bKash scam comments from stealing your ad sales ?— for F-commerce shops in Bangladesh$/, // sr-only audience line (jsdom drops the space)
-    sections: ['Platforms and payments', 'What are bad comments costing your ads?', 'How do I set it up?', 'Why not just hide them yourself?', 'How much does it cost?', 'Questions, answered', 'Protect your next ad before the scammers find it'],
+    sections: ['Platforms and safeguards', 'What are bad comments costing your ads?', 'How do I set it up?', 'Why not just hide them yourself?', 'How much does it cost?', 'Questions, answered', 'Protect your next ad before the scammers find it'],
     login: 'Log in',
     themeDark: 'Switch to dark theme',
     themeLight: 'Switch to light theme',
@@ -68,7 +68,7 @@ const copy = {
     noTrialCta: 'Create your free account',
     noTrialShort: 'Sign up free',
     noTrialNote: 'Pay only when you choose a plan',
-    priceLine: 'Plans from ৳499/month · pay with bKash, Nagad or card',
+    priceLine: 'Plans from ৳499/month',
     example: 'Example: how ShieldComment sorts ad comments',
     ourCost: 'From ৳499/month',
     ourCostFallback: 'Plans in Taka',
@@ -92,7 +92,7 @@ const copy = {
   },
   bn: {
     h1: /^বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না ?— বাংলাদেশের এফ-কমার্স দোকানের জন্য$/,
-    sections: ['প্ল্যাটফর্ম ও পেমেন্ট', 'খারাপ কমেন্টে আপনার অ্যাডের কত ক্ষতি হচ্ছে?', 'কীভাবে চালু করব?', 'নিজে হাতে লুকালেই তো হয়?', 'খরচ কত?', 'আপনার প্রশ্নের উত্তর', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন'],
+    sections: ['প্ল্যাটফর্ম ও সুরক্ষা', 'খারাপ কমেন্টে আপনার অ্যাডের কত ক্ষতি হচ্ছে?', 'কীভাবে চালু করব?', 'নিজে হাতে লুকালেই তো হয়?', 'খরচ কত?', 'আপনার প্রশ্নের উত্তর', 'স্ক্যামাররা খুঁজে পাওয়ার আগেই পরের অ্যাড সুরক্ষিত করুন'],
     login: 'লগ ইন',
     themeDark: 'ডার্ক থিমে যান',
     themeLight: 'লাইট থিমে যান',
@@ -103,7 +103,7 @@ const copy = {
     noTrialCta: 'ফ্রি অ্যাকাউন্ট খুলুন',
     noTrialShort: 'ফ্রি সাইন আপ',
     noTrialNote: 'প্ল্যান বেছে নিলে তবেই পেমেন্ট',
-    priceLine: 'প্ল্যান ৳৪৯৯/মাস থেকে · বিকাশ, নগদ বা কার্ডে পেমেন্ট',
+    priceLine: 'প্ল্যান ৳৪৯৯/মাস থেকে',
     example: 'উদাহরণ: ShieldComment কীভাবে অ্যাডের কমেন্ট বাছাই করে',
     ourCost: '৳৪৯৯/মাস থেকে',
     ourCostFallback: 'টাকায় প্ল্যান',
@@ -160,8 +160,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     for (const title of t.sections) expect(screen.getByRole('heading', { level: 2, name: title })).toBeTruthy()
     expect(await screen.findAllByTestId('plan-card')).toHaveLength(3)
     expect(screen.getAllByRole('heading', { level: 3, name: /^(Starter|Growth|Pro)$/ })).toHaveLength(3)
-    expect(within(screen.getByTestId('payment-methods')).getByText('bKash')).toBeTruthy()
-    for (const method of ['Nagad', 'Visa', 'Mastercard']) expect(within(screen.getByTestId('payment-methods')).getByText(method)).toBeTruthy()
+    expect(within(screen.getByTestId('trust-facts')).getAllByRole('listitem')).toHaveLength(3)
     expect(document.querySelectorAll('#faq h3 > button')).toHaveLength(10)
     expect(screen.getByText(t.faq)).toBeTruthy()
     expect(callsTo(PLANS)).toHaveLength(1)
@@ -193,7 +192,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(useUiStore.getState().theme).toBe('light')
   })
 
-  it('hero: one primary trial CTA with its note, price line, pricing text link, trust row, Example simulator', async () => {
+  it('hero: centred CTA with its note, price line, payment logos, Example simulator in the MacBook', async () => {
     mockApi({ [PLANS]: () => json(200, plansResponse()) })
     renderLanding(language)
     const hero = await screen.findByRole('region', { name: t.h1 })
@@ -204,8 +203,10 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(hero.querySelectorAll('[data-slot="button"]')).toHaveLength(1)
     expect(within(hero).getByText(t.ctaNote)).toBeTruthy()
     expect(within(hero).getByText(t.priceLine)).toBeTruthy()
-    expect(hero.querySelector('[data-cta="hero-pricing-link"]')?.getAttribute('href')).toBe('#pricing')
-    expect(hero.querySelectorAll('ul')[0]?.children).toHaveLength(4) // trust row
+    const payments = within(hero).getByTestId('payment-methods')
+    for (const logo of ['bKash', 'Visa', 'Mastercard']) expect(within(payments).getByRole('img', { name: logo })).toBeTruthy()
+    expect(within(payments).getByText('Nagad')).toBeTruthy() // text chip until its logo file is supplied
+    expect(within(hero).getByRole('img', { name: 'SSLCommerz' })).toBeTruthy()
     const figure = within(hero).getByRole('figure', { name: t.example })
     expect(within(figure).getByText(language === 'en' ? 'Example' : 'উদাহরণ')).toBeTruthy()
     expect(within(figure).queryByText(/live|লাইভ/i)).toBeNull()
@@ -220,7 +221,7 @@ describe.each(['en', 'bn'] as const)('landing (%s)', (language) => {
     expect(primaries.map((link) => link.getAttribute('data-cta')).filter((tag) => !tag?.startsWith('plan-'))).toEqual(['hero-primary', 'how-primary', 'footer-primary'])
     for (const link of primaries) expect(link.getAttribute('href')).toBe('/register')
     const tags = [...document.querySelectorAll('[data-cta]')].map((el) => el.getAttribute('data-cta'))
-    for (const tag of ['nav', 'hero-primary', 'hero-pricing-link', 'how-primary', 'plan-starter', 'plan-growth', 'plan-pro', 'agency-link', 'footer-primary', 'sticky-mobile']) {
+    for (const tag of ['nav', 'hero-primary', 'how-primary', 'plan-starter', 'plan-growth', 'plan-pro', 'agency-link', 'footer-primary', 'sticky-mobile']) {
       expect(tags).toContain(tag)
     }
     // The closing band is one solid dark colour in both themes (audit B2).

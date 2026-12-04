@@ -14,7 +14,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  Wallet,
   X,
 } from 'lucide-react'
 import { Accordion } from '@animate-ui/react/primitives/base-ui/accordion'
@@ -160,8 +159,8 @@ function useOffer() {
       minPrice === null
         ? null
         : content(
-            `Plans from ${formatTaka(minPrice, 'en')}/month · pay with bKash, Nagad or card`,
-            `প্ল্যান ${formatTaka(minPrice, 'bn')}/মাস থেকে · বিকাশ, নগদ বা কার্ডে পেমেন্ট`,
+            `Plans from ${formatTaka(minPrice, 'en')}/month`,
+            `প্ল্যান ${formatTaka(minPrice, 'bn')}/মাস থেকে`,
           ),
   }
 }
@@ -278,66 +277,140 @@ function Hero() {
   const { language, content } = useLanguage()
   const offer = useOffer()
   const bn = language === 'bn'
-  const trust = [
-    { icon: LockKeyhole, label: content('Official Meta login, no password shared', 'অফিসিয়াল মেটা লগইন, পাসওয়ার্ড লাগে না') },
-    { icon: ListChecks, label: content('You choose which Pages', 'কোন পেজ যুক্ত হবে, আপনিই বাছেন') },
-    { icon: EyeOff, label: content('Hidden, not deleted. Unhide any time', 'লুকানো হয়, মোছা হয় না। যেকোনো সময় ফেরানো যায়') },
-    { icon: Wallet, label: content('Pay in Taka via SSLCommerz', 'SSLCommerz-এ টাকায় পেমেন্ট') },
-  ]
   return (
-    <section aria-labelledby="hero-title" className={cn('px-4 pt-8 pb-16 sm:px-6 sm:pt-16 sm:pb-24 lg:pt-20', TINT, 'from-primary/12')}>
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
-        {/* The H1 and subhead reveal character by character on load (CSS only, `.reveal-load`); the CTA stays static. */}
-        <div className="reveal-load mx-auto flex w-full max-w-2xl flex-col items-start gap-5 sm:gap-6 lg:mx-0 lg:max-w-none">
-          <h1
-            id="hero-title"
-            className={cn(
-              'font-semibold text-balance',
-              bn
-                ? 'text-3xl leading-tight tracking-normal sm:text-4xl lg:text-5xl'
-                : 'text-4xl leading-[1.04] tracking-[-0.045em] sm:text-5xl lg:text-6xl',
+    <section
+      aria-labelledby="hero-title"
+      className={cn('relative isolate overflow-x-clip px-4 pt-12 pb-16 sm:px-6 sm:pt-20 sm:pb-24', TINT, 'from-primary/12')}
+    >
+      {/* Centred typeframe: headline, description, one CTA, how to pay. The H1 and subhead reveal character by character
+          on load (CSS only, `.reveal-load`); the CTA and payment row stay static so the action is there at once. */}
+      <div className="reveal-load mx-auto flex w-full max-w-4xl flex-col items-center gap-6 text-center">
+        <h1
+          id="hero-title"
+          className={cn(
+            'font-semibold text-balance',
+            bn
+              ? 'text-3xl leading-tight tracking-normal sm:text-5xl lg:text-6xl'
+              : 'text-4xl leading-[1.04] tracking-[-0.045em] sm:text-6xl lg:text-7xl',
+          )}
+        >
+          <SplitText text={content('Stop bKash scam comments from stealing your ad sales', 'বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না')} bn={bn} />
+          {/* The audience line lost its visible pill; "F-commerce" appears nowhere else, so it stays for search and screen readers. */}
+          <span className="sr-only">{content(' — for F-commerce shops in Bangladesh', ' — বাংলাদেশের এফ-কমার্স দোকানের জন্য')}</span>
+        </h1>
+        <p className={cn('max-w-2xl text-pretty text-muted-foreground', bn ? 'text-lg leading-relaxed' : 'text-base sm:text-lg')}>
+          <SplitText
+            bn={bn}
+            delay={650}
+            text={content(
+              'ShieldComment hides scam, rival-link and abusive comments on your Facebook and Instagram ads as soon as they’re posted, and keeps real buyer questions visible. It reads Bangla, Banglish and English.',
+              'ShieldComment আপনার ফেসবুক ও ইনস্টাগ্রাম অ্যাডের স্ক্যাম, প্রতিযোগীর লিংক আর গালিগালাজের কমেন্ট পোস্ট হওয়ার সাথে সাথেই লুকিয়ে দেয়, আসল ক্রেতার প্রশ্ন রেখে দেয়। বাংলা, বাংলিশ ও ইংরেজি বোঝে।',
             )}
-          >
-            <SplitText text={content('Stop bKash scam comments from stealing your ad sales', 'বিকাশ স্ক্যাম কমেন্টে আর অ্যাডের সেল হারাবেন না')} bn={bn} />
-            {/* The audience line lost its visible pill; "F-commerce" appears nowhere else, so it stays for search and screen readers. */}
-            <span className="sr-only">{content(' — for F-commerce shops in Bangladesh', ' — বাংলাদেশের এফ-কমার্স দোকানের জন্য')}</span>
-          </h1>
-          <p className={cn('max-w-xl text-pretty text-muted-foreground', bn ? 'text-lg leading-relaxed' : 'text-base sm:text-lg')}>
-            <SplitText
-              bn={bn}
-              delay={650}
-              text={content(
-                'ShieldComment hides scam, rival-link and abusive comments on your Facebook and Instagram ads as soon as they’re posted, and keeps real buyer questions visible. It reads Bangla, Banglish and English.',
-                'ShieldComment আপনার ফেসবুক ও ইনস্টাগ্রাম অ্যাডের স্ক্যাম, প্রতিযোগীর লিংক আর গালিগালাজের কমেন্ট পোস্ট হওয়ার সাথে সাথেই লুকিয়ে দেয়, আসল ক্রেতার প্রশ্ন রেখে দেয়। বাংলা, বাংলিশ ও ইংরেজি বোঝে।',
-              )}
-            />
-          </p>
-          <div className="flex w-full flex-col items-stretch gap-2 sm:items-start">
-            <PrimaryCta cta="hero-primary" className="w-full sm:w-auto" noteClassName="mt-1" />
-            {offer.priceLine ? <p className="text-sm text-muted-foreground">{offer.priceLine}</p> : null}
-          </div>
-          {/* Below lg the trust row comes before this link (above-the-fold trust wins on mobile). */}
-          <a
-            href="#pricing"
-            data-cta="hero-pricing-link"
-            className="inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-4 hover:underline max-lg:order-last"
-          >
-            {content('See plans and prices', 'প্ল্যান ও দাম দেখুন')}
-          </a>
-          <ul className="reveal-load-stagger grid w-full grid-cols-2 gap-x-4 gap-y-3 text-xs sm:gap-x-6 sm:text-sm">
-            {trust.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                {label}
-              </li>
-            ))}
-          </ul>
+          />
+        </p>
+        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-center">
+          <PrimaryCta cta="hero-primary" className="w-full sm:w-auto" noteClassName="mt-1" />
         </div>
-        <CommentSimulator />
+        <PaymentRow priceLine={offer.priceLine} />
+      </div>
+      <div className="relative mx-auto mt-14 w-full max-w-5xl sm:mt-20">
+        <HeroGlow />
+        {/* Screen content is a stand-in until the final product shot is chosen. */}
+        <MacbookMockup>
+          <div className="flex size-full items-center justify-center bg-muted/50 p-12">
+            <div className="w-full max-w-xl">
+              <CommentSimulator />
+            </div>
+          </div>
+        </MacbookMockup>
       </div>
     </section>
+  )
+}
+
+/** Official payment artwork (client/public/payments). Nagad stays a text chip until its logo file is supplied. */
+const PAYMENT_LOGOS: { name: string; src?: string; width?: number; height?: number; className?: string }[] = [
+  { name: 'bKash', src: '/payments/bkash.svg', width: 1434, height: 624, className: 'h-6' },
+  { name: 'Nagad' },
+  { name: 'Visa', src: '/payments/visa.svg', width: 1000, height: 325, className: 'h-3.5' },
+  { name: 'Mastercard', src: '/payments/mastercard.svg', width: 1000, height: 618, className: 'h-6' },
+]
+
+function PaymentRow({ priceLine }: { priceLine: string | null }) {
+  const { content } = useLanguage()
+  return (
+    <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
+      {priceLine ? <p>{priceLine}</p> : null}
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+        <span>{content('Pay with', 'পেমেন্ট করুন')}</span>
+        <ul data-testid="payment-methods" aria-label={content('Payment methods', 'পেমেন্টের মাধ্যম')} className="flex flex-wrap items-center justify-center gap-2">
+          {/* White chips in both themes: the logos are drawn for a light background. */}
+          {PAYMENT_LOGOS.map((logo) => (
+            <li key={logo.name} className="flex h-9 min-w-16 items-center justify-center rounded-lg bg-white px-3 ring-1 ring-black/10">
+              {logo.src ? (
+                <img src={logo.src} alt={logo.name} width={logo.width} height={logo.height} decoding="async" className={cn('w-auto', logo.className)} />
+              ) : (
+                <span className="text-sm font-semibold text-neutral-800">{logo.name}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="flex items-center gap-2 text-xs">
+        {content('Secured by', 'সুরক্ষিত পেমেন্ট:')}
+        <img src="/payments/sslcommerz.svg" alt="SSLCommerz" width={350} height={67} decoding="async" className="h-4 w-auto" />
+      </p>
+    </div>
+  )
+}
+
+/**
+ * CSS MacBook. The screen holds a fixed 1024×640 desktop canvas scaled to the lid's width, so any UI inside looks like
+ * a real app at every breakpoint (`tan(atan2(100cqw, 1024px))` turns the width ratio into a unitless scale).
+ */
+function MacbookMockup({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative mx-auto w-full max-w-4xl">
+      <div className="relative rounded-t-[0.9rem] bg-neutral-900 p-[1.8%] pb-[2.4%] shadow-2xl ring-1 ring-white/10 sm:rounded-t-[1.5rem]">
+        <span className="absolute top-[0.6%] left-1/2 size-1 -translate-x-1/2 rounded-full bg-neutral-700 sm:top-[0.9%] sm:size-1.5" />
+        <div className="@container relative aspect-[16/10] overflow-hidden rounded-[0.25rem] bg-background sm:rounded-md">
+          <div className="absolute top-0 left-0 h-[640px] w-[1024px] origin-top-left" style={{ transform: 'scale(tan(atan2(100cqw, 1024px)))' }}>
+            {children}
+          </div>
+        </div>
+      </div>
+      {/* Base: wider than the lid, with the thumb notch. */}
+      <div className="relative left-1/2 h-3 w-[116%] -translate-x-1/2 rounded-b-[0.9rem] bg-linear-to-b from-neutral-300 to-neutral-500 sm:h-5 sm:rounded-b-[1.4rem] dark:from-neutral-600 dark:to-neutral-800">
+        <span className="absolute top-0 left-1/2 h-[40%] w-[14%] -translate-x-1/2 rounded-b-md bg-neutral-400 dark:bg-neutral-700" />
+      </div>
+    </div>
+  )
+}
+
+const FlutedGlow = lazy(() => import('@/components/landing/fluted-glow').then((m) => ({ default: m.FlutedGlow })))
+
+/** Hoplite-style fluted-glass light behind the MacBook. Mounted once the browser is idle, so it never delays the LCP. */
+function HeroGlow() {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const id = requestIdleCallback(() => setReady(true), { timeout: 2000 })
+      return () => cancelIdleCallback(id)
+    }
+    const id = setTimeout(() => setReady(true), 500)
+    return () => clearTimeout(id)
+  }, [])
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute top-[-30%] bottom-0 left-1/2 -z-10 w-[170%] -translate-x-1/2 [mask-image:radial-gradient(closest-side,black_70%,transparent)]"
+    >
+      {ready ? (
+        <Suspense fallback={null}>
+          <FlutedGlow className="size-full" />
+        </Suspense>
+      ) : null}
+    </div>
   )
 }
 
@@ -397,10 +470,16 @@ function CommentSimulator() {
 function TrustStrip() {
   const { content } = useLanguage()
   const pill = 'inline-flex h-9 items-center gap-2 rounded-full border bg-background px-4 text-sm font-medium'
+  // The doubt-clearers that used to sit under the hero CTA (payments are in the hero now).
+  const facts = [
+    { icon: LockKeyhole, label: content('Official Meta login, no password shared', 'অফিসিয়াল মেটা লগইন, পাসওয়ার্ড লাগে না') },
+    { icon: ListChecks, label: content('You choose which Pages', 'কোন পেজ যুক্ত হবে, আপনিই বাছেন') },
+    { icon: EyeOff, label: content('Hidden, not deleted. Unhide any time', 'লুকানো হয়, মোছা হয় না। যেকোনো সময় ফেরানো যায়') },
+  ]
   return (
     <section aria-labelledby="trust-title" className="border-y bg-muted/50 px-4 py-8 sm:px-6">
       <h2 id="trust-title" className="sr-only">
-        {content('Platforms and payments', 'প্ল্যাটফর্ম ও পেমেন্ট')}
+        {content('Platforms and safeguards', 'প্ল্যাটফর্ম ও সুরক্ষা')}
       </h2>
       <div className="reveal-stagger mx-auto flex w-full max-w-6xl flex-col items-center gap-4 text-center lg:flex-row lg:justify-between">
         <div className="flex flex-wrap items-center justify-center gap-2">
@@ -414,15 +493,14 @@ function TrustStrip() {
             Instagram
           </span>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-2" data-testid="payment-methods">
-          <span className="text-sm text-muted-foreground">{content('Pay with', 'পেমেন্ট করুন')}</span>
-          {['bKash', 'Nagad', 'Visa', 'Mastercard'].map((method) => (
-            <span key={method} className={pill}>
-              {method}
-            </span>
+        <ul data-testid="trust-facts" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          {facts.map(({ icon: Icon, label }) => (
+            <li key={label} className="flex items-center gap-2">
+              <Icon className="size-4 shrink-0 text-primary" aria-hidden />
+              {label}
+            </li>
           ))}
-          <span className="text-xs text-muted-foreground">{content('Secured by SSLCommerz', 'SSLCommerz-এর মাধ্যমে সুরক্ষিত')}</span>
-        </div>
+        </ul>
       </div>
     </section>
   )
