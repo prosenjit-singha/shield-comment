@@ -488,6 +488,22 @@ html[data-theme-vt]::view-transition-group(root) {
       animation: reveal-char 700ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
       animation-delay: calc(var(--d, 0ms) + var(--c, 0) * var(--step, 30ms));
     }
+    /* Compare bento pictures (comparison-bento.tsx): slow loops that run only while the grid is on screen. */
+    .cmp-queue {
+      animation: cmp-queue 18s linear infinite;
+    }
+    .cmp-now {
+      animation: cmp-now 12s linear infinite;
+    }
+    .cmp-scan {
+      animation: cmp-scan 2.8s ease-in-out infinite alternate;
+    }
+    .cmp-pulse {
+      animation: cmp-pulse 1.6s ease-in-out infinite;
+    }
+    [data-loop='paused'] :is(.cmp-queue, .cmp-now, .cmp-scan, .cmp-pulse) {
+      animation-play-state: paused;
+    }
   }
   .split-word {
     display: inline-block;
@@ -518,4 +534,20 @@ html[data-theme-vt]::view-transition-group(root) {
     filter: blur(10px);
     transform: translateY(20px);
   }
+}
+/* Compare bento loops. They animate `translate`, so with reduced motion the element keeps its Tailwind translate-* pose. */
+@keyframes cmp-queue {
+  from { translate: 0 0; }
+  to { translate: 0 -50%; }
+}
+@keyframes cmp-now {
+  from { translate: 0 0; }
+  to { translate: 100% 0; }
+}
+@keyframes cmp-scan {
+  from { translate: 0 -100%; }
+  to { translate: 0 0; }
+}
+@keyframes cmp-pulse {
+  50% { opacity: 0.35; scale: 0.8; }
 }

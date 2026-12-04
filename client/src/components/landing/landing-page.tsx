@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
-  Check,
   ChevronDown,
   Link2,
   MessageCircleQuestion,
@@ -11,13 +10,13 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  X,
 } from 'lucide-react'
 import { Accordion } from '@animate-ui/react/primitives/base-ui/accordion'
 import { MotionConfig, motion, type MotionProps } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { LanguagePill } from '@/components/language-pill'
 import WakeSlider from '@/components/wake-slider/WakeSlider'
+import { ComparisonBento } from '@/components/landing/comparison-bento'
 import { ModerationFlow } from '@/components/landing/moderation-flow'
 import { SplitText } from '@/components/landing/split-text'
 import GlassIcon from '@/components/glass-icon/GlassIcon'
@@ -636,48 +635,10 @@ function HowItWorks() {
   )
 }
 
-/** S5: ShieldComment against the do-nothing options. No ৳ figure for a moderator until a dated source exists. */
+/** S5: ShieldComment against the do-it-another-way options, as a bento (`comparison-bento.tsx`). */
 function Comparison() {
-  const { language, content } = useLanguage()
+  const { content } = useLanguage()
   const offer = useOffer()
-  const options = [
-    {
-      name: content('Hide by hand', 'নিজে হাতে লুকানো'),
-      cost: content('৳0 in fees', 'কোনো ফি নেই'),
-      rows: [
-        { ok: true, text: content('You decide every comment', 'প্রতিটা কমেন্ট আপনি নিজে দেখেন') },
-        { ok: false, text: content('Scams posted at night stay up until you wake up', 'রাতে আসা স্ক্যাম সকাল পর্যন্ত থেকে যায়') },
-      ],
-    },
-    {
-      name: content('Hire a moderator', 'মডারেটর রাখা'),
-      cost: content('A monthly salary per shift', 'প্রতি শিফটে মাসিক বেতন'),
-      rows: [
-        { ok: true, text: content('A person reads the context', 'একজন মানুষ বুঝে দেখেন') },
-        { ok: false, text: content('Day and night needs two shifts', 'দিন-রাত সামলাতে দুই শিফট লাগে') },
-      ],
-    },
-    {
-      name: content('Meta’s keyword filter', 'মেটার কিওয়ার্ড ফিল্টার'),
-      cost: content('Free', 'বিনামূল্যে'),
-      rows: [
-        { ok: true, text: content('Hides the exact words you list', 'আপনার দেওয়া শব্দ হুবহু থাকলে লুকায়') },
-        { ok: false, text: content('Can’t tell a scam from a buyer asking about bKash', 'স্ক্যাম আর বিকাশ নিয়ে প্রশ্ন করা ক্রেতাকে আলাদা করতে পারে না') },
-      ],
-    },
-    {
-      name: 'ShieldComment',
-      cost:
-        offer.minPrice === null
-          ? content('Plans in Taka', 'টাকায় প্ল্যান')
-          : content(`From ${formatTaka(offer.minPrice, 'en')}/month`, `${formatTaka(offer.minPrice, 'bn')}/মাস থেকে`),
-      rows: [
-        { ok: true, text: content('Understands Bangla, Banglish and English, day and night', 'দিন-রাত বাংলা, বাংলিশ ও ইংরেজি বোঝে') },
-        { ok: true, text: content('Keeps buyers and replies to them. You can unhide anything', 'ক্রেতার প্রশ্ন রাখে, রিপ্লাই দেয়। যেকোনো কমেন্ট ফেরানো যায়') },
-      ],
-      ours: true,
-    },
-  ]
   return (
     <Section
       id="compare"
@@ -685,28 +646,7 @@ function Comparison() {
       title={content('Why not just hide them yourself?', 'নিজে হাতে লুকালেই তো হয়?')}
       intro={content('Here’s what each option really costs a Bangladeshi shop.', 'একটা বাংলাদেশি দোকানের জন্য কোন উপায়ে আসলে কত খরচ, দেখে নিন।')}
     >
-      <ul className="reveal-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-testid="comparison">
-        {options.map((option) => (
-          <li key={option.name}>
-            <Card variant="glass" className={cn('h-full gap-4 rounded-3xl p-6', option.ours && 'glow-wave ring-1 ring-primary/30')}>
-              <h3 className="text-lg font-semibold">{option.name}</h3>
-              <p className={cn('text-2xl font-semibold tabular-nums', language === 'bn' && 'leading-snug')}>{option.cost}</p>
-              <ul className="flex flex-col gap-3 text-sm">
-                {option.rows.map((row) => (
-                  <li key={row.text} className="flex items-start gap-2">
-                    {row.ok ? (
-                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                    ) : (
-                      <X className="mt-0.5 size-4 shrink-0 text-secondary" aria-hidden />
-                    )}
-                    {row.text}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      <ComparisonBento minPrice={offer.minPrice} />
     </Section>
   )
 }
