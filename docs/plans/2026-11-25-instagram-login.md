@@ -1,78 +1,127 @@
-# Plan: connect Instagram without a Facebook Page (Instagram Login)
+# Plan: connect Instagram without a Facebook Page (Unified Login)
 
-Status: **draft 2026-11-25. IL-D1 answered (user 2026-11-25: "Before App Review") → IL runs before M9-T16, and one App Review submission covers the Page and Instagram Login permissions. IL-D2…D5 answered the same day (all (a), the recommendations). Approved: start at IL-T0.** (§3) Row prefix: **IL**. Rows are in `docs/progress/TASKS.md` § "Instagram Login (IL)".
+Status: **rewritten 2026-12-07 (user: "Yes, rewrite it"). It now uses Meta's Unified Login instead of Instagram Login. Next: IL-T0, which waits for the user's business portfolio.** Row prefix: **IL**. Rows are in `docs/progress/TASKS.md` § "Instagram without a Page (IL)". The old version is in git (`c96584c`).
 
 ---
 
 ## 1. Why
 
-Today Instagram works only **through a Facebook Page**. Facebook Login lists the user's Pages, and each Page's `instagram_business_account` becomes `social_pages.ig_business_id`. Every Instagram call then uses the **Page token** on `graph.facebook.com`.
+Today Instagram works only **through a Facebook Page**: `GET /me/accounts` lists the Pages, and each Page's `instagram_business_account` becomes `social_pages.ig_business_id`. Meta doesn't require that link to advertise:
 
-That leaves out two groups:
-- **Creators and shops that are Instagram-only.** They have an IG Business or Creator account but no Page, or a Page that isn't linked to it.
-- **Owners who can't get the IG ↔ Page link to work.** This blocked our own staging test (M9-T15b: "I am unable to connect instagram account to my page").
+| How they advertise | Facebook Page needed? | Covered today? |
+|---|---|---|
+| Boosting a post in Instagram | No. A first-time booster needs no Page or ad account [1]; some must add a personal Facebook profile [2] | Only if linked to a Page |
+| Ads Manager, Instagram linked to the Page | Yes | Yes |
+| Ads Manager, Instagram only in the same business portfolio | Yes, but the two can stay unlinked [3] | **No** |
 
-Meta's **Instagram API with Instagram Login** fixes this. The owner logs in with their Instagram username and password, and the app gets an Instagram user token that works for **Business and Creator** accounts, with no Page needed. Personal IG accounts are still not supported (no API access).
-
-**Success:** on `/pages`, an owner clicks **Connect Instagram**, logs in on instagram.com, comes back, switches the account on, and scam comments on their posts get hidden. Questions get auto-replies, exactly like Page-linked IG.
+**Success:** on `/pages`, an owner clicks **Connect Instagram**, logs in with Instagram or Facebook, comes back and switches the account on. Scam comments get hidden and questions get auto-replies, exactly like Page-linked Instagram.
 
 **Anti-goals** (a failure even if it works):
-- The same IG account is moderated twice (once through a Page, once through Instagram Login), so it gets double replies or double counts.
-- An IG token expires silently after 60 days and moderation just stops.
+- The same Instagram account is moderated twice (through a Page and directly), so it gets double replies or double counts.
+- Connecting, reconnecting or disconnecting Facebook switches off or deletes an Instagram account, or the other way round.
+- A token stops working and moderation silently stops.
 - Facebook Page flows change behaviour or need a reconnect.
-- Tokens stored in plaintext, or a webhook accepted without a valid signature.
 
-## 2. What Meta gives us (check in IL-T0 before building)
+## 2. What Meta gives us
 
-| Item | Instagram Login (expected) | Today (Page path) |
+**Why not Instagram Login (the 2026-11-25 plan):**
+- App Review says an app can use Facebook Login or Instagram Login, "but not both" [4]. We already use Facebook Login.
+- Meta says that setup "cannot access ads" [5]. Our product is ad comments.
+- The user's app dashboard offered only "Unified login" and "Facebook login" (2026-11-25).
+
+**Unified Login** [6][7][8]:
+
+| Item | Unified Login | Our Facebook path today |
 |---|---|---|
-| Login dialog | `https://www.instagram.com/oauth/authorize?client_id=<IG app id>&redirect_uri=…&response_type=code&scope=instagram_business_basic,instagram_business_manage_comments&state=…` | Facebook Login for Business `config_id` |
-| Code → token | `POST https://api.instagram.com/oauth/access_token` (form) → short-lived token (1 h) + `user_id` | Graph `oauth/access_token` |
-| Long-lived | `GET graph.instagram.com/access_token?grant_type=ig_exchange_token` → **60 days** | non-expiring Page token |
-| Refresh | `GET graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token`. The token must be ≥ 24 h old and not expired, and each refresh gives another 60 days. | not needed |
-| Account | `GET graph.instagram.com/<v>/me?fields=user_id,username,account_type` | Page `instagram_business_account` |
-| Hide / unhide / delete / reply | same endpoints as today, but on **`graph.instagram.com`** with the IG token | `graph.facebook.com` + Page token |
-| Webhooks | `object: instagram`, field `comments`; subscribe per account with `POST graph.instagram.com/<v>/me/subscribed_apps?subscribed_fields=comments` | Page `subscribed_apps` |
-| App credentials | separate **Instagram app id + Instagram app secret** (app dashboard → Instagram → API setup with Instagram login) | Facebook app id + secret |
-| Permissions (App Review, Advanced) | `instagram_business_basic`, `instagram_business_manage_comments` | `instagram_basic`, `instagram_manage_comments` |
-| Deauthorize / data deletion | their own callback URLs in the Instagram product settings, `signed_request` signed with the **Instagram** app secret | existing `/api/meta/*` callbacks |
+| Dialog | Same Login for Business dialog, its own `config_id`, plus `prompt=login` so both login options show | Same dialog, `META_LOGIN_CONFIG_ID` |
+| Customer logs in with | Instagram or Facebook | Facebook |
+| Customer needs | A professional account **and access to the business portfolio that owns it** | A Page |
+| Token | Business system-user token. It belongs to the customer's portfolio and covers every account they shared. Expiry is set in the configuration | Long-lived user token → Page tokens |
+| Secret, host | Same Meta app id + secret, same `graph.facebook.com` | Same |
+| List accounts | `GET /me/assigned_instagram_accounts?fields=id,username` | `GET /me/accounts` |
+| Webhooks on | `POST /{ig-id}/subscribed_apps`, `subscribed_fields=comments` | `POST /{page-id}/subscribed_apps`, `feed` |
+| Ad comments | Payload carries `ad_id`, `ad_title`, `original_media_id` [9] | Same |
+| Permissions | `instagram_basic`, `instagram_manage_comments`. Both are already in our App Review package, and granted access carries over [10] | Same two + `pages_*` |
 
-**Must verify with a real Creator account (IL-T0), because the code depends on it:**
-1. Is the webhook `entry[].id` the same id as `/me` `user_id`, and the same as a Page's `instagram_business_account.id` for the same account? Dedupe and ingest rely on this.
-2. Which secret signs `X-Hub-Signature-256` for Instagram Login webhooks: the Instagram app secret or the Facebook app secret?
-3. Does Page-path IG still work unchanged once the Instagram product is added to the same Meta app?
+**Limits that stay:** personal and private accounts, Advantage+ catalog ads, stories [11][12].
 
-## 3. Open decisions
+**IL-T0 must answer these on a real account, because the code depends on them:**
 
-| ID | Topic | Options (recommendation first) |
+| # | Question | If the answer is bad |
 |---|---|---|
-| **IL-D1** | When | **ANSWERED 2026-11-25: (b) before App Review.** Options were: (a) after production launch (v1.1). Keep the current App Review scope (M9-T16), then submit a second review for the two new permissions. (b) **before App Review**, so one submission covers both. This adds ~8 rows before launch, but it also unblocks the IG test in M9-T15b without the Page link. |
-| **IL-D2** | Data model | **ANSWERED 2026-11-25: (a).** **(a) Reuse `social_pages`.** An IG-only row has `page_id = null`, `ig_business_id` set, and new columns `connection_kind` (`facebook_page` \| `instagram_login`), `encrypted_ig_access_token`, `ig_token_expires_at`, `ig_status`. Ingest (lookup by `ig_business_id`), comments FK, stats, plan limit and the pages list keep working with small branches. (b) A new `instagram_accounts` table, which is cleaner but needs a second code path in every consumer. |
-| **IL-D3** | Same IG account through both paths | **ANSWERED 2026-11-25: (a).** **(a) First one wins.** If the account is already linked through a connected Page (any workspace), the IG callback stops with "already connected through your Facebook Page" (same workspace) or the existing "connected to another workspace" message. A later Page sync that finds an IG-login row for the same id leaves the IG link off the Page row. (b) The Page path replaces the IG-login row automatically. |
-| **IL-D4** | Plan limit | **ANSWERED 2026-11-25: (a).** **(a) An IG-only account uses one slot, like a Page.** A Page with linked IG stays one slot. (b) It's free / uses its own limit. |
-| **IL-D5** | Token refresh | **ANSWERED 2026-11-25: (a).** **(a) The daily token-check job (`meta-token-check.processor.ts`, 21:00Z) also refreshes IG tokens that are ≥ 24 h old and expire within 15 days.** On failure or error 190 it sets `ig_status = NEEDS_REAUTH`, shows a Reconnect pill, and sends one alert. (b) Refresh on every use. |
+| Q1 | Can the configuration leave out `instagram_manage_messages`? Meta's guide calls it required in the **default** configuration [7] | Stop and ask the user (IL-D7) |
+| Q2 | What does the dialog show an owner with **no** business portfolio: create one, or a dead end? | Build anyway, with a "create a portfolio first" step in IL-T5 |
+| Q3 | Is webhook `entry[].id` equal to the `assigned_instagram_accounts` id? (Compare with a Page's `instagram_business_account.id` too, if one is linked) | Store both ids; IL-D3 dedupe changes |
+| Q4 | Do webhooks pass our current guard (app secret, `/api/webhooks/meta`)? | Guard accepts a second secret |
+| Q5 | Does everything work on our pinned `v26.0`? The docs show `v27.0` | Bump the version first, as its own row |
+| Q6 | Can the configuration issue a token that never expires? | Add an expiry column + refresh to IL-T3 |
+| Q7 | When the owner removes the app, which callback comes and with which user id? Does **our** Facebook disconnect (`DELETE /me/permissions`) kill the Instagram token? | IL-T4 stores that id / warns before disconnecting |
+| Q8 | Do comments on a **boosted** post arrive, with `ad_id`? (Optional: costs a small real ad spend, so only if the user agrees) | Note as a limit |
 
-## 4. Design (IL-D2…D5 = (a))
+## 3. Decisions
 
-- **Env:** `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `INSTAGRAM_REDIRECT_URI` (both `.env.example` files + compose). All three set or none: if unset, the feature is off and the button is hidden (`GET …/instagram/oauth/url` → 404 or a `enabled: false` flag).
-- **Schema (one migration):** `social_pages.page_id` nullable (unique stays; nulls are distinct), `page_name` nullable, plus the IL-D2 columns. Checks: `facebook_page` row ⇒ `page_id` not null; `instagram_login` row ⇒ `page_id` null, `ig_business_id` + token not null unless revoked; token format = `cipherText`; AAD `tokenCipherContext('ig_user_token', workspaceId, igBusinessId)`.
-- **Graph client:** add a `host` option to the existing `MetaGraphClient` request helper (`graph.facebook.com` default, `graph.instagram.com` for IG tokens, `META_GRAPH_BASE_URL` stub still wins in tests). New methods: `igAuthorizeUrl`, `igExchangeCode`, `igLongLived`, `igRefresh`, `igMe`, `igSubscribe/igUnsubscribe`. The comment methods (`hideComment`, `unhideComment`, delete, reply, caption) take the host from the row, not a second client.
-- **OAuth:** `GET /api/workspaces/:id/instagram/oauth/url` (owner/admin; reuses the `meta-oauth-state` store) and `GET /api/meta/instagram/callback` (`@Public`, throttled like the Meta callback). Steps: code → short token → long token → `/me`, check `account_type` ∈ BUSINESS / MEDIA_CREATOR, dedupe (IL-D3), plan slot (IL-D4), upsert the row inactive, then redirect to `<app>/pages?instagram=connected|error&reason=…`.
-- **Toggle on/off:** the same `PATCH …/pages/:id/toggle`. For an `instagram_login` row it calls `igSubscribe` / `igUnsubscribe` instead of Page `subscribed_apps`.
-- **Webhook:** the receiver already handles `object: instagram`. The signature guard accepts a valid signature from **either** secret (IL-T0 answer 2 may narrow this to one). Ingest looks up by `ig_business_id` as today. The executor picks the token and host from the row's `connection_kind`.
-- **Disconnect / deauthorize / data deletion:** per-row disconnect (unsubscribe, then delete the row, comments keep `social_page_id = null` as today). Add `POST /api/meta/instagram/deauthorize` and `/data-deletion` that verify `signed_request` with the Instagram secret and reuse the existing services.
-- **Client:** `/pages` and `/onboarding` get a second button, **Connect Instagram**, next to Connect Facebook. IG-only cards show the IG icon + `@username` with the same toggle, status pills and Reconnect. Return notices in en + bn. Then the FAQ answer "Which Instagram accounts can I connect?" drops the "must be linked to a Page" sentence.
-- **Admin:** the workspace detail page lists IG-only rows (check it doesn't assume `page_id`).
+| ID | Topic | Answer |
+|---|---|---|
+| **IL-D1** | When | User 2026-11-25: before App Review (M9-T16). See IL-D6. |
+| **IL-D2** | Data model | User 2026-11-25: reuse `social_pages`. **Details changed 2026-12-07:** one new column instead of four, and `page_id` stays required (§4). |
+| **IL-D3** | Same account through both paths | User 2026-11-25: first one wins. |
+| **IL-D4** | Plan limit | User 2026-11-25: one Instagram-only account = one slot, like a Page. |
+| **IL-D5** | Token upkeep | User 2026-11-25: the daily job. **Changed 2026-12-07:** it checks tokens instead of refreshing them, as long as Q6 is yes. A dead token still gives a Reconnect pill and one alert. |
+| **IL-D6** | Must App Review still wait for IL? | **OPEN, ask after IL-T0.** The reason to wait was two extra permissions, and Unified Login needs none if Q1 is yes. Recommended then: stop waiting. |
+| **IL-D7** | Only if Q1 is no | **OPEN.** Request a messaging permission we don't use (Meta may refuse it), or drop IL. |
+
+## 4. Design
+
+**One login path, two kinds.** The same callback URL, state store, webhook route, signature guard and comment calls serve both.
+
+- **Env:** one optional variable, `META_INSTAGRAM_LOGIN_CONFIG_ID`. Unset = feature off, button hidden.
+- **Schema (one migration):** `social_pages.connection_kind` text, `'facebook_page'` (default) or `'instagram_login'`. An Instagram row stores its Instagram id in **both** `page_id` and `ig_business_id`, the username in `page_name` and `ig_username`, and the token in `encrypted_page_access_token`. Check: `instagram_login` ⇒ `page_id = ig_business_id`. Because `page_id` is "the Graph object we subscribe", the toggle, the executor, post captions and the token's cipher context work without changes.
+- **Connect:** `GET …/meta/oauth/url?kind=instagram`; `kind` is kept in the OAuth state. The callback exchanges the code (no long-lived exchange), checks the two scopes with `debug_token`, lists the accounts (all result pages) and upserts them inactive. No `meta_connections` row is written.
+- **Reconnect never switches off missing accounts.** Each portfolio is a separate connection with its own token, so "not in this list" doesn't mean "gone".
+- **Dedupe (IL-D3):** an account already on a Page, or in another workspace, is skipped and counted in `&skipped=N`. A later Page sync that finds the account on an `instagram_login` row of the same workspace saves the Page with no Instagram.
+- **Dead token** (Graph 190, or the daily check): clear that row's token and switch it off, only if the ciphertext is still the one that failed. Never touch the Facebook connection. The existing `hasToken: false` pill already says "Reconnect needed".
+
+**The risk is in our own code.** Today every row in a workspace is treated as Facebook's. Each of these must be limited to its kind (IL-T1):
+
+| Where | What goes wrong for an Instagram row today |
+|---|---|
+| `social-pages.sync.ts` `syncSocialPages` ("missing" update) | Reconnecting Facebook switches it off and wipes its token |
+| `social-pages.sync.ts` `planPageSync` (`detachIgRowIds`) | A linked Page takes its Instagram id away |
+| `meta-disconnect.queries.ts` (find + delete Pages) | Disconnecting Facebook deletes it |
+| `meta-callbacks.queries.ts` `deactivateWorkspacePages`, `lockWorkspacePages` | Removing the app on Facebook switches it off; a data deletion request deletes it |
+| `page-subscription.queries.ts` `markConnectionNeedsReauth` | Its dead token marks the **Facebook** connection as broken |
+| Connection status joins: `comment-ingest.queries.ts`, `comment-moderation.queries.ts`, `moderation-action.queries.ts`, `post-context.queries.ts`, `social-pages.service.ts` (toggle) | No Facebook connection = every comment dropped (`no_connection`) and it can't be switched on |
+| `page-subscription.service.ts`, `page-subscription.backfill.ts` | Subscribes with `feed` instead of `comments` |
+
+For the status joins, use one shared expression: an `instagram_login` row counts as `ACTIVE`, any other row uses `meta_connections.status`. That is safe because a row with no token can't be active (existing check `social_pages_active_needs_token`).
+
+**Client:** **Connect Instagram** next to Connect Facebook on `/pages` and `/onboarding`. The helper text says a professional account in a business portfolio is needed. Instagram rows show the Instagram icon + `@username`, the same switch, and Reconnect / Disconnect. A workspace with only Instagram has `connection: null` **and** items, so the empty state must look at both.
 
 ## 5. Test plan
 
-- Unit: graph client IG methods (URLs, form bodies, host), callback service (account type, dedupe both ways, plan slot, state), executor host/token choice, signature guard with both secrets, refresh job (age/expiry window, 190 → NEEDS_REAUTH).
-- e2e: OAuth url → callback with the Graph stub → row created inactive → toggle subscribes → signed `instagram` webhook → comment hidden on the stub at `graph.instagram.com`. Also: disconnect, deauthorize, and that Facebook Page flows are unchanged.
-- Client: `/pages` IG-only card, connect button, notices, reconnect (en + bn).
-- Live (👤): staging with a real Creator account that has **no Page**: scam → hidden, question → reply, edit to safe → un-hide.
+- **Unit:** login URL per kind, account paging, dedupe both ways, status expression, dead-token write (including the lost race), subscribe fields per kind.
+- **e2e (Graph stub):** connect → inactive row → switch on → signed `instagram` webhook → comment hidden, all with **no** Facebook connection. Then, with one Page and one Instagram row: reconnect Facebook, disconnect Facebook, deauthorize → the Instagram row is untouched. Existing Facebook suites unchanged.
+- **Client:** button hidden / shown, Instagram-only workspace, notices, reconnect, disconnect (en + bn).
+- **Live (👤, IL-T7):** staging, an Instagram account with no Page: scam → hidden, question → reply, edit to safe → un-hide.
 
 ## 6. Risks
 
-- **A second App Review.** The Instagram permissions need their own screencast. Business verification may already be covered by M9-T16.
-- **60-day tokens.** If the refresh job fails for 60 days, the account stops. The alert + Reconnect pill must exist before go-live.
-- **Meta changes the IG Login API often** (it replaced the Basic Display API in Dec 2024). Pin the version via `META_GRAPH_API_VERSION` and re-check §2 in IL-T0.
+- **Customers without a portfolio.** Small Instagram-only sellers may not have one (Q2). This is the biggest adoption risk.
+- **App Review.** If the messaging permission can't be dropped (Q1), approval gets harder.
+- **Unified Login is new.** Re-check §2 in IL-T0.
+- **"Facebook login (legacy)".** Meta's dashboard already calls our Page path legacy. There is no retirement date for existing setups [8].
+
+## Sources (read 2026-12-07)
+
+1. https://help.instagram.com/3032151450236403
+2. https://help.instagram.com/202248364737659
+3. https://www.facebook.com/business/help/428687951269163
+4. https://developers.facebook.com/documentation/instagram-platform/app-review
+5. https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login
+6. https://developers.facebook.com/documentation/instagram-platform/overview
+7. https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started (+ `/authentication`, `/business-onboarding`, `/eligibility-and-troubleshooting`)
+8. https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/migration
+9. https://developers.facebook.com/documentation/instagram-platform/webhooks/examples
+10. https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/permissions
+11. https://developers.facebook.com/documentation/instagram-platform/webhooks/setup
+12. https://developers.facebook.com/documentation/ads-commerce/instagram/ads-api/guides/post-moderation
