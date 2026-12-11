@@ -36,6 +36,9 @@ export const Route = createFileRoute('/_authed/admin/promotions')({
 
 const ALL = 'ALL'
 
+const glassTabs =
+  'rounded-full bg-(--glass-fill-soft) inset-shadow-[0_1px_0_0_var(--glass-soft-top)] inset-ring inset-ring-(--glass-edge-soft) dark:bg-(--glass-fill-soft)'
+
 function PromotionsPage() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
@@ -62,13 +65,13 @@ function PromotionsPage() {
         </Button>
       </div>
 
-      <section aria-label="Promotions" className="flex min-w-0 flex-col overflow-hidden rounded-3xl bg-card">
-        <div className="flex flex-wrap items-center gap-2 p-4 md:p-5">
+      <section aria-label="Promotions" className="glass flex min-w-0 flex-col rounded-3xl p-2">
+        <div className="flex flex-wrap items-center gap-2 p-2 pb-4 md:p-3 md:pb-4">
           <Tabs
             value={search.kind ?? ALL}
             onValueChange={(v) => setFilter({ kind: v === ALL ? undefined : (v as PromotionKind) })}
           >
-            <TabsList aria-label="Kind" className="rounded-full">
+            <TabsList aria-label="Kind" className={glassTabs}>
               <TabsTrigger value={ALL} className="rounded-full px-3">
                 All kinds
               </TabsTrigger>
@@ -83,7 +86,7 @@ function PromotionsPage() {
             value={search.status ?? ALL}
             onValueChange={(v) => setFilter({ status: v === ALL ? undefined : (v as PromotionStatus) })}
           >
-            <TabsList aria-label="Status" className="rounded-full">
+            <TabsList aria-label="Status" className={glassTabs}>
               <TabsTrigger value={ALL} className="rounded-full px-3">
                 Any status
               </TabsTrigger>
@@ -97,7 +100,7 @@ function PromotionsPage() {
         </div>
 
         {query.isError && !data ? (
-          <div role="alert" className="flex flex-col items-center gap-3 border-t px-6 py-16 text-center">
+          <div role="alert" className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-16 text-center">
             <h2 className="text-base font-semibold">Couldn't load promotions</h2>
             <p className="max-w-md text-sm text-muted-foreground">{query.error.message}</p>
             <Button variant="outline" onClick={() => void query.refetch()}>
@@ -108,9 +111,9 @@ function PromotionsPage() {
         ) : data && data.items.length === 0 ? (
           <EmptyState filtered={filtered} onClear={() => setFilter({ kind: undefined, status: undefined })} />
         ) : (
-          <div className="min-w-0 border-t">
+          <div className="min-w-0 overflow-hidden rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-muted">
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="pl-4">Kind</TableHead>
                   <TableHead>Promotion</TableHead>
@@ -231,7 +234,7 @@ function PromotionRow({
 function EmptyState({ filtered, onClear }: { filtered: boolean; onClear: () => void }) {
   const Icon = filtered ? SearchX : TicketPercent
   return (
-    <div className="flex flex-col items-center gap-3 border-t px-6 py-16 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-16 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Icon className="size-6" aria-hidden />
       </span>
