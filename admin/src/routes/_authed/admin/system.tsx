@@ -134,7 +134,7 @@ function Panel({
 }) {
   const id = `panel-${title.toLowerCase().replace(/\W+/g, '-')}`
   return (
-    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-4 rounded-3xl bg-card p-4 md:p-5">
+    <section aria-labelledby={id} className="glass flex min-w-0 flex-col gap-4 rounded-3xl p-4 md:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -154,11 +154,13 @@ function Panel({
 type PillTone = 'good' | 'bad' | 'warn' | 'muted'
 
 const pillTones: Record<PillTone, string> = {
-  good: 'bg-primary/10 text-primary',
+  good: 'bg-success/15 text-foreground',
   bad: 'bg-destructive/10 text-destructive',
-  warn: 'bg-chart-4/15 text-foreground',
+  warn: 'bg-warning/25 text-foreground',
   muted: 'bg-muted text-muted-foreground',
 }
+// Coloured dot so health reads at a glance; the label keeps foreground text for contrast.
+const dotTones: Record<PillTone, string> = { good: 'bg-success', bad: 'bg-current', warn: 'bg-warning-foreground dark:bg-warning', muted: 'bg-current' }
 
 function Pill({ tone, children, testId }: { tone: PillTone; children: ReactNode; testId?: string }) {
   return (
@@ -167,7 +169,7 @@ function Pill({ tone, children, testId }: { tone: PillTone; children: ReactNode;
       data-tone={tone}
       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${pillTones[tone]}`}
     >
-      <span className="size-1.5 rounded-full bg-current" aria-hidden />
+      <span className={`size-1.5 rounded-full ${dotTones[tone]}`} aria-hidden />
       {children}
     </span>
   )
@@ -339,14 +341,14 @@ function QueuesCard({ queues }: { queues: QueueStats[] | undefined }) {
           <Skeleton className="h-4 w-2/3 rounded-full" />
         </div>
       ) : queues.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl bg-muted px-6 py-10 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-2xl bg-card-inner text-card-foreground shadow-xs dark:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] dark:inset-ring dark:inset-ring-white/6 px-6 py-10 text-center">
           <h3 className="text-sm font-semibold">No queues yet</h3>
           <p className="max-w-md text-sm text-balance text-muted-foreground">
             Waiting, active and failed jobs per queue show here once the comment moderation pipeline is running.
           </p>
         </div>
       ) : (
-        <div className="-mx-4 overflow-x-auto md:-mx-5">
+        <div className="overflow-x-auto rounded-2xl bg-card-inner text-card-foreground shadow-xs dark:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] dark:inset-ring dark:inset-ring-white/6">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left text-xs text-muted-foreground">
@@ -407,7 +409,7 @@ function AiUsageCard({ ai }: { ai: AiUsageReport | null | undefined }) {
       aside={
         ai ? (
           <Tabs value={windowKey} onValueChange={(v) => setWindowKey(v === 'last7Days' ? 'last7Days' : 'today')}>
-            <TabsList aria-label="AI usage window" className="rounded-full">
+            <TabsList aria-label="AI usage window" className="rounded-full bg-(--glass-fill-soft) inset-shadow-[0_1px_0_0_var(--glass-soft-top)] inset-ring inset-ring-(--glass-edge-soft) dark:bg-(--glass-fill-soft)">
               {(['today', 'last7Days'] as const).map((key) => (
                 <TabsTrigger key={key} value={key} className="rounded-full px-3">
                   {aiWindowLabels[key]}
@@ -423,7 +425,7 @@ function AiUsageCard({ ai }: { ai: AiUsageReport | null | undefined }) {
       {ai === undefined ? (
         <FactSkeletons count={6} />
       ) : ai === null ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl bg-muted px-6 py-10 text-center" data-testid="ai-unavailable">
+        <div className="flex flex-col items-center gap-2 rounded-2xl bg-card-inner text-card-foreground shadow-xs dark:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] dark:inset-ring dark:inset-ring-white/6 px-6 py-10 text-center" data-testid="ai-unavailable">
           <h3 className="text-sm font-semibold">AI usage unavailable</h3>
           <p className="max-w-md text-sm text-balance text-muted-foreground">
             The usage numbers couldn't be read just now. The rest of the system check is unaffected; it tries
@@ -446,7 +448,7 @@ function AiWindowView({ window: w, rate }: { window: AiUsageWindow; rate: number
         {formatRangeLabel(w.from, w.to)} · Dhaka time
       </p>
       {t.calls === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl bg-muted px-6 py-10 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-2xl bg-card-inner text-card-foreground shadow-xs dark:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] dark:inset-ring dark:inset-ring-white/6 px-6 py-10 text-center">
           <h3 className="text-sm font-semibold">No AI calls yet</h3>
           <p className="max-w-md text-sm text-balance text-muted-foreground">
             Classification calls, tokens and cost show here once moderation runs on connected pages.
@@ -487,7 +489,7 @@ function AiWindowView({ window: w, rate }: { window: AiUsageWindow; rate: number
             <p
               role="note"
               data-testid="ai-unpriced"
-              className="rounded-2xl bg-chart-4/15 px-4 py-2.5 text-xs text-foreground"
+              className="rounded-2xl bg-warning/20 px-4 py-2.5 text-xs text-foreground"
             >
               The cost total leaves out {t.unpricedModels} {t.unpricedModels === 1 ? 'model' : 'models'} without a
               list price (shown as n/a below).
@@ -511,7 +513,7 @@ function AiWindowView({ window: w, rate }: { window: AiUsageWindow; rate: number
             )}
           </div>
 
-          <div className="-mx-4 overflow-x-auto md:-mx-5">
+          <div className="overflow-x-auto rounded-2xl bg-card-inner text-card-foreground shadow-xs dark:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] dark:inset-ring dark:inset-ring-white/6">
             <table className="w-full text-sm" aria-label="AI usage per provider and model">
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">
@@ -587,7 +589,7 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-3 rounded-3xl bg-card px-6 py-16 text-center"
+      className="flex flex-col items-center gap-3 glass rounded-3xl px-6 py-16 text-center"
     >
       <h2 className="text-base font-semibold">Couldn't load system health</h2>
       <p className="max-w-md text-sm text-muted-foreground">{message}</p>
