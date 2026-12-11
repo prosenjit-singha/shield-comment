@@ -8,15 +8,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "bg-primary bg-cta bg-clip-border text-primary-foreground hover:brightness-105",
         outline:
-          "border-input bg-transparent hover:border-primary/50 hover:bg-primary/10 hover:text-primary aria-expanded:border-primary/50 aria-expanded:bg-primary/10 aria-expanded:text-primary",
+          "border-input bg-card text-card-foreground shadow-xs hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:inset-shadow-[0_1px_0_0_var(--glass-soft-top)] dark:hover:bg-input/50",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:ring-destructive dark:bg-destructive/20 dark:hover:bg-destructive/30",
+        glass: "glass-soft text-(--glass-icon) hover:bg-(--glass-fill) hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

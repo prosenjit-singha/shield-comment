@@ -29,7 +29,7 @@ export function AppSidebar({ user }: { user: { name: string; email: string } }) 
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
               <Link to="/admin/dashboard" onClick={() => isMobile && setOpenMobile(false)}>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary bg-cta text-primary-foreground">
                   <ShieldCheck className="size-4" aria-hidden />
                 </span>
                 <span className="grid min-w-0 flex-1 leading-tight">
@@ -56,15 +56,16 @@ export function AppSidebar({ user }: { user: { name: string; email: string } }) 
                         asChild
                         isActive={isActive}
                         tooltip={item.label}
-                       
+                        // Active = opaque pill with a glowing label, as in the client sidebar.
+                        className="data-[active=true]:nav-active-tint data-[active=true]:bg-card data-[active=true]:shadow-xs dark:data-[active=true]:bg-input/30 dark:data-[active=true]:inset-shadow-[0_1px_0_0_var(--glass-soft-top)]"
                       >
                         <Link
                           to={item.to}
                           aria-current={isActive ? 'page' : undefined}
                           onClick={() => isMobile && setOpenMobile(false)}
                         >
-                          <item.icon aria-hidden />
-                          <span>{item.label}</span>
+                          <item.icon aria-hidden className={isActive ? 'nav-glow-icon' : undefined} />
+                          <span className={isActive ? 'nav-glow-text' : undefined}>{item.label}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>

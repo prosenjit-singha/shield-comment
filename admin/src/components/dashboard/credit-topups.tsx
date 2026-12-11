@@ -51,8 +51,8 @@ export function CreditTopups() {
   const items = query.data?.items
 
   return (
-    <section aria-label="Credit top-ups" className="min-w-0 rounded-3xl bg-card">
-      <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-3">
+    <section aria-label="Credit top-ups" className="glass min-w-0 rounded-3xl p-2">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-3 pt-3 pb-4">
         <div>
           <h2 className="text-base font-semibold">Credit top-ups</h2>
           <p className="text-sm text-muted-foreground">Neon AI credit you bought, as entered here.</p>
@@ -65,16 +65,16 @@ export function CreditTopups() {
       {query.isError ? (
         <BlockError title="Couldn’t load the top-ups" error={query.error} onRetry={() => void query.refetch()} />
       ) : items && items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 border-t px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-12 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Wallet className="size-6" aria-hidden />
           </span>
           <p className="text-sm text-muted-foreground">No top-ups yet. Add the credit you bought on Neon.</p>
         </div>
       ) : (
-        <div className="min-w-0 border-t">
+        <div className="min-w-0 overflow-hidden rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card">
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-muted">
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-5">Date</TableHead>
                 <TableHead>Amount</TableHead>

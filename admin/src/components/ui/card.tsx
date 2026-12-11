@@ -1,17 +1,32 @@
 import * as React from "react"
 import { cn } from "cn"
 
+// Same surfaces as the client app (.claude/skills/dashboard-design/design.md):
+// solid = standalone opaque card · glass = translucent section on the page · inner = item inside a glass section · dark = feature panel
+const cardVariants = {
+  solid: "bg-card text-card-foreground dark:inset-ring dark:inset-ring-white/6",
+  glass: "glass text-card-foreground",
+  inner: "bg-card-inner text-card-foreground shadow-xs dark:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] dark:inset-ring dark:inset-ring-white/6",
+  dark: "panel-dark",
+}
+
 function Card({
   className,
   size = "default",
+  variant = "solid",
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: React.ComponentProps<"div"> & {
+  size?: "default" | "sm"
+  variant?: keyof typeof cardVariants
+}) {
   return (
     <div
       data-slot="card"
       data-size={size}
+      data-variant={variant}
       className={cn(
-        "group/card flex flex-col gap-4 overflow-hidden rounded-[calc(var(--card-spacing)+var(--radius-2xl))] bg-card py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(5)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:[--card-spacing:--spacing(4)] data-[size=sm]:has-data-[slot=card-footer]:pb-0",
+        "group/card flex flex-col gap-4 overflow-hidden rounded-[calc(var(--card-spacing)+var(--radius-2xl))] py-(--card-spacing) text-sm [--card-spacing:--spacing(5)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:[--card-spacing:--spacing(4)] data-[size=sm]:has-data-[slot=card-footer]:pb-0",
+        cardVariants[variant],
         className
       )}
       {...props}

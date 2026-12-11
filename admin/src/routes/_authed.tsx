@@ -43,13 +43,14 @@ function AuthedLayout() {
       <SidebarProvider
         open={!collapsed}
         onOpenChange={(open) => setCollapsed(!open)}
-        className="bg-muted dark:bg-background"
+        className="bg-transparent"
       >
         <AppSidebar user={session.user} />
-        <SidebarInset className="min-w-0 bg-muted dark:bg-background">
-          <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-muted/85 px-4 backdrop-blur dark:bg-background/80 md:px-6">
-            <SidebarTrigger className="-ml-1" />
-            <span className="truncate text-sm font-medium">{section ?? 'Admin'}</span>
+        {/* Transparent so the body's --page gradient shows through, as in the client app. */}
+        <SidebarInset className="min-w-0 bg-transparent">
+          <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 px-4 backdrop-blur-xl md:px-6">
+            <SidebarTrigger variant="glass" className="-ml-1 size-10" />
+            <span className="truncate text-sm font-medium text-muted-foreground">{section ?? 'Admin'}</span>
           </header>
           {/* SidebarInset is the <main> landmark. */}
           <div className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-10 md:px-6">

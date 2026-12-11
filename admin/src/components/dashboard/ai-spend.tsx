@@ -35,7 +35,7 @@ export function BlockError({ title, error, onRetry }: { title: string; error: Er
 
 function SpendCard({ label, value, caption, tone }: { label: string; value: string; caption: string; tone?: string }) {
   return (
-    <section aria-label={label} className="flex min-w-0 flex-col gap-2 rounded-3xl bg-card p-5">
+    <section aria-label={label} className="glass flex min-w-0 flex-col gap-2 rounded-3xl p-5">
       <h3 className="truncate text-sm text-muted-foreground">{label}</h3>
       <p className={`truncate text-2xl font-semibold tracking-tight tabular-nums ${tone ?? ''}`}>{value}</p>
       <p className="text-xs text-muted-foreground">{caption}</p>
@@ -50,7 +50,7 @@ export function AiSpendCards() {
 
   if (query.isError) {
     return (
-      <div className="rounded-3xl bg-card">
+      <div className="glass rounded-3xl">
         <BlockError title="Couldn’t load AI spend" error={query.error} onRetry={() => void query.refetch()} />
       </div>
     )
@@ -103,24 +103,24 @@ export function RecentAnalyses() {
   const items = query.data?.items
 
   return (
-    <section aria-label="Recent AI analyses" className="min-w-0 rounded-3xl bg-card">
-      <div className="px-5 pt-5 pb-3">
+    <section aria-label="Recent AI analyses" className="glass min-w-0 rounded-3xl p-2">
+      <div className="px-3 pt-3 pb-4">
         <h2 className="text-base font-semibold">Recent AI analyses</h2>
         <p className="text-sm text-muted-foreground">Last 20 comments the AI judged, all clients. Bangladesh time.</p>
       </div>
       {query.isError ? (
         <BlockError title="Couldn’t load the analyses" error={query.error} onRetry={() => void query.refetch()} />
       ) : items && items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 border-t px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-12 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Bot className="size-6" aria-hidden />
           </span>
           <p className="text-sm text-muted-foreground">No comments analyzed yet.</p>
         </div>
       ) : (
-        <div className="min-w-0 border-t">
+        <div className="min-w-0 overflow-hidden rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card">
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-muted">
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-5">Time</TableHead>
                 <TableHead>Client</TableHead>

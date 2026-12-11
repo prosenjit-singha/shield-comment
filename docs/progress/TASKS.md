@@ -556,8 +556,17 @@ User request 2026-11-29: the `/pages` AI analysis levels follow the plan (Starte
 | TT-GATE | All TT rows ✅, backend + client + admin suites green, Facebook Page live test re-run unchanged. | ➖ dropped | |
 | TT-DROP | Drop TikTok: no ad-comment webhook, Meta only (user). | ✅ | Done 2026-12-02. Docs only. Plan kept as research; TT-T0…T9 + TT-GATE set to ➖ dropped. |
 | UI-AUTH | Client auth redesign (user): `AuthScreen` = rounded glass frame over React Bits **GhostFibers** (`src/components/ghost-fibers/`, verbatim JS + CSS + `.d.ts`; glow on dark, ink `lightMode` on light), brand + per-screen `aside` copy left, glass form card right, language pill + legal links bottom-left. | ✅ | Done 2026-12-02. All 7 auth screens pass their own `aside`. |
+| UI-ADM1 | Admin glass theme, page 1 (user): admin matches the client glass look. `globals.css` takes the client colours, `--page` gradient, glass/panel tokens and `glass`, `glass-soft`, `bg-cta`, `page-title`, `nav-*` utilities (admin radius scale kept). `Card` gets `variant` (`solid` default · `glass` · `inner` · `dark`); `Button` default = CTA gradient, `outline` = opaque pill, new `glass`; `Input` opaque `bg-card` pill. Shell: transparent inset, blurred header, glass floating sidebar with glowing active pill, gradient `PageHeader` title (all pages). Dashboard: KPIs = `panel-dark` hero with `panel-tile`s, charts / AI spend = glass, tables = glass section (`p-2`) → `bg-card` shell (`rounded-[calc(var(--radius-3xl)-0.5rem)]`) with `bg-muted` header. | ✅ 2026-12-11 | Checked at 1440px light + dark (Vite dev + mocked API). |
+| UI-ADM2 | Admin glass theme: Clients page (same recipe as UI-ADM1). | ⬜ | |
+| UI-ADM3 | Admin glass theme: Billing page. | ⬜ | |
+| UI-ADM4 | Admin glass theme: Promotions page. | ⬜ | |
+| UI-ADM5 | Admin glass theme: Tickets page. | ⬜ | |
+| UI-ADM6 | Admin glass theme: System page. | ⬜ | |
+| UI-ADM7 | Admin glass theme: Settings page. | ⬜ | |
+| UI-ADM8 | Admin glass theme: Login page + dialogs/sheets pass. | ⬜ | |
 
 ## Verification log
+- 2026-12-11 admin UI-ADM1 (glass theme, dashboard): `npx tsc -b` ✅ · `npx oxlint` ✅ (4 existing fast-refresh warnings) · `npx vitest run` 466/466 ✅ · Playwright screenshots of `/admin/dashboard` at 1440px, light + dark, API mocked with the test fixtures.
 - 2026-12-07 client + admin staging deploy (landing redesign, UI-AUTH blur fix, input placeholders): client tsc ✅ · test 1165/1165 · admin tsc ✅ · test 466/466 · no backend change, no migrations (api stays v8) · app v10 `deployment-01M97X4VX8ATXHBMMQE98F1J4V`, admin v4 `deployment-01M97XENHW357FRMJ1X5YP23AT` (rollback: app v9 `deployment-01M8W1APZFGB4WKVXH1BBXRQJF`, admin v3 `deployment-01M8M9FEJCYJPRDMB7VJYAMDW1`) · 1st client push timed out at the Fly registry, retry OK · health 200 ×3 before + after · `/`, `/bn`, `/login`, `/admin/login` 200 · landing + admin login opened in the browser: no console errors · smoke not run
 - 2026-12-07 IL plan rewrite: docs only · Instagram Login → Unified Login · rows IL-T0…T7 + IL-GATE · open IL-D6, IL-D7
 - 2026-12-02 UI-AUTH: client `tsc` ✅ · `npx vitest run` 1147/1147 (register legal-link test scoped to the form: footer now repeats the links) · Docker client rebuilt · built-in browser `/login` 1024 px dark + light, `/register` 375 px light: layout as the reference, no horizontal scroll.

@@ -67,7 +67,7 @@ export function ChartCard({
   return (
     <section
       aria-label={title}
-      className={`flex min-w-0 flex-col gap-4 rounded-3xl bg-card p-4 md:p-6 ${className ?? ''}`}
+      className={`flex min-w-0 flex-col gap-4 glass rounded-3xl p-4 md:p-6 ${className ?? ''}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-col gap-0.5">

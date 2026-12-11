@@ -64,7 +64,7 @@ function DashboardPage() {
                 <span data-testid="resolved-range">
                   {formatRangeLabel(data.from, data.to)} · Dhaka time
                 </span>
-                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium ring-1 ring-border">
+                <span className="glass-soft rounded-full px-2.5 py-0.5 text-xs font-medium text-foreground">
                   {data.granularity === 'day' ? 'Daily' : 'Monthly'}
                 </span>
               </>
@@ -88,7 +88,7 @@ function DashboardPage() {
       {/* D25/D26: own queries, so an AI failure never hides the stats above (and vice versa). */}
       <section aria-labelledby="ai-spend-heading" className="flex flex-col gap-4">
         <div>
-          <h2 id="ai-spend-heading" className="text-lg font-semibold tracking-tight">
+          <h2 id="ai-spend-heading" className="text-xl font-semibold tracking-tight">
             AI spend
           </h2>
           <p className="text-sm text-muted-foreground">Neon AI Gateway credit and what the AI decided, all time.</p>
@@ -114,7 +114,7 @@ function DashboardError({
   return (
     <section
       role="alert"
-      className="flex flex-col items-center gap-3 rounded-3xl bg-card px-6 py-16 text-center"
+      className="glass flex flex-col items-center gap-3 rounded-3xl px-6 py-16 text-center"
     >
       <span className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
         <TriangleAlert className="size-6" aria-hidden />

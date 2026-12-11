@@ -54,7 +54,10 @@ export function RangePicker({
           onChange(presetSearch(value as DashboardPreset))
         }}
       >
-        <TabsList aria-label="Date range" className="rounded-full">
+        <TabsList
+          aria-label="Date range"
+          className="rounded-full bg-(--glass-fill-soft) inset-shadow-[0_1px_0_0_var(--glass-soft-top)] inset-ring inset-ring-(--glass-edge-soft) dark:bg-(--glass-fill-soft)"
+        >
           {DASHBOARD_PRESETS.map((preset) => (
             <TabsTrigger
               key={preset}
