@@ -74,7 +74,7 @@ export function TicketThread({ id, me }: { id: string; me: TicketPerson }) {
   if (query.isError) {
     const missing = query.error instanceof ApiError && query.error.status === 404
     return (
-      <div role="alert" className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+      <div role="alert" className="flex flex-1 flex-col items-center justify-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-16 text-center">
         <h2 className="text-base font-semibold">
           {missing ? 'This ticket no longer exists' : "Couldn't load this ticket"}
         </h2>
@@ -107,7 +107,7 @@ export function TicketThread({ id, me }: { id: string; me: TicketPerson }) {
 /** Shown in the right pane on wide screens while no ticket is open. */
 export function NoTicketSelected() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-16 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
         <MessagesSquare className="size-6" aria-hidden />
       </span>
@@ -134,7 +134,7 @@ function ThreadHeader({ ticket }: { ticket: Thread }) {
   const { plan } = ticket.workspace
   const { role } = ticket.requester
   return (
-    <header className="flex flex-col gap-3 border-b p-4 md:p-5">
+    <header className="flex flex-col gap-3 p-2 pb-3 md:p-3 md:pb-3">
       <div className="lg:hidden">
         <Button variant="ghost" size="sm" asChild className="-ml-2">
           <Link from="/admin/tickets" to="/admin/tickets" search={(prev) => ({ ...prev, ticket: undefined })}>
@@ -223,7 +223,7 @@ function MessageList({ messages }: { messages: TicketMessage[] }) {
 
   if (count === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center px-6 py-12 text-center text-sm text-muted-foreground">
+      <div className="flex flex-1 items-center justify-center rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-12 text-center text-sm text-muted-foreground">
         No messages yet. Write the first reply below.
       </div>
     )
@@ -233,7 +233,7 @@ function MessageList({ messages }: { messages: TicketMessage[] }) {
     <ol
       ref={scroller}
       aria-label="Messages"
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-5"
+      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card p-4 md:p-5"
     >
       {messages.map((message) => (
         <MessageItem key={message.id} message={message} />
@@ -267,7 +267,7 @@ function MessageItem({ message }: { message: TicketMessage }) {
             ? 'border border-dashed border-chart-4 bg-chart-4/10 text-foreground'
             : fromAdmin
               ? 'bg-primary text-primary-foreground'
-              : 'border bg-muted text-foreground',
+              : 'bg-muted text-foreground',
           sending && 'opacity-70',
         )}
       >
@@ -413,7 +413,7 @@ function ReplyBox({ ticket, me }: { ticket: Thread; me: TicketPerson }) {
       : 'The client sees this reply. The status stays the same.'
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-2 border-t p-3 md:p-4">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-2 p-2 pt-3 md:p-3 md:pt-3">
       <Label htmlFor={fieldId} className="sr-only">
         {internal ? 'Internal note' : 'Reply'}
       </Label>
@@ -427,7 +427,7 @@ function ReplyBox({ ticket, me }: { ticket: Thread; me: TicketPerson }) {
         aria-describedby={`${fieldId}-hint`}
         rows={3}
         className={cn(
-          'max-h-48 min-h-20 resize-none',
+          'max-h-48 min-h-20 resize-none bg-card dark:bg-card',
           internal && 'border-dashed border-chart-4 bg-chart-4/5 dark:bg-chart-4/5',
         )}
       />
@@ -521,7 +521,7 @@ function ReplyBox({ ticket, me }: { ticket: Thread; me: TicketPerson }) {
 function ThreadSkeleton() {
   return (
     <div className="flex flex-1 flex-col" aria-busy="true" aria-label="Loading ticket">
-      <div className="flex flex-col gap-2 border-b p-5">
+      <div className="flex flex-col gap-2 p-3">
         <Skeleton className="h-5 w-2/3 rounded-full" />
         <Skeleton className="h-4 w-1/2 rounded-full" />
         <div className="flex gap-1.5">
@@ -529,7 +529,7 @@ function ThreadSkeleton() {
           <Skeleton className="h-5 w-16 rounded-full" />
         </div>
       </div>
-      <div className="flex flex-1 flex-col gap-4 p-5">
+      <div className="flex flex-1 flex-col gap-4 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card p-5">
         <Skeleton className="h-16 w-3/5 rounded-2xl" />
         <Skeleton className="h-12 w-1/2 self-end rounded-2xl" />
         <Skeleton className="h-20 w-3/5 rounded-2xl" />

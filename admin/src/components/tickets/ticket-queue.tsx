@@ -47,6 +47,9 @@ import {
   type TicketsSearch,
 } from '@/lib/admin-tickets'
 
+const glassTabs =
+  'rounded-full bg-(--glass-fill-soft) inset-shadow-[0_1px_0_0_var(--glass-soft-top)] inset-ring inset-ring-(--glass-edge-soft) dark:bg-(--glass-fill-soft)'
+
 export type FilterPatch = Partial<Pick<TicketsSearch, 'status' | 'priority' | 'category' | 'q'>>
 
 /** Left pane: filters, the ticket list (newest first) and pagination. */
@@ -72,12 +75,12 @@ export function TicketQueue({
   return (
     <section
       aria-label="Ticket queue"
-      className={cn('flex min-h-0 min-w-0 flex-col overflow-hidden rounded-3xl bg-card', className)}
+      className={cn('glass flex min-h-0 min-w-0 flex-col rounded-3xl p-2', className)}
     >
       <QueueFilters search={search} setFilters={setFilters} hasFilters={hasFilters} onClear={clearFilters} />
 
       {query.isError && !data ? (
-        <div role="alert" className="flex flex-col items-center gap-3 border-t px-6 py-12 text-center">
+        <div role="alert" className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-12 text-center">
           <h2 className="text-base font-semibold">Couldn't load tickets</h2>
           <p className="max-w-xs text-sm text-muted-foreground">{query.error.message}</p>
           <Button variant="outline" onClick={() => void query.refetch()}>
@@ -91,7 +94,7 @@ export function TicketQueue({
         <ul
           aria-label="Tickets"
           aria-busy={query.isFetching && query.isPlaceholderData ? true : undefined}
-          className="min-h-0 flex-1 divide-y overflow-y-auto border-t transition-opacity aria-busy:opacity-60"
+          className="min-h-0 flex-1 divide-y overflow-y-auto rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card transition-opacity aria-busy:opacity-60"
         >
           {data
             ? data.items.map((ticket) => (
@@ -127,7 +130,7 @@ function QueueFilters({
   onClear: () => void
 }) {
   return (
-    <div className="flex flex-col gap-3 p-3 md:p-4">
+    <div className="flex flex-col gap-3 p-2 pb-3 md:p-3 md:pb-3">
       <SearchInput
         value={search.q ?? ''}
         onSearch={(q) => setFilters({ q: q || undefined })}
@@ -142,7 +145,7 @@ function QueueFilters({
           setFilters({ status: value === 'ALL' ? undefined : (value as TicketStatus) })
         }
       >
-        <TabsList aria-label="Status" className="grid w-full grid-cols-4 rounded-full">
+        <TabsList aria-label="Status" className={cn(glassTabs, 'grid w-full grid-cols-4')}>
           <TabsTrigger value="ALL" className="rounded-full px-2 text-xs">
             All
           </TabsTrigger>
@@ -237,11 +240,11 @@ function QueueRow({ ticket, selected }: { ticket: TicketListItem; selected: bool
         // Link marks the open ticket's row `aria-current="page"` (its search matches the URL).
         className={cn(
           'flex flex-col gap-1.5 px-4 py-3 outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
-          selected && 'bg-primary/5 shadow-[inset_3px_0_0_var(--primary)] hover:bg-primary/10',
+          selected && 'bg-primary/5 hover:bg-primary/10',
         )}
       >
         <div className="flex items-baseline justify-between gap-3">
-          <span className="truncate text-sm font-medium" title={ticket.subject}>
+          <span className={cn('truncate text-sm font-medium', selected && 'text-primary')} title={ticket.subject}>
             {ticket.subject}
           </span>
           <time
@@ -293,7 +296,7 @@ function QueueRowSkeleton() {
 function QueueEmpty({ filtered, onClear }: { filtered: boolean; onClear: () => void }) {
   const Icon = filtered ? SearchX : Inbox
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 border-t px-6 py-12 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-12 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Icon className="size-6" aria-hidden />
       </span>
@@ -331,7 +334,7 @@ function QueuePagination({
 }) {
   const first = shown > 0 ? skip + 1 : 0
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-3 border-t px-4 py-2.5">
+    <nav aria-label="Pagination" className="flex items-center justify-between gap-3 px-2 pt-2 pb-1 md:px-3">
       <p className="text-xs text-muted-foreground">
         {first}–{skip + shown} of {total} {total === 1 ? 'ticket' : 'tickets'}
       </p>
