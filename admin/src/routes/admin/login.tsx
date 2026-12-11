@@ -112,10 +112,10 @@ function LoginPage() {
   const badCredentials = signIn.error?.kind === 'invalid-credentials'
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-muted p-4 sm:p-6 dark:bg-background">
-      <Card className="w-full max-w-sm gap-6 [--card-spacing:--spacing(6)]">
+    <main className="flex min-h-svh items-center justify-center p-4 sm:p-6">
+      <Card variant="glass" className="w-full max-w-sm gap-6 [--card-spacing:--spacing(6)]">
         <CardHeader className="justify-items-center gap-2 text-center">
-          <span className="mb-1 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <span className="mb-1 flex size-12 items-center justify-center rounded-full bg-primary bg-cta text-primary-foreground">
             <ShieldCheck className="size-6" aria-hidden />
           </span>
           <CardTitle className="text-xl font-semibold">ShieldComment BD Admin</CardTitle>

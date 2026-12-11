@@ -39,7 +39,7 @@ function SheetOverlay({
       data-slot="sheet-overlay"
       transition={{ duration: 0.2, ease: "easeOut" }}
       className={cn(
-        "fixed inset-0 z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-sm",
+        "fixed inset-0 z-50 bg-black/30 supports-backdrop-filter:backdrop-blur-sm dark:bg-black/55",
         className
       )}
       {...props}
@@ -66,7 +66,7 @@ function SheetContent({
         transition={{ duration: 0.25, ease: IOS_EASE }}
         exitTransition={{ duration: 0.2, ease: IOS_EASE }}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 border-border bg-popover bg-clip-padding text-sm text-popover-foreground shadow-[0_12px_40px_rgb(0_0_0/0.16)] outline-none data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+          "fixed z-50 flex flex-col gap-4 border-border-solid bg-popover bg-clip-padding text-sm text-popover-foreground shadow-[0_0_48px_-16px_var(--glass-shade)] outline-none dark:border-white/6 dark:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
           className
         )}
         {...props}
