@@ -34,8 +34,8 @@ export function PlanAuditHistory({ plans }: { plans: readonly AdminPlan[] }) {
   }
 
   return (
-    <section aria-labelledby="plan-audit-title" className="flex min-w-0 flex-col overflow-hidden rounded-3xl bg-card">
-      <div className="flex flex-col gap-3 p-4 md:p-5">
+    <section aria-labelledby="plan-audit-title" className="glass flex min-w-0 flex-col rounded-3xl p-2">
+      <div className="flex flex-col gap-3 p-2 pb-3 md:p-3 md:pb-3">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
           <h2 id="plan-audit-title" className="text-base font-semibold">
             Change history
@@ -59,7 +59,7 @@ export function PlanAuditHistory({ plans }: { plans: readonly AdminPlan[] }) {
       {query.isError && !data ? (
         <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />
       ) : !data ? (
-        <ol aria-busy="true" aria-label="Loading change history" className="flex flex-col">
+        <ol aria-busy="true" aria-label="Loading change history" className="flex flex-col divide-y overflow-hidden rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card">
           {Array.from({ length: 3 }, (_, i) => (
             <EntrySkeleton key={i} />
           ))}
@@ -70,7 +70,7 @@ export function PlanAuditHistory({ plans }: { plans: readonly AdminPlan[] }) {
         <ol
           aria-label="Plan changes"
           aria-busy={query.isFetching && query.isPlaceholderData ? true : undefined}
-          className="flex flex-col transition-opacity aria-busy:opacity-60"
+          className="flex flex-col divide-y overflow-hidden rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card transition-opacity aria-busy:opacity-60"
         >
           {data.items.map((entry) => (
             <AuditEntry key={entry.id} entry={entry} />
@@ -103,7 +103,7 @@ function FilterPill({ pressed, onClick, children }: { pressed: boolean; onClick:
 function AuditEntry({ entry }: { entry: PlanAuditEntry }) {
   const who = entry.admin.name.trim() || entry.admin.email
   return (
-    <li data-testid="audit-entry" className="flex min-w-0 flex-col gap-3 border-t px-4 py-4 md:px-5">
+    <li data-testid="audit-entry" className="flex min-w-0 flex-col gap-3 px-4 py-4 md:px-5">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
@@ -155,7 +155,7 @@ function AuditEntry({ entry }: { entry: PlanAuditEntry }) {
 
 function EntrySkeleton() {
   return (
-    <li data-testid="audit-skeleton" className="flex flex-col gap-3 border-t px-4 py-4 md:px-5" aria-hidden>
+    <li data-testid="audit-skeleton" className="flex flex-col gap-3 px-4 py-4 md:px-5" aria-hidden>
       <div className="flex items-center justify-between gap-3">
         <Skeleton className="h-5 w-64 max-w-full rounded-full" />
         <Skeleton className="h-4 w-28 rounded-full" />
@@ -177,7 +177,7 @@ function EmptyState({
 }) {
   const pastEnd = page > 1
   return (
-    <div className="flex flex-col items-center gap-3 border-t px-6 py-12 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-12 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
         <History className="size-6" aria-hidden />
       </span>
@@ -200,7 +200,7 @@ function EmptyState({
 
 function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 border-t px-6 py-12 text-center">
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-12 text-center">
       <h3 className="text-base font-semibold">Couldn't load the change history</h3>
       <p className="max-w-md text-sm text-muted-foreground">{message}</p>
       <Button variant="outline" onClick={onRetry}>
@@ -227,7 +227,7 @@ function Pagination({
   onPage: (page: number) => void
 }) {
   return (
-    <nav aria-label="Change history pages" className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 md:px-5">
+    <nav aria-label="Change history pages" className="flex flex-wrap items-center justify-between gap-3 px-2 pt-3 pb-1 md:px-3">
       <p className="text-sm text-muted-foreground">
         {skip + 1}–{skip + shown} of {total} {total === 1 ? 'change' : 'changes'}
       </p>

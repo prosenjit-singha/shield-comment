@@ -89,7 +89,7 @@ export function AiProviderCard({
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <section aria-labelledby="ai-provider-title" className="flex min-w-0 flex-col rounded-3xl bg-card">
+    <section aria-labelledby="ai-provider-title" className="glass flex min-w-0 flex-col rounded-3xl">
       <div className="p-4 md:p-5">
         <CardTitle />
       </div>
@@ -201,7 +201,7 @@ function AiProviderForm({
       aria-labelledby="ai-provider-title"
       data-testid="ai-provider-card"
       data-dirty={dirty || undefined}
-      className="flex min-w-0 flex-col rounded-3xl bg-card"
+      className="glass flex min-w-0 flex-col rounded-3xl"
     >
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
         <fieldset disabled={save.isPending} className="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-5">
@@ -386,7 +386,7 @@ function Notice({ testId, tone, children }: { testId: string; tone: 'warning' | 
     <p
       data-testid={testId}
       className={`flex items-start gap-2 rounded-2xl px-3 py-2.5 text-sm ${
-        tone === 'warning' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'
+        tone === 'warning' ? 'bg-destructive/10 text-destructive' : 'bg-card-inner shadow-xs dark:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] dark:inset-ring dark:inset-ring-white/6 text-muted-foreground'
       }`}
     >
       <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -419,7 +419,7 @@ function ModelSelect({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-describedby={`${id}-hint`}
-        className="h-9 w-full min-w-0 truncate rounded-full border border-input bg-background px-4 text-sm outline-none transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-40 dark:border-transparent dark:bg-muted dark:focus-visible:border-ring"
+        className="h-9 w-full min-w-0 truncate rounded-full border border-input bg-card shadow-xs px-4 text-sm outline-none transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-40 dark:border-input dark:bg-input/30 dark:inset-shadow-[0_1px_0_0_var(--glass-soft-top)] dark:focus-visible:border-ring"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -456,7 +456,7 @@ function KeyRow({
   const status = settings.providers.neon
   const label = aiProviderLabels.neon
   return (
-    <div data-testid="ai-key-neon" className="flex min-w-0 flex-col gap-2 rounded-2xl bg-muted/50 p-3">
+    <div data-testid="ai-key-neon" className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card-inner text-card-foreground shadow-xs dark:inset-shadow-[0_1px_0_0_var(--glass-edge-top)] dark:inset-ring dark:inset-ring-white/6 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <Label htmlFor={id}>{label} API key</Label>
         <span data-testid="key-status" className="text-xs text-muted-foreground tabular-nums">

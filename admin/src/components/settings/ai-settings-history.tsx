@@ -25,8 +25,8 @@ export function AiSettingsHistory() {
   const empty = data !== undefined && data.items.length === 0
 
   return (
-    <section aria-labelledby="ai-audit-title" className="flex min-w-0 flex-col overflow-hidden rounded-3xl bg-card">
-      <div className="flex flex-col gap-1 p-4 sm:flex-row sm:items-baseline sm:justify-between md:p-5">
+    <section aria-labelledby="ai-audit-title" className="glass flex min-w-0 flex-col rounded-3xl p-2">
+      <div className="flex flex-col gap-1 p-2 pb-3 sm:flex-row sm:items-baseline sm:justify-between md:p-3 md:pb-3">
         <h2 id="ai-audit-title" className="text-base font-semibold">
           AI settings history
         </h2>
@@ -34,7 +34,7 @@ export function AiSettingsHistory() {
       </div>
 
       {query.isError && !data ? (
-        <div role="alert" className="flex flex-col items-center gap-3 border-t px-6 py-12 text-center">
+        <div role="alert" className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-12 text-center">
           <h3 className="text-base font-semibold">Couldn't load the AI settings history</h3>
           <p className="max-w-md text-sm text-muted-foreground">{query.error.message}</p>
           <Button variant="outline" onClick={() => void query.refetch()}>
@@ -43,16 +43,16 @@ export function AiSettingsHistory() {
           </Button>
         </div>
       ) : !data ? (
-        <ol aria-busy="true" aria-label="Loading AI settings history" className="flex flex-col">
+        <ol aria-busy="true" aria-label="Loading AI settings history" className="flex flex-col divide-y overflow-hidden rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card">
           {Array.from({ length: 3 }, (_, i) => (
-            <li key={i} data-testid="ai-audit-skeleton" className="flex items-center justify-between gap-3 border-t px-4 py-4 md:px-5" aria-hidden>
+            <li key={i} data-testid="ai-audit-skeleton" className="flex items-center justify-between gap-3 px-4 py-4 md:px-5" aria-hidden>
               <Skeleton className="h-5 w-72 max-w-full rounded-full" />
               <Skeleton className="h-4 w-28 rounded-full" />
             </li>
           ))}
         </ol>
       ) : empty ? (
-        <div className="flex flex-col items-center gap-3 border-t px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-12 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <History className="size-6" aria-hidden />
           </span>
@@ -72,7 +72,7 @@ export function AiSettingsHistory() {
         <ol
           aria-label="AI settings changes"
           aria-busy={query.isFetching && query.isPlaceholderData ? true : undefined}
-          className="flex flex-col transition-opacity aria-busy:opacity-60"
+          className="flex flex-col divide-y overflow-hidden rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card transition-opacity aria-busy:opacity-60"
         >
           {data.items.map((entry) => (
             <AuditRow key={entry.id} entry={entry} />
@@ -83,7 +83,7 @@ export function AiSettingsHistory() {
       {data && data.total > 0 && !empty && (
         <nav
           aria-label="AI settings history pages"
-          className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 md:px-5"
+          className="flex flex-wrap items-center justify-between gap-3 px-2 pt-3 pb-1 md:px-3"
         >
           <p className="text-sm text-muted-foreground">
             {data.skip + 1}–{data.skip + data.items.length} of {data.total} {data.total === 1 ? 'change' : 'changes'}
@@ -114,7 +114,7 @@ export function AiSettingsHistory() {
 function AuditRow({ entry }: { entry: AiSettingsAuditEntry }) {
   const who = entry.admin.name.trim() || entry.admin.email
   return (
-    <li data-testid="ai-audit-entry" className="flex min-w-0 flex-col gap-2 border-t px-4 py-3 md:px-5">
+    <li data-testid="ai-audit-entry" className="flex min-w-0 flex-col gap-2 px-4 py-3 md:px-5">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm">
           <span data-testid="ai-audit-field" className="font-medium">

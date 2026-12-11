@@ -85,7 +85,7 @@ function SettingsPage() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        <section className="flex flex-col items-center gap-2 rounded-3xl bg-card px-6 py-16 text-center">
+        <section className="flex flex-col items-center gap-2 glass rounded-3xl px-6 py-16 text-center">
           <h2 className="text-base font-semibold">No plans</h2>
           <p className="max-w-md text-sm text-balance text-muted-foreground">
             Plans come from the database seed. Run the migrations to create Starter, Growth and Pro.
@@ -151,7 +151,7 @@ function unsavedMessage(plans: number, ai: boolean): string {
 
 function CardSkeleton() {
   return (
-    <div data-testid="plan-skeleton" className="flex flex-col gap-5 rounded-3xl bg-card p-4 md:p-5" aria-hidden>
+    <div data-testid="plan-skeleton" className="flex flex-col gap-5 glass rounded-3xl p-4 md:p-5" aria-hidden>
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-5 w-28 rounded-full" />
@@ -179,7 +179,7 @@ function CardSkeleton() {
 
 function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 rounded-3xl bg-card px-6 py-16 text-center">
+    <div role="alert" className="flex flex-col items-center gap-3 glass rounded-3xl px-6 py-16 text-center">
       <h2 className="text-base font-semibold">Couldn't load plans</h2>
       <p className="max-w-md text-sm text-muted-foreground">{message}</p>
       <Button variant="outline" onClick={onRetry}>
