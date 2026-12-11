@@ -73,7 +73,7 @@ export const Route = createFileRoute('/_authed/admin/clients')({
  * The actions column stays pinned to the right edge while the table scrolls inside its card, so
  * Login as Client is always in view (from `sm` up; on phones the whole row scrolls).
  */
-const stickyActions = 'bg-card sm:sticky sm:right-0 sm:border-l'
+const stickyActions = 'sm:sticky sm:right-0 sm:border-l'
 
 /** Clears every filter (sort is kept). */
 const noFilters: Partial<ClientsSearch> = {
@@ -118,7 +118,7 @@ function ClientsPage() {
 
       <section
         aria-label="Clients"
-        className="flex min-w-0 flex-col overflow-hidden rounded-3xl bg-card"
+        className="glass flex min-w-0 flex-col rounded-3xl p-2"
       >
         <Toolbar search={search} setFilters={setFilters} hasFilters={hasFilters} />
 
@@ -131,11 +131,12 @@ function ClientsPage() {
           />
         ) : (
           <div
-            className="min-w-0 border-t transition-opacity aria-busy:opacity-60"
+            // Glass section (p-2) → opaque table card, as on the dashboard.
+            className="min-w-0 overflow-hidden rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card transition-opacity aria-busy:opacity-60"
             aria-busy={query.isFetching && query.isPlaceholderData ? true : undefined}
           >
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-muted">
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="pl-4">Client</TableHead>
                   <TableHead>Owner</TableHead>
@@ -143,7 +144,7 @@ function ClientsPage() {
                   <TableHead>Comments</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Created</TableHead>
-                  <TableHead className={`${stickyActions} pr-5 text-right`}>
+                  <TableHead className={`${stickyActions} bg-muted pr-5 text-right`}>
                     <span className="sr-only">Actions</span>
                   </TableHead>
                 </TableRow>
@@ -208,7 +209,7 @@ function Toolbar({
         : (plans.data?.find((p) => p.slug === planValue)?.name ?? planValue)
 
   return (
-    <div className="flex flex-col gap-3 p-4 md:p-5">
+    <div className="flex flex-col gap-3 p-2 pb-4 md:p-3 md:pb-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <SearchInput
           value={search.q ?? ''}
@@ -386,7 +387,7 @@ function ClientRow({
       <TableCell className="whitespace-nowrap text-muted-foreground">
         <time dateTime={client.createdAt}>{formatDhakaDate(client.createdAt)}</time>
       </TableCell>
-      <TableCell className={`${stickyActions} pr-5 transition-colors group-hover/row:bg-[color-mix(in_oklch,var(--color-primary)_5%,var(--color-card))]`}>
+      <TableCell className={`${stickyActions} bg-card pr-5 transition-colors group-hover/row:bg-[color-mix(in_oklch,var(--color-primary)_5%,var(--color-card))]`}>
         <div className="flex items-center justify-end gap-2">
           <Button
             variant="outline"
@@ -539,7 +540,7 @@ function SkeletonRow() {
       <TableCell>
         <Skeleton className="h-4 w-20 rounded-full" />
       </TableCell>
-      <TableCell className={`${stickyActions} pr-5`}>
+      <TableCell className={`${stickyActions} bg-card pr-5`}>
         <div className="flex justify-end gap-2">
           <Skeleton className="h-7 w-16 rounded-full" />
           <Skeleton className="h-8 w-32 rounded-full" />
@@ -552,7 +553,7 @@ function SkeletonRow() {
 function EmptyState({ filtered, onClear }: { filtered: boolean; onClear: () => void }) {
   const Icon = filtered ? SearchX : Building2
   return (
-    <div className="flex flex-col items-center gap-3 border-t px-6 py-16 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-16 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Icon className="size-6" aria-hidden />
       </span>
@@ -575,7 +576,7 @@ function EmptyState({ filtered, onClear }: { filtered: boolean; onClear: () => v
 
 function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 border-t px-6 py-16 text-center">
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-16 text-center">
       <h2 className="text-base font-semibold">Couldn't load clients</h2>
       <p className="max-w-md text-sm text-muted-foreground">{message}</p>
       <Button variant="outline" onClick={onRetry}>
@@ -605,7 +606,7 @@ function Pagination({
   return (
     <nav
       aria-label="Pagination"
-      className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 md:px-5"
+      className="flex flex-wrap items-center justify-between gap-3 px-2 pt-3 pb-1 md:px-3"
     >
       <p className="text-sm text-muted-foreground">
         {first}–{skip + shown} of {total} {total === 1 ? 'client' : 'clients'}
