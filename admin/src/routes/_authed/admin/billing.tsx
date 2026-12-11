@@ -99,7 +99,7 @@ function BillingPage() {
           navigate({ search: (prev) => ({ ...prev, tab: value === 'failed' ? 'failed' : undefined, page: undefined }) })
         }
       >
-        <TabsList aria-label="Billing view" className="rounded-full">
+        <TabsList aria-label="Billing view" className="rounded-full bg-(--glass-fill-soft) inset-shadow-[0_1px_0_0_var(--glass-soft-top)] inset-ring inset-ring-(--glass-edge-soft) dark:bg-(--glass-fill-soft)">
           <TabsTrigger value="transactions" className="rounded-full px-3">
             Transactions
           </TabsTrigger>
@@ -131,9 +131,9 @@ function Transactions({ search, onOpen }: { search: BillingSearch; onOpen: (id: 
   return (
     <section
       aria-labelledby="transactions-title"
-      className="flex min-w-0 flex-col overflow-hidden rounded-3xl bg-card"
+      className="glass flex min-w-0 flex-col rounded-3xl p-2"
     >
-      <div className="flex flex-col gap-1 px-4 pt-4 sm:flex-row sm:items-baseline sm:justify-between md:px-5 md:pt-5">
+      <div className="flex flex-col gap-1 px-2 pt-2 sm:flex-row sm:items-baseline sm:justify-between md:px-3 md:pt-3">
         <h2 id="transactions-title" className="text-base font-semibold">
           Transactions
         </h2>
@@ -168,11 +168,11 @@ function Transactions({ search, onOpen }: { search: BillingSearch; onOpen: (id: 
         />
       ) : (
         <div
-          className="min-w-0 border-t transition-opacity aria-busy:opacity-60"
+          className="min-w-0 overflow-hidden rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card transition-opacity aria-busy:opacity-60"
           aria-busy={query.isFetching && query.isPlaceholderData ? true : undefined}
         >
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-muted">
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-4">Date</TableHead>
                 <TableHead>Client</TableHead>
@@ -224,7 +224,7 @@ function Toolbar({
     search.gateway && !GATEWAY_LABELS.some((g) => g === search.gateway) ? [...GATEWAY_LABELS, search.gateway] : GATEWAY_LABELS
 
   return (
-    <div className="flex flex-col gap-3 p-4 md:p-5">
+    <div className="flex flex-col gap-3 p-2 pb-4 md:p-3 md:pb-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <SearchInput
           value={search.q ?? ''}
@@ -374,8 +374,8 @@ function FailedEvents({ search, onOpen }: { search: BillingSearch; onOpen: (id: 
   const pageCount = data ? Math.max(1, Math.ceil(data.total / EVENTS_PAGE_SIZE)) : 1
 
   return (
-    <section aria-labelledby="events-title" className="flex min-w-0 flex-col overflow-hidden rounded-3xl bg-card">
-      <div className="flex flex-col gap-1 p-4 sm:flex-row sm:items-baseline sm:justify-between md:p-5">
+    <section aria-labelledby="events-title" className="glass flex min-w-0 flex-col rounded-3xl p-2">
+      <div className="flex flex-col gap-1 p-2 pb-4 sm:flex-row sm:items-baseline sm:justify-between md:p-3 md:pb-4">
         <h2 id="events-title" className="text-base font-semibold">
           Failed IPNs
         </h2>
@@ -401,11 +401,11 @@ function FailedEvents({ search, onOpen }: { search: BillingSearch; onOpen: (id: 
         />
       ) : (
         <div
-          className="min-w-0 border-t transition-opacity aria-busy:opacity-60"
+          className="min-w-0 overflow-hidden rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card transition-opacity aria-busy:opacity-60"
           aria-busy={query.isFetching && query.isPlaceholderData ? true : undefined}
         >
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-muted">
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-4">Received</TableHead>
                 <TableHead>Outcome</TableHead>
@@ -493,7 +493,7 @@ const statusStyles: Record<TransactionStatus, string> = {
   PENDING: 'bg-chart-4/15 text-foreground',
   FAILED: 'bg-destructive/10 text-destructive',
   CANCELLED: 'bg-muted text-muted-foreground',
-  REFUNDED: 'bg-accent/25 text-accent-foreground',
+  REFUNDED: 'bg-accent/25 text-foreground', // accent-foreground is dark in both themes: unreadable on a dark card
 }
 
 function StatusPill({ status }: { status: TransactionStatus }) {
@@ -532,7 +532,7 @@ function EmptyState({
   action: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 border-t px-6 py-16 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-16 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Icon className="size-6" aria-hidden />
       </span>
@@ -545,7 +545,7 @@ function EmptyState({
 
 function ErrorState({ title, message, onRetry }: { title: string; message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 border-t px-6 py-16 text-center">
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-[calc(var(--radius-3xl)-0.5rem)] bg-card px-6 py-16 text-center">
       <h3 className="text-base font-semibold">{title}</h3>
       <p className="max-w-md text-sm text-muted-foreground">{message}</p>
       <Button variant="outline" onClick={onRetry}>
@@ -575,7 +575,7 @@ function Pagination({
 }) {
   const first = shown > 0 ? skip + 1 : 0
   return (
-    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 md:px-5">
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 px-2 pt-3 pb-1 md:px-3">
       <p className="text-sm text-muted-foreground">
         {first}–{skip + shown} of {total} {total === 1 ? noun[0] : noun[1]}
       </p>
